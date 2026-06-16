@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOJI AI Study - 项目架构与实现详解</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin: 40px 0 10px;
+        }
+        .subtitle { text-align: center; color: #94a3b8; font-size: 1.1rem; margin-bottom: 50px; }
+        h2 {
+            font-size: 1.8rem;
+            color: #60a5fa;
+            margin: 50px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h3 {
+            font-size: 1.3rem;
+            color: #a78bfa;
+            margin: 30px 0 15px;
+        }
+        h4 {
+            font-size: 1.1rem;
+            color: #f472b6;
+            margin: 20px 0 10px;
+        }
+        .section {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .tag-react { background: #0ea5e920; color: #38bdf8; border: 1px solid #0ea5e940; }
+        .tag-python { background: #f59e0b20; color: #fbbf24; border: 1px solid #f59e0b40; }
+        .tag-db { background: #10b98120; color: #34d399; border: 1px solid #10b98140; }
+        .tag-ai { background: #ec489920; color: #f472b6; border: 1px solid #ec489940; }
+        .tag-api { background: #8b5cf620; color: #a78bfa; border: 1px solid #8b5cf640; }
+        .tree {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+        .tree .dir { color: #60a5fa; font-weight: bold; }
+        .tree .file { color: #94a3b8; }
+        .tree .comment { color: #64748b; font-style: italic; }
+        code {
+            background: #0f172a;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            color: #fbbf24;
+        }
+        pre {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            margin: 15px 0;
+        }
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: #e2e8f0;
+        }
+        .highlight {
+            background: linear-gradient(90deg, #f59e0b20, transparent);
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 12px 12px 0;
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+            padding: 15px;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+        .flow-step .num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .flow-arrow {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.5rem;
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+        th {
+            background: #0f172a;
+            color: #60a5fa;
+            font-weight: 600;
+        }
+        tr:hover { background: #1e293b80; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-primary { background: #3b82f6; color: white; }
+        .badge-success { background: #10b981; color: white; }
+        .badge-warning { background: #f59e0b; color: #0f172a; }
+        .badge-danger { background: #ef4444; color: white; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+        .card h4 { margin-top: 0; }
+        .agent-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+        .agent-card h4 { color: #fbbf24; margin-top: 0; }
+        .mermaid { background: #0f172a; padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .tech-item {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tech-item::before {
+            content: "▸";
+            color: #60a5fa;
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MOJI AI Study</h1>
+        <p class="subtitle">基于 Multi-Agent 架构的智能学习平台 —— 完整技术实现解析</p>
+
+        <div class="section">
+            <h2>📋 项目概览</h2>
+            <p>MOJI AI Study 是一个基于 <strong>React + TypeScript 前端</strong>与 <strong>Python FastAPI 后端</strong>构建的智能学习平台。核心特色是采用 <strong>LangGraph 多智能体编排</strong>实现 AI 伴学、知识库管理、智能学习路径规划、多维知识考察等功能。</p>
+            
+            <div class="highlight">
+                <strong>核心架构模式：</strong>前后端分离 + Multi-Agent AI 编排 + 异步任务队列 + 向量数据库<br>
+                <strong>前端技术栈：</strong>React 19 + TypeScript + Vite + Tailwind CSS v4 + Framer Motion<br>
+                <strong>后端技术栈：</strong>FastAPI + SQLAlchemy 2.0 (Async) + PostgreSQL + Redis + Qdrant + Celery
+            </div>
+
+            <div class="tech-stack">
+                <div class="tech-item">React 19</div>
+                <div class="tech-item">TypeScript 5.8</div>
+                <div class="tech-item">Vite 6</div>
+                <div class="tech-item">Tailwind CSS 4</div>
+                <div class="tech-item">FastAPI 0.111</div>
+                <div class="tech-item">SQLAlchemy 2.0 Async</div>
+                <div class="tech-item">PostgreSQL + asyncpg</div>
+                <div class="tech-item">Redis</div>
+                <div class="tech-item">Qdrant 向量数据库</div>
+                <div class="tech-item">LangGraph</div>
+                <div class="tech-item">LangChain</div>
+                <div class="tech-item">LiteLLM</div>
+                <div class="tech-item">Celery</div>
+                <div class="tech-item">JWT Auth</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🗂️ 项目目录结构</h2>
+            <div class="tree">
+<span class="dir">AIStudy/</span>
+├── <span class="dir">src/</span>                          <span class="comment"># 前端 React 源码</span>
+│   ├── <span class="dir">components/</span>
+│   │   ├── <span class="dir">assessment/</span>           <span class="comment"># 考察模块：QuizView, ChatView, AssessmentReport</span>
+│   │   ├── <span class="dir">feedback/</span>             <span class="comment"># 反馈系统：FeedbackProvider, GamificationProvider</span>
+│   │   ├── <span class="dir">kb/</span>                   <span class="comment"># 知识库：KBView, KBEditor, KBGraph, KBSidebar</span>
+│   │   ├── <span class="dir">learning/</span>             <span class="comment"># 学习路径：LearningView, LearningCards, LearningQA</span>
+│   │   ├── <span class="dir">shared/</span>               <span class="comment"># 共享组件：HandCard, HandButton</span>
+│   │   └── <span class="dir">user/</span>                 <span class="comment"># 用户模块：Onboarding, UserProfileModal, MyLearningView</span>
+│   ├── <span class="dir">services/</span>                 <span class="comment"># 前端服务层 (Mock API / 真实 API 调用)</span>
+│   │   ├── AIAgentService.ts         <span class="comment"># AI 智能体服务接口</span>
+│   │   ├── AssessmentService.ts      <span class="comment"># 考察服务 (Quiz/Chat/Feynman)</span>
+│   │   ├── BackendService.ts         <span class="comment"># 后端通用服务 (TODO 占位)</span>
+│   │   ├── FeedbackService.ts        <span class="comment"># 行为分析与反馈服务</span>
+│   │   ├── GamificationService.ts    <span class="comment"># 游戏化积分系统</span>
+│   │   ├── KBService.ts              <span class="comment"># 知识库 CRUD 服务</span>
+│   │   ├── LearningPathService.ts    <span class="comment"># 学习路径服务</span>
+│   │   ├── UserService.ts            <span class="comment"># 用户资料服务</span>
+│   │   ├── SoundService.ts           <span class="comment"># 音效服务</span>
+│   │   └── TTSService.ts             <span class="comment"># 语音合成服务</span>
+│   ├── <span class="dir">types/</span>                    <span class="comment"># TypeScript 类型定义</span>
+│   ├── <span class="dir">data/</span>                     <span class="comment"># Mock 数据</span>
+│   ├── App.tsx                       <span class="comment"># 根组件：模块路由 + 全局状态</span>
+│   ├── main.tsx                      <span class="comment"># 应用入口</span>
+│   └── index.css                     <span class="comment"># Tailwind 主题 + 手绘风格 CSS</span>
+│
+├── <span class="dir">backend/</span>                    <span class="comment"># 后端 FastAPI 源码</span>
+│   ├── <span class="dir">app/</span>
+│   │   ├── <span class="dir">agents/</span>               <span class="comment"># Multi-Agent 智能体系统</span>
+│   │   │   ├── base.py               <span class="comment"># BaseAgent 抽象基类</span>
+│   │   │   ├── orchestrator.py       <span class="comment"># LangGraph 编排器</span>
+│   │   │   ├── parser.py             <span class="comment"># ParserAgent 知识架构师</span>
+│   │   │   ├── planner.py            <span class="comment"># PlannerAgent 学习规划师</span>
+│   │   │   ├── teacher.py            <span class="comment"># TeacherAgent 教学导师</span>
+│   │   │   ├── examiner.py           <span class="comment"># ExaminerAgent 考察官</span>
+│   │   │   ├── healer.py             <span class="comment"># HealerAgent 补缺师</span>
+│   │   │   ├── reviewer.py           <span class="comment"># ReviewerAgent 审查官</span>
+│   │   │   ├── companion.py          <span class="comment"># CompanionAgent 伴学伙伴</span>
+│   │   │   └── <span class="dir">shared/</span>           <span class="comment"># 智能体共享资源</span>
+│   │   │       ├── context.py        <span class="comment"># AgentContext 构建</span>
+│   │   │       ├── memory.py         <span class="comment"># 三层记忆系统</span>
+│   │   │       ├── state.py          <span class="comment"># CompanionState 状态定义</span>
+│   │   │       └── <span class="dir">prompts/</span>      <span class="comment"># 各 Agent 的 Markdown 提示词</span>
+│   │   ├── <span class="dir">api/v1/</span>             <span class="comment"># REST API 路由</span>
+│   │   │   ├── auth.py               <span class="comment"># 认证：注册/登录/刷新 Token</span>
+│   │   │   ├── user.py               <span class="comment"># 用户资料 CRUD</span>
+│   │   │   ├── kb.py                 <span class="comment"># 知识库 API</span>
+│   │   │   ├── learning_path.py      <span class="comment"># 学习路径 API</span>
+│   │   │   ├── assessment.py         <span class="comment"># 考察评估 API</span>
+│   │   │   ├── behavior.py           <span class="comment"># 行为日志 API</span>
+│   │   │   ├── companion.py          <span class="comment"># AI 伴学 API + WebSocket</span>
+│   │   │   ├── tasks.py              <span class="comment"># 异步任务 API</span>
+│   │   │   └── router.py             <span class="comment"># 路由聚合</span>
+│   │   ├── <span class="dir">core/</span>               <span class="comment"># 核心基础设施</span>
+│   │   │   ├── auth.py               <span class="comment"># JWT Token 创建/验证</span>
+│   │   │   ├── config.py             <span class="comment"># 配置常量</span>
+│   │   │   ├── llm.py                <span class="comment"># LLM 调用层 (LiteLLM)</span>
+│   │   │   ├── security.py           <span class="comment"># 安全工具</span>
+│   │   │   └── exceptions.py         <span class="comment"># 自定义异常</span>
+│   │   ├── <span class="dir">models/</span>             <span class="comment"># SQLAlchemy ORM 模型</span>
+│   │   │   ├── base.py               <span class="comment"># Base + AsyncSession</span>
+│   │   │   ├── user.py               <span class="comment"># User + UserProfile</span>
+│   │   │   ├── kb.py                 <span class="comment"># KnowledgeBase + KBNode</span>
+│   │   │   ├── learning.py           <span class="comment"># LearningRecord + MicroGoal</span>
+│   │   │   ├── assessment.py         <span class="comment"># AssessmentSession</span>
+│   │   │   ├── behavior.py           <span class="comment"># BehaviorLog + GamificationState + CompanionSession</span>
+│   │   │   └── note.py               <span class="comment"># Note 笔记模型</span>
+│   │   ├── <span class="dir">schemas/</span>            <span class="comment"># Pydantic 数据校验模型</span>
+│   │   ├── <span class="dir">services/</span>           <span class="comment"># 业务逻辑服务层</span>
+│   │   │   ├── kb_service.py         <span class="comment"># 知识库业务逻辑</span>
+│   │   │   ├── learning_service.py   <span class="comment"># 学习记录业务逻辑</span>
+│   │   │   ├── user_service.py       <span class="comment"># 用户业务逻辑</span>
+│   │   │   ├── gamification_service.py <span class="comment"># 游戏化积分逻辑</span>
+│   │   │   └── embedding_service.py  <span class="comment"># 向量嵌入服务</span>
+│   │   ├── <span class="dir">tasks/</span>              <span class="comment"># Celery 异步任务</span>
+│   │   ├── config.py                 <span class="comment"># Pydantic Settings 配置</span>
+│   │   └── main.py                   <span class="comment"># FastAPI 应用入口</span>
+│   ├── <span class="dir">alembic/</span>              <span class="comment"># 数据库迁移</span>
+│   ├── <span class="dir">tests/</span>                <span class="comment"># 测试套件</span>
+│   ├── pyproject.toml                <span class="comment"># Python 依赖配置</span>
+│   ├── docker-compose.yml            <span class="comment"># Docker 编排</span>
+│   └── Dockerfile
+│
+├── <span class="dir">docs/</span>                     <span class="comment"># 项目文档</span>
+├── package.json                  <span class="comment"># Node.js 依赖</span>
+├── vite.config.ts                <span class="comment"># Vite 构建配置</span>
+├── tsconfig.json                 <span class="comment"># TypeScript 配置</span>
+└── index.html
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏗️ 系统整体架构</h2>
+            
+            <h3>架构分层图</h3>
+            <div class="grid-3">
+                <div class="card">
+                    <h4>🎨 表现层 (Frontend)</h4>
+                    <p>React 19 + TypeScript 构建的单页应用，采用手绘风格 UI 设计。通过 Service 层与后端 API 通信，使用 Context API 管理全局状态（Feedback、Gamification）。</p>
+                </div>
+                <div class="card">
+                    <h4>🔌 API 网关层</h4>
+                    <p>FastAPI 提供 RESTful API 与 WebSocket 实时通信。JWT Bearer Token 认证，CORS 跨域支持，请求参数通过 Pydantic 模型校验。</p>
+                </div>
+                <div class="card">
+                    <h4>🧠 智能体层 (Agents)</h4>
+                    <p>基于 LangGraph 构建的多智能体工作流编排，7 个专业 Agent 协同工作，通过 LiteLLM 统一调用 GPT-4o / GPT-4o-mini。</p>
+                </div>
+                <div class="card">
+                    <h4>⚙️ 服务层 (Services)</h4>
+                    <p>业务逻辑封装，处理知识库管理、学习路径生成、考察评估、行为分析、游戏化积分等核心业务流程。</p>
+                </div>
+                <div class="card">
+                    <h4>💾 数据层 (Data)</h4>
+                    <p>PostgreSQL 主数据库 + Redis 缓存/会话 + Qdrant 向量数据库（语义搜索），SQLAlchemy 2.0 异步 ORM。</p>
+                </div>
+                <div class="card">
+                    <h4>📋 任务队列</h4>
+                    <p>Celery 异步任务处理文档解析、AI 生成等耗时操作，支持任务状态追踪与进度回调。</p>
+                </div>
+            </div>
+
+            <h3>核心数据流</h3>
+            <div class="flow-step">
+                <div class="num">1</div>
+                <div><strong>用户交互</strong> → React 组件捕获用户行为，调用前端 Service 层</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">2</div>
+                <div><strong>API 请求</strong> → Service 发起 HTTP/WebSocket 请求到 FastAPI 后端</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">3</div>
+                <div><strong>认证鉴权</strong> → JWT Token 验证 (deps.py) → 获取当前用户</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">4</div>
+                <div><strong>业务处理</strong> → API Router → Service 层 → 直接返回 或 调用 Agent</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">5</div>
+                <div><strong>Agent 编排</strong> → Orchestrator 调度对应 Agent → LLM 生成结果</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">6</div>
+                <div><strong>数据持久化</strong> → SQLAlchemy ORM → PostgreSQL / Redis / Qdrant</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num">7</div>
+                <div><strong>响应返回</strong> → Pydantic Schema 序列化 → JSON 响应 → 前端更新 UI</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎨 前端架构详解</h2>
+            
+            <h3>技术栈与构建配置</h3>
+            <table>
+                <tr><th>技术</th><th>版本</th><th>用途</th></tr>
+                <tr><td>React</td><td>19.0.0</td><td>UI 框架，使用 StrictMode</td></tr>
+                <tr><td>TypeScript</td><td>5.8.2</td><td>类型安全，ES2022 目标</td></tr>
+                <tr><td>Vite</td><td>6.2.0</td><td>构建工具，支持 HMR</td></tr>
+                <tr><td>Tailwind CSS</td><td>4.1.14</td><td>原子化 CSS，自定义主题</td></tr>
+                <tr><td>Framer Motion</td><td>12.23.24 (motion)</td><td>动画效果</td></tr>
+                <tr><td>Toast UI Editor</td><td>3.2.2</td><td>Markdown 编辑器</td></tr>
+                <tr><td>react-force-graph-2d</td><td>1.29.1</td><td>知识图谱可视化</td></tr>
+                <tr><td>Google GenAI</td><td>1.29.0</td><td>Gemini API 调用</td></tr>
+            </table>
+
+            <h3>入口与根组件 (main.tsx → App.tsx)</h3>
+            <pre><code>// main.tsx - 应用入口
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);
+
+// App.tsx - 根组件架构
+// 1. 全局 Provider 嵌套：GamificationProvider → FeedbackProvider → AppContent
+// 2. 左侧导航栏：KB / LEARN / EXAM / MY_LEARNING 四大模块切换
+// 3. 顶部 Header：品牌标识 + 等级/积分显示 + AI 伴学开关
+// 4. 主内容区：AnimatePresence 实现模块间过渡动画
+// 5. 全局弹层：Settings Modal + Profile Modal + Leaderboard</code></pre>
+
+            <h3>状态管理架构</h3>
+            <p>前端采用 <strong>React Context API</strong> 进行全局状态管理，而非 Redux/Zustand：</p>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h4>🎮 GamificationProvider</h4>
+                    <p>管理积分系统、等级计算、排行榜、浮动奖励通知。积分持久化到 localStorage。</p>
+                    <ul>
+                        <li><code>points</code> / <code>level</code> - 当前积分与等级</li>
+                        <li><code>addPoints()</code> - 加分/扣分，触发动画</li>
+                        <li><code>leaderboard</code> - 排行榜数据</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>💬 FeedbackProvider</h4>
+                    <p>行为追踪、智能分析、反馈展示。每 10 秒分析一次用户行为模式。</p>
+                    <ul>
+                        <li><code>trackBehavior()</code> - 记录用户行为</li>
+                        <li><code>showFeedback()</code> - 显示 Toast/Modal 反馈</li>
+                        <li>空闲检测：2 分钟无操作触发 idle_long</li>
+                        <li>全局点击追踪：自动记录按钮点击</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>四大核心模块</h3>
+            <table>
+                <tr><th>模块</th><th>组件</th><th>功能描述</th></tr>
+                <tr><td><span class="badge badge-primary">KB</span></td><td>KBView</td><td>知识库管理：树形目录 + Markdown 编辑器 + 知识图谱</td></tr>
+                <tr><td><span class="badge badge-success">LEARN</span></td><td>LearningView</td><td>智能学习路径：微粒化目标 + 学习卡片 + AI 答疑</td></tr>
+                <tr><td><span class="badge badge-warning">EXAM</span></td><td>AssessmentView</td><td>多维考察：Quiz 闯关 / 费曼学习法 / 面试对话</td></tr>
+                <tr><td><span class="badge badge-danger">MY_LEARNING</span></td><td>MyLearningView</td><td>学习概览：进度追踪 + 数据统计</td></tr>
+            </table>
+
+            <h3>手绘风格 UI 系统</h3>
+            <p>在 <code>index.css</code> 中定义了一套完整的手绘风格设计系统：</p>
+            <pre><code>@theme {
+  --color-canvas: #F8F4EC;        // 纸张底色
+  --color-ink: #4E3B31;           // 墨迹主色
+  --color-deep-blue: #2A3A68;     // 深海蓝
+  --color-vibrant-orange: #FF8C42;// 活力橙
+  --color-grass-green: #5F7A3C;   // 草绿
+  --color-bright-yellow: #FFD700; // 明黄
+  --color-bright-pink: #F72585;   // 亮粉
+}
+
+@utility hand-border {              // 手绘不规则边框
+  border: 2px solid theme('colors.ink');
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+}
+
+@utility hand-shadow {              // 硬阴影
+  box-shadow: 4px 4px 0px theme('colors.ink');
+}
+
+@utility hand-button {              // 手绘按钮
+  @apply px-6 py-2 bg-white hand-border font-bold;
+  box-shadow: 3px 3px 0px theme('colors.ink');
+}</code></pre>
+
+            <h3>服务层设计 (Services)</h3>
+            <p>前端服务层采用 <strong>Mock API 优先</strong> 的设计，每个 Service 都标注了未来对接真实后端 API 的接口路径：</p>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>KBService</h4>
+                    <p>内存中维护 <code>kbsDb</code> 和 <code>nodesDb</code> 模拟数据库，实现完整的 CRUD、树形结构维护、知识图谱计算。</p>
+                </div>
+                <div class="card">
+                    <h4>LearningPathService</h4>
+                    <p>生成学习路径 → 微粒化目标 → 学习卡片的三级递进结构。卡片包含 content/summary/animation/mastery 四种类型。</p>
+                </div>
+                <div class="card">
+                    <h4>AssessmentService</h4>
+                    <p>三种考察模式：Quiz（选择题/多选/填空）、Feynman（对话教学）、Interview（面试问答）。内置 mockDatabase 存储正确答案。</p>
+                </div>
+                <div class="card">
+                    <h4>FeedbackService</h4>
+                    <p>本地行为分析引擎，识别 6 种状态：IDLE / STRUGGLING / RUSHING / LOST / STREAK / BORED，生成对应干预策略。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 后端架构详解</h2>
+
+            <h3>FastAPI 应用入口 (main.py)</h3>
+            <pre><code># 应用生命周期管理
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 启动时：验证数据库连接
+    async with engine.begin() as conn:
+        await conn.run_sync(lambda sync_conn: None)
+    yield
+    # 关闭时：释放连接池
+    await engine.dispose()
+
+app = FastAPI(title="MOJI AI Study", version="0.1.0", lifespan=lifespan)
+
+# CORS 中间件
+app.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGINS, ...)
+
+# 聚合路由
+app.include_router(api_router)  # prefix=/api</code></pre>
+
+            <h3>依赖注入系统 (deps.py)</h3>
+            <pre><code># 数据库会话注入
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    async with AsyncSessionLocal() as session:
+        yield session
+
+# 当前用户注入（JWT 验证）
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    payload = verify_token(credentials.credentials)
+    user_id = uuid.UUID(payload.get("sub"))
+    result = await db.execute(select(User).where(User.id == user_id))
+    return result.scalar_one_or_none()</code></pre>
+
+            <h3>认证系统 (core/auth.py)</h3>
+            <p>基于 python-jose 的 JWT 实现：</p>
+            <ul>
+                <li><code>create_access_token()</code> - Access Token，30 分钟有效期</li>
+                <li><code>create_refresh_token()</code> - Refresh Token，7 天有效期</li>
+                <li><code>verify_token()</code> - Token 解码验证</li>
+            </ul>
+
+            <h3>配置管理 (config.py)</h3>
+            <pre><code>class Settings(BaseSettings):
+    DATABASE_URL: str = "postgresql+asyncpg://..."
+    REDIS_URL: str = "redis://localhost:6379/0"
+    SECRET_KEY: str = "super-secret-key"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://localhost:3000"]
+    
+    model_config = {"env_file": ".env", "extra": "ignore"}</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🗄️ 数据库模型设计</h2>
+            
+            <h3>实体关系图 (ER Diagram)</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>用户体系</h4>
+                    <ul>
+                        <li><code>users</code> - 基础用户表 (id, username, email, hashed_password)</li>
+                        <li><code>user_profiles</code> - 用户画像 (JSONB: learning_status, pain_points, schedule, preferences)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>知识库体系</h4>
+                    <ul>
+                        <li><code>knowledge_bases</code> - 知识库 (id, user_id, title, description)</li>
+                        <li><code>kb_nodes</code> - 知识节点，自关联树形结构 (parent_id → id)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>学习体系</h4>
+                    <ul>
+                        <li><code>learning_records</code> - 学习记录 (user_id, node_id, status, time_spent)</li>
+                        <li><code>micro_goals</code> - 微粒化目标 (document_id, title, is_completed)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>考察体系</h4>
+                    <ul>
+                        <li><code>assessment_sessions</code> - 考察会话 (mode, difficulty, score, details JSONB)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>行为与游戏化</h4>
+                    <ul>
+                        <li><code>behavior_logs</code> - 行为日志 (action_type, metadata JSONB)</li>
+                        <li><code>gamification_states</code> - 游戏化状态 (points, level, combo_count, achievements)</li>
+                        <li><code>companion_sessions</code> - 伴学会话 (status, state_data JSONB)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>笔记与问答</h4>
+                    <ul>
+                        <li><code>notes</code> - 学习笔记 (user_id, node_id, content)</li>
+                        <li><code>qa_histories</code> - 问答历史 (user_id, node_id, question, answer)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>KBNode 树形结构实现</h3>
+            <pre><code>class KBNode(Base):
+    __tablename__ = "kb_nodes"
+    
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    kb_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("knowledge_bases.id", ondelete="CASCADE"))
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("kb_nodes.id", ondelete="CASCADE"), nullable=True)
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    content: Mapped[str] = mapped_column(Text, default="")
+    importance: Mapped[int] = mapped_column(SmallInteger, default=3)   # 1-5
+    difficulty: Mapped[int] = mapped_column(SmallInteger, default=3)   # 1-5
+    status: Mapped[str] = mapped_column(String(20), default="new")     # new/learning/mastered
+    tags: Mapped[list] = mapped_column(JSONB, default=list)
+    
+    # 自关联关系
+    parent: Mapped["KBNode | None"] = relationship("KBNode", remote_side="KBNode.id", back_populates="children")
+    children: Mapped[list["KBNode"]] = relationship("KBNode", back_populates="parent", cascade="all, delete-orphan")
+    
+    # 约束
+    __table_args__ = (
+        CheckConstraint("importance BETWEEN 1 AND 5"),
+        CheckConstraint("difficulty BETWEEN 1 AND 5"),
+        CheckConstraint("status IN ('new', 'learning', 'mastered')"),
+    )</code></pre>
+
+            <h3>服务层实现模式</h3>
+            <p>所有 Service 采用 <strong>静态方法类</strong> 模式，接收 <code>db: AsyncSession</code> 作为参数：</p>
+            <pre><code>class KBService:
+    @staticmethod
+    async def get_kb_nodes_tree(db: AsyncSession, kb_id: uuid.UUID) -> list[KBNode]:
+        result = await db.execute(select(KBNode).where(KBNode.kb_id == kb_id))
+        all_nodes = list(result.scalars().all())
+        
+        # 内存中构建树形结构
+        node_map: dict[uuid.UUID, dict] = {}
+        root_nodes: list[dict] = []
+        
+        for node in all_nodes:
+            node_dict = {"id": str(node.id), "title": node.title, "children": [], ...}
+            node_map[node.id] = node_dict
+        
+        for node in all_nodes:
+            if node.parent_id and node.parent_id in node_map:
+                node_map[node.parent_id]["children"].append(node_map[node.id])
+            else:
+                root_nodes.append(node_map[node.id])
+        
+        return root_nodes</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🤖 Multi-Agent 智能体系统</h2>
+            
+            <h3>架构概览</h3>
+            <p>系统基于 <strong>LangGraph</strong> 构建了一个状态机驱动的多智能体工作流，由 <strong>Orchestrator（编排器）</strong>统一调度 7 个专业 Agent。</p>
+
+            <h3>Agent 职责矩阵</h3>
+            <table>
+                <tr><th>Agent</th><th>名称</th><th>核心职责</th><th>LLM 模型</th></tr>
+                <tr><td><code>ParserAgent</code></td><td>知识架构师</td><td>文档解析为知识树 / 根据主题生成知识文档</td><td>GPT-4o / GPT-4o-mini</td></tr>
+                <tr><td><code>PlannerAgent</code></td><td>学习规划师</td><td>生成学习路径 / 微粒化目标 / 每日计划</td><td>GPT-4o-mini</td></tr>
+                <tr><td><code>TeacherAgent</code></td><td>教学导师</td><td>生成学习卡片 / 智能答疑 / 盲盒钩子文案</td><td>GPT-4o / GPT-4o-mini</td></tr>
+                <tr><td><code>ExaminerAgent</code></td><td>考察官</td><td>生成测验题 / 评估回答 / 主持费曼/面试对话</td><td>GPT-4o / GPT-4o-mini</td></tr>
+                <tr><td><code>HealerAgent</code></td><td>补缺师</td><td>分析考察结果，识别薄弱点，生成补充材料</td><td>GPT-4o-mini</td></tr>
+                <tr><td><code>ReviewerAgent</code></td><td>审查官</td><td>审查用户笔记 / 总结学习历程 / 知识库摘要</td><td>GPT-4o / GPT-4o-mini</td></tr>
+                <tr><td><code>CompanionAgent</code></td><td>伴学伙伴</td><td>分析用户行为，生成情绪价值反馈</td><td>GPT-4o-mini</td></tr>
+            </table>
+
+            <h3>BaseAgent 抽象基类</h3>
+            <pre><code>class BaseAgent(ABC):
+    name: str = ""
+    description: str = ""
+
+    def __init__(self):
+        self.model: str | None = None
+
+    async def _get_model(self) -> str:
+        # 从 AGENT_MODEL_CONFIG 获取配置的模型
+        if self.model is None:
+            self.model = await get_llm(self.name)
+        return self.model
+
+    @abstractmethod
+    async def execute(self, context: AgentContext, **kwargs) -> dict:
+        pass
+
+    def _load_prompt(self) -> str:
+        # 从 shared/prompts/{name}.md 加载提示词
+        prompt_path = Path(__file__).parent / "shared" / "prompts" / f"{self.name}.md"
+        return prompt_path.read_text(encoding="utf-8") if prompt_path.exists() else ""
+
+    async def _call_llm(self, messages: list[dict], temperature: float = 0.7) -> str:
+        model = await self._get_model()
+        return await call_llm(model, messages, temperature)
+
+    async def _call_llm_json(self, messages: list[dict], temperature: float = 0.3) -> dict:
+        model = await self._get_model()
+        return await call_llm_json(model, messages, temperature)</code></pre>
+
+            <h3>LLM 调用层 (core/llm.py)</h3>
+            <pre><code># Agent → LLM 模型映射
+AGENT_MODEL_CONFIG: dict[str, tuple[str, str]] = {
+    "orchestrator": ("gpt-4o-mini", "gpt-4o-mini"),
+    "parser":       ("gpt-4o", "gpt-4o-mini"),      # 主模型 / Fallback
+    "planner":      ("gpt-4o-mini", "gpt-4o-mini"),
+    "teacher":      ("gpt-4o", "gpt-4o-mini"),
+    "examiner":     ("gpt-4o", "gpt-4o-mini"),
+    "healer":       ("gpt-4o-mini", "gpt-4o-mini"),
+    "reviewer":     ("gpt-4o", "gpt-4o-mini"),
+    "companion":    ("gpt-4o-mini", "gpt-4o-mini"),
+}
+
+async def call_llm(model: str, messages: list[dict], temperature: float = 0.7, max_tokens: int = 4096) -> str:
+    try:
+        response = await litellm.acompletion(model=model, messages=messages, ...)
+        return response.choices[0].message.content
+    except Exception as e:
+        # 自动降级到 Fallback 模型
+        fallback_model = ...
+        response = await litellm.acompletion(model=fallback_model, messages=messages, ...)
+        return response.choices[0].message.content</code></pre>
+
+            <h3>AgentContext 上下文构建</h3>
+            <p><code>build_agent_context()</code> 函数从数据库聚合多维度上下文信息，为 LLM 提供完整背景：</p>
+            <pre><code>@dataclass
+class AgentContext:
+    user_profile: dict | None = None       # 用户画像
+    kb_nodes: list[dict] = field(default_factory=list)      # 知识节点
+    current_node: dict | None = None       # 当前学习节点
+    learning_history: list[dict] = field(default_factory=list)   # 学习历史
+    assessment_history: list[dict] = field(default_factory=list) # 考察历史
+    qa_history: list[dict] = field(default_factory=list)     # 问答历史
+    behavior_summary: dict = field(default_factory=dict)     # 行为摘要
+    rag_context: list[str] = field(default_factory=list)     # RAG 检索结果
+    companion_state: dict | None = None    # 伴学状态
+
+async def build_agent_context(state: dict, db: AsyncSession) -> AgentContext:
+    # 并行/串行查询：UserProfile → KBNodes → CurrentNode → LearningHistory → AssessmentHistory → QAHistory → BehaviorLogs
+    # 所有查询使用 uuid.UUID 类型转换进行精确匹配
+    ...</code></pre>
+
+            <h3>三层记忆系统 (shared/memory.py)</h3>
+            <div class="grid-3">
+                <div class="card">
+                    <h4>🧠 WorkingMemory</h4>
+                    <p>工作记忆，基于 Redis（带内存 Fallback）。存储：</p>
+                    <ul>
+                        <li>伴学状态 (<code>companion:state:{user_id}</code>)</li>
+                        <li>对话历史 (<code>companion:dialog:{user_id}</code>)</li>
+                        <li>行为缓冲 (<code>companion:behavior:{user_id}</code>)</li>
+                        <li>连击计数 (<code>companion:combo:{user_id}</code>)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>📚 EpisodicMemory</h4>
+                    <p>情景记忆，从 PostgreSQL 查询持久化数据：</p>
+                    <ul>
+                        <li>学习记录 (LearningRecord)</li>
+                        <li>考察结果 (AssessmentSession)</li>
+                        <li>问答历史 (QAHistory)</li>
+                        <li>用户笔记 (Note)</li>
+                        <li>行为日志 (BehaviorLog)</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>🔍 SemanticMemory</h4>
+                    <p>语义记忆，基于 Qdrant 向量数据库（预留接口）：</p>
+                    <ul>
+                        <li><code>search()</code> - 语义搜索</li>
+                        <li><code>index_document()</code> - 文档索引</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔄 LangGraph 编排器 (Orchestrator)</h2>
+            
+            <h3>状态机工作流</h3>
+            <p>Orchestrator 使用 LangGraph 的 <code>StateGraph</code> 构建了一个完整的学习闭环状态机：</p>
+
+            <div class="flow-step">
+                <div class="num" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">1</div>
+                <div><strong>PLANNING（规划）</strong> → PlannerAgent 生成学习路径 → 提取首个节点 → 进入 LEARNING</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num" style="background: linear-gradient(135deg, #10b981, #34d399);">2</div>
+                <div><strong>LEARNING（学习）</strong> → TeacherAgent 生成学习卡片 → 进入 ASSESSING</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">3</div>
+                <div><strong>ASSESSING（考察）</strong> → ExaminerAgent 生成测验 → 条件分支</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div style="display: flex; gap: 20px; width: 100%;">
+                    <div style="flex: 1; padding: 15px; background: #ef444420; border: 1px solid #ef444460; border-radius: 10px;">
+                        <strong>分数 &lt; 80</strong> → GAP_FILLING → HealerAgent 生成补缺内容 → 回到 LEARNING
+                    </div>
+                    <div style="flex: 1; padding: 15px; background: #10b98120; border: 1px solid #10b98160; border-radius: 10px;">
+                        <strong>分数 ≥ 80</strong> → SUMMARY → ReviewerAgent 总结历程
+                    </div>
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="num" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">4</div>
+                <div><strong>SUMMARY → NOTE_CREATION → NOTE_REVIEW</strong> → ReviewerAgent 审查笔记 → 条件分支</div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div style="display: flex; gap: 20px; width: 100%;">
+                    <div style="flex: 1; padding: 15px; background: #ef444420; border: 1px solid #ef444460; border-radius: 10px;">
+                        <strong>笔记不通过</strong> → 回到 NOTE_CREATION
+                    </div>
+                    <div style="flex: 1; padding: 15px; background: #10b98120; border: 1px solid #10b98160; border-radius: 10px;">
+                        <strong>笔记通过</strong> → DONE → 流程结束
+                    </div>
+                </div>
+            </div>
+
+            <h3>状态转换代码实现</h3>
+            <pre><code>class Orchestrator:
+    def __init__(self):
+        self.planner = PlannerAgent()
+        self.teacher = TeacherAgent()
+        self.examiner = ExaminerAgent()
+        self.healer = HealerAgent()
+        self.reviewer = ReviewerAgent()
+        self.companion = CompanionAgent()
+        self.parser = ParserAgent()
+        self.graph = self._build_graph()
+
+    def _build_graph(self):
+        graph = StateGraph(dict)
+        
+        # 注册节点
+        graph.add_node("planning", self._planning_node)
+        graph.add_node("learning", self._learning_node)
+        graph.add_node("assessing", self._assessing_node)
+        graph.add_node("gap_filling", self._gap_filling_node)
+        graph.add_node("summary", self._summary_node)
+        graph.add_node("note_creation", self._note_creation_node)
+        graph.add_node("note_review", self._note_review_node)
+        graph.add_node("done", self._done_node)
+        
+        # 设置入口
+        graph.set_entry_point("planning")
+        
+        # 固定边
+        graph.add_edge("planning", "learning")
+        graph.add_edge("learning", "assessing")
+        graph.add_edge("gap_filling", "learning")
+        graph.add_edge("summary", "note_creation")
+        graph.add_edge("note_creation", "note_review")
+        graph.add_edge("done", END)
+        
+        # 条件边：考察后根据分数路由
+        graph.add_conditional_edges("assessing", self._route_after_assessment,
+            {"gap_filling": "gap_filling", "summary": "summary"})
+        
+        # 条件边：笔记审查后路由
+        graph.add_conditional_edges("note_review", self._route_after_review,
+            {"note_creation": "note_creation", "done": "done"})
+        
+        return graph.compile()
+
+    def _route_after_assessment(self, state: dict) -> str:
+        score = state.get("assessment_score")
+        return "gap_filling" if score is not None and score < 80 else "summary"
+
+    def _route_after_review(self, state: dict) -> str:
+        review = state.get("note_review", {})
+        return "note_creation" if not review.get("isAdequate", True) else "done"</code></pre>
+
+            <h3>单步执行与状态推进</h3>
+            <pre><code># 执行当前状态对应的节点
+async def run_step(self, state: dict) -> dict:
+    current_status = state.get("status", CompanionStatus.PLANNING)
+    status_to_node = {
+        CompanionStatus.PLANNING: "planning",
+        CompanionStatus.LEARNING: "learning",
+        CompanionStatus.ASSESSING: "assessing",
+        ...
+    }
+    node_name = status_to_node.get(current_status)
+    if node_name and hasattr(self, f"_{node_name}_node"):
+        node_func = getattr(self, f"_{node_name}_node")
+        state = await node_func(state)
+    return state
+
+# 状态机推进（手动触发）
+async def advance(self, state: dict) -> dict:
+    transitions = {
+        CompanionStatus.PLANNING: CompanionStatus.LEARNING,
+        CompanionStatus.LEARNING: CompanionStatus.ASSESSING,
+        ...
+    }
+    # 特殊分支逻辑...
+    state["status"] = transitions.get(current_status)
+    return state</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>📡 API 路由设计</h2>
+            
+            <h3>路由聚合 (api/v1/router.py)</h3>
+            <pre><code>api_router = APIRouter(prefix="/api")
+
+api_router.include_router(auth_router)           # /api/auth/*
+api_router.include_router(user_router)           # /api/user/*
+api_router.include_router(kb_router)             # /api/kb/*
+api_router.include_router(learning_path_router)  # /api/learning-path/*
+api_router.include_router(assessment_router)     # /api/assessment/*
+api_router.include_router(behavior_router)       # /api/behavior/*
+api_router.include_router(companion_router)      # /api/companion/*
+api_router.include_router(tasks_router)          # /api/tasks/*</code></pre>
+
+            <h3>核心 API 端点</h3>
+            <table>
+                <tr><th>模块</th><th>端点</th><th>方法</th><th>功能</th></tr>
+                <tr><td rowspan="3">认证</td><td>/api/auth/register</td><td>POST</td><td>用户注册，返回 JWT Token</td></tr>
+                <tr><td>/api/auth/login</td><td>POST</td><td>用户登录，返回 JWT Token</td></tr>
+                <tr><td>/api/auth/refresh</td><td>POST</td><td>刷新 Access Token</td></tr>
+                <tr><td rowspan="2">用户</td><td>/api/user/profile</td><td>GET</td><td>获取用户画像</td></tr>
+                <tr><td>/api/user/profile</td><td>PATCH</td><td>更新用户画像</td></tr>
+                <tr><td rowspan="8">知识库</td><td>/api/kb</td><td>GET</td><td>列表知识库</td></tr>
+                <tr><td>/api/kb</td><td>POST</td><td>创建知识库</td></tr>
+                <tr><td>/api/kb/{kb_id}</td><td>PUT</td><td>更新知识库</td></tr>
+                <tr><td>/api/kb/{kb_id}/nodes/tree</td><td>GET</td><td>获取节点树</td></tr>
+                <tr><td>/api/kb/nodes/{node_id}</td><td>GET</td><td>获取节点详情</td></tr>
+                <tr><td>/api/kb/{kb_id}/nodes</td><td>POST</td><td>创建节点</td></tr>
+                <tr><td>/api/kb/{kb_id}/graph</td><td>GET</td><td>获取知识图谱</td></tr>
+                <tr><td>/api/kb/{kb_id}/ai/generate</td><td>POST</td><td>AI 生成文档</td></tr>
+                <tr><td rowspan="5">学习路径</td><td>/api/learning-path/generate</td><td>POST</td><td>生成学习路径</td></tr>
+                <tr><td>/api/learning-path/documents/{id}/goals</td><td>POST</td><td>生成微粒目标</td></tr>
+                <tr><td>/api/learning-path/goals/{id}/cards</td><td>GET</td><td>获取学习卡片</td></tr>
+                <tr><td>/api/learning-path/goals/{id}/complete</td><td>POST</td><td>完成目标</td></tr>
+                <tr><td>/api/learning-path/goals/{id}/qa</td><td>POST</td><td>AI 答疑</td></tr>
+                <tr><td rowspan="5">考察</td><td>/api/assessment/quiz/generate</td><td>POST</td><td>生成测验</td></tr>
+                <tr><td>/api/assessment/quiz/verify</td><td>POST</td><td>验证答案</td></tr>
+                <tr><td>/api/assessment/quiz/submit</td><td>POST</td><td>提交测验</td></tr>
+                <tr><td>/api/assessment/chat/start</td><td>POST</td><td>开始对话考察</td></tr>
+                <tr><td>/api/assessment/chat/message</td><td>POST</td><td>对话消息</td></tr>
+                <tr><td rowspan="5">伴学</td><td>/api/companion/start</td><td>POST</td><td>启动伴学会话</td></tr>
+                <tr><td>/api/companion/state</td><td>GET</td><td>获取伴学状态</td></tr>
+                <tr><td>/api/companion/advance</td><td>POST</td><td>推进状态机</td></tr>
+                <tr><td>/api/companion/action</td><td>POST</td><td>执行动作</td></tr>
+                <tr><td>/api/companion/ws</td><td>WebSocket</td><td>实时行为反馈</td></tr>
+            </table>
+
+            <h3>WebSocket 实时通信</h3>
+            <pre><code>@router.websocket("/ws")
+async def companion_ws(websocket: WebSocket, user_id: str = ""):
+    await websocket.accept()
+    async with AsyncSessionLocal() as db:
+        # 1. 获取最新伴学会话状态
+        session = ...
+        await websocket.send_json(session.state_data)
+        
+        while True:
+            data = await websocket.receive_text()
+            parsed = json.loads(data)
+            
+            # 2. 记录行为日志到数据库
+            log = BehaviorLog(user_id=user_id, action_type=parsed["actionType"], ...)
+            db.add(log); await db.commit()
+            
+            # 3. 构建上下文，调用 CompanionAgent 分析
+            context = await build_agent_context(state, db)
+            companion = CompanionAgent()
+            feedback = await companion.execute(context, action_type=..., combo=...)
+            
+            # 4. 返回 AI 反馈
+            await websocket.send_json(feedback)</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🎮 游戏化与行为系统</h2>
+            
+            <h3>积分规则</h3>
+            <table>
+                <tr><th>行为</th><th>积分</th><th>说明</th></tr>
+                <tr><td>complete_goal</td><td>+50</td><td>完成学习目标</td></tr>
+                <tr><td>correct_answer</td><td>+20</td><td>答题正确</td></tr>
+                <tr><td>save_note</td><td>+10</td><td>记录笔记</td></tr>
+                <tr><td>view_node</td><td>+5</td><td>浏览知识点</td></tr>
+                <tr><td>finish_rest</td><td>+15</td><td>完成休息</td></tr>
+                <tr><td>win_game</td><td>+30</td><td>游戏胜利</td></tr>
+                <tr><td>wrong_answer</td><td>-5</td><td>答题错误</td></tr>
+                <tr><td>idle_long</td><td>-10</td><td>长时间挂机</td></tr>
+                <tr><td>skip_challenge</td><td>-15</td><td>跳过挑战</td></tr>
+                <tr><td>rushing_detected</td><td>-20</td><td>学习过快</td></tr>
+            </table>
+
+            <h3>等级计算</h3>
+            <pre><code>// 等级 = √(积分 / 100) + 1
+calculateLevel: (points: number) => Math.floor(Math.sqrt(points / 100)) + 1
+
+// 示例：
+// 0 分 → Level 1
+// 100 分 → Level 2
+// 400 分 → Level 3
+// 900 分 → Level 4</code></pre>
+
+            <h3>行为状态检测</h3>
+            <p>CompanionAgent 通过分析最近行为序列识别用户状态：</p>
+            <pre><code>async def detect_state(self, behaviors: list, combo: int) -> str:
+    if "idle_long" in recent:           return "IDLE"        # 发呆
+    if wrong_count >= 2:                return "STRUGGLING"  # 受挫
+    if fast_complete_count >= 2:        return "RUSHING"     # 过快
+    if navigate_count >= 3 and complete_count == 0: return "LOST"  # 迷失
+    if complete_count >= 3 or combo >= 3: return "STREAK"    # 连胜
+    if view_duration > 300:             return "BORED"       # 无聊
+    return "normal"</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🐳 部署与基础设施</h2>
+            
+            <h3>Docker Compose 编排</h3>
+            <pre><code>services:
+  app:                          # FastAPI 主应用
+    build: .
+    ports: ["8000:8000"]
+    depends_on: [postgres, redis, qdrant]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  celery-worker:                # 异步任务工作进程
+    build: .
+    command: celery -A app.tasks worker -l info
+    depends_on: [redis]
+
+  postgres:                     # PostgreSQL 16
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: moji_study
+      POSTGRES_USER: moji
+      POSTGRES_PASSWORD: moji_dev_2026
+    ports: ["5432:5432"]
+
+  redis:                        # Redis 7 缓存
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  qdrant:                       # Qdrant 向量数据库
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]</code></pre>
+
+            <h3>数据库迁移 (Alembic)</h3>
+            <pre><code># alembic.ini 配置迁移
+# app/alembic/env.py 中配置异步引擎
+
+# 常用命令：
+alembic revision --autogenerate -m "init"
+alembic upgrade head</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🔑 核心设计模式总结</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h4>1. 抽象基类模式 (BaseAgent)</h4>
+                    <p>所有 Agent 继承 BaseAgent，统一实现提示词加载、LLM 调用、模型配置获取。新 Agent 只需实现 <code>execute()</code> 方法。</p>
+                </div>
+                <div class="card">
+                    <h4>2. 依赖注入模式 (FastAPI)</h4>
+                    <p>通过 <code>Depends(get_db)</code> 和 <code>Depends(get_current_user)</code> 实现数据库会话和用户的自动注入，保持 Handler 函数纯净。</p>
+                </div>
+                <div class="card">
+                    <h4>3. 状态机模式 (LangGraph)</h4>
+                    <p>Orchestrator 使用 StateGraph 定义学习闭环的状态转换，条件边实现分支逻辑（考察分数决定补缺或总结）。</p>
+                </div>
+                <div class="card">
+                    <h4>4. 三层记忆模式</h4>
+                    <p>WorkingMemory(Redis) + EpisodicMemory(PostgreSQL) + SemanticMemory(Qdrant) 分层存储不同时间尺度的信息。</p>
+                </div>
+                <div class="card">
+                    <h4>5. 服务层静态方法模式</h4>
+                    <p>所有 Service 使用静态方法类，接收 db 参数，便于测试和避免全局状态。如 <code>KBService.get_kb_nodes_tree(db, kb_id)</code>。</p>
+                </div>
+                <div class="card">
+                    <h4>6. Mock API 优先模式</h4>
+                    <p>前端 Service 先实现 Mock 版本，标注真实 API 路径。开发阶段不依赖后端，联调时替换为真实 fetch。</p>
+                </div>
+                <div class="card">
+                    <h4>7. Pydantic 数据校验</h4>
+                    <p>所有 API 入参/出参使用 Pydantic Schema 定义，自动生成 OpenAPI 文档，前后端类型安全。</p>
+                </div>
+                <div class="card">
+                    <h4>8. 提示词文件化</h4>
+                    <p>每个 Agent 的 System Prompt 存储为独立 Markdown 文件 (<code>shared/prompts/{name}.md</code>)，便于独立维护和热更新。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 数据流时序图</h2>
+            
+            <h3>AI 伴学完整流程</h3>
+            <pre><code>用户          前端              后端 API           Orchestrator       Agent         LLM         数据库
+ |             |                  |                  |                |             |             |
+ |--开启伴学--> |                  |                  |                |             |             |
+ |             |--POST /companion/start------------->|                |             |             |
+ |             |                  |--创建 CompanionSession------------>|             |             |
+ |             |                  |                  |--run_step()---->|             |             |
+ |             |                  |                  |                |--PlannerAgent|             |
+ |             |                  |                  |                |--build_context|             |
+ |             |                  |                  |                |             |--GPT-4o-mini-|
+ |             |                  |                  |                |             |--生成学习路径-|
+ |             |                  |                  |                |             |             |
+ |             |                  |--保存 state_data-&gt;CompanionSession-|             |             |
+ |             |&lt;-返回状态---------|                  |                |             |             |
+ |&lt;-显示计划----|                  |                  |                |             |             |
+ |             |                  |                  |                |             |             |
+ |--点击学习--> |                  |                  |                |             |             |
+ |             |--POST /companion/advance------------&gt;|                |             |             |
+ |             |                  |                  |--advance()-----&gt;LEARNING      |             |
+ |             |                  |                  |--run_step()----&gt;TeacherAgent  |             |
+ |             |                  |                  |                |--生成卡片----&gt;GPT-4o       |
+ |             |                  |                  |                |             |             |
+ |&lt;-显示卡片----|                  |                  |                |             |             |
+ |             |                  |                  |                |             |             |
+ |--完成学习--&gt; |                  |                  |                |             |             |
+ |             |--POST /companion/action-------------&gt;|                |             |             |
+ |             |                  |                  |--advance()-----&gt;ASSESSING     |             |
+ |             |                  |                  |--run_step()----&gt;ExaminerAgent|             |
+ |             |                  |                  |                |--生成测验----&gt;GPT-4o       |
+ |             |                  |                  |                |             |             |
+ |&lt;-显示测验----|                  |                  |                |             |             |
+ |             |                  |                  |                |             |             |
+ |--提交答案--&gt; |                  |                  |                |             |             |
+ |             |--POST /companion/action-------------&gt;|                |             |             |
+ |             |                  |                  |--advance()-----&gt;条件分支      |             |
+ |             |                  |                  | 分数&lt;80: GAP_FILLING-&gt;HealerAgent            |
+ |             |                  |                  | 分数≥80: SUMMARY---&gt;ReviewerAgent           |
+ |             |                  |                  |                |             |             |</code></pre>
+        </div>
+
+        <div class="section">
+            <h2>🚀 扩展与优化方向</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h4>已完成</h4>
+                    <ul>
+                        <li>✅ Multi-Agent 架构与 LangGraph 编排</li>
+                        <li>✅ 完整的知识库 CRUD 与树形结构</li>
+                        <li>✅ 三种考察模式（Quiz/Feynman/Interview）</li>
+                        <li>✅ 游戏化积分与等级系统</li>
+                        <li>✅ 行为分析与智能反馈</li>
+                        <li>✅ JWT 认证与权限控制</li>
+                        <li>✅ Docker Compose 部署</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>待实现 / TODO</h4>
+                    <ul>
+                        <li>🔄 前端 Service 对接真实后端 API（当前为 Mock）</li>
+                        <li>🔄 Qdrant 向量搜索接入（SemanticMemory 预留）</li>
+                        <li>🔄 Celery 任务完整实现（当前为占位）</li>
+                        <li>🔄 文件上传与文档解析（PDF/Word）</li>
+                        <li>🔄 WebSocket 认证安全加固</li>
+                        <li>🔄 多语言支持与国际化</li>
+                        <li>🔄 生产环境配置与监控</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 40px; color: #64748b; border-top: 1px solid #334155; margin-top: 40px;">
+            <p>MOJI AI Study 架构文档 | 基于代码实现自动生成</p>
+            <p style="font-size: 0.85rem; margin-top: 10px;">前端：React 19 + TypeScript + Tailwind CSS v4 | 后端：FastAPI + LangGraph + PostgreSQL</p>
+        </div>
+    </div>
+</body>
+</html>

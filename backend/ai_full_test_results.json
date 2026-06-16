@@ -1,0 +1,653 @@
+{
+  "summary": {
+    "total": 33,
+    "passed": 31,
+    "failed": 2,
+    "pass_rate": "93.9%",
+    "total_time": 273.98,
+    "llm_provider": "Agnes AI",
+    "model": "agnes-2.0-flash"
+  },
+  "results": [
+    {
+      "name": "1.1 get_llm(teacher)",
+      "passed": true,
+      "detail": "model=agnes-2.0-flash",
+      "duration": 0.0,
+      "response_data": {
+        "model": "agnes-2.0-flash",
+        "primary": "agnes-2.0-flash"
+      }
+    },
+    {
+      "name": "1.2 get_llm(所有Agent)",
+      "passed": true,
+      "detail": "models={'orchestrator': 'agnes-2.0-flash', 'parser': 'agnes-2.0-flash', 'planner': 'agnes-2.0-flash', 'teacher': 'agnes-2.0-flash', 'examiner': 'agnes-2.0-flash', 'healer': 'agnes-2.0-flash', 'reviewer': 'agnes-2.0-flash', 'companion': 'agnes-2.0-flash'}",
+      "duration": 0.0,
+      "response_data": {
+        "agent_models": {
+          "orchestrator": "agnes-2.0-flash",
+          "parser": "agnes-2.0-flash",
+          "planner": "agnes-2.0-flash",
+          "teacher": "agnes-2.0-flash",
+          "examiner": "agnes-2.0-flash",
+          "healer": "agnes-2.0-flash",
+          "reviewer": "agnes-2.0-flash",
+          "companion": "agnes-2.0-flash"
+        }
+      }
+    },
+    {
+      "name": "1.3 call_llm(基础对话)",
+      "passed": true,
+      "detail": "回复长度: 28",
+      "duration": 2.26,
+      "response_data": {
+        "model": "agnes-2.0-flash",
+        "reply": "Python变量是用于在内存中标记和存储数据的命名引用。"
+      }
+    },
+    {
+      "name": "1.4 call_llm(双角色对话)",
+      "passed": true,
+      "detail": "回复长度: 249",
+      "duration": 4.49,
+      "response_data": {
+        "model": "agnes-2.0-flash",
+        "system": "Python编程专家",
+        "reply": "主要区别在于**可变性**：\n\n1.  **List（列表）**：\n    *   **可变**：创建后可以修改、添加或删除元素。\n    *   语法：使用方括号 `[]`。\n    *   示例：`[1, 2, 3]`\n\n2.  **Tuple（元组）**：\n    *   **不可变**：创建后不能修改、添加或删除元素。\n    *   语法：使用圆括号 `()`。\n    *   示例：`(1, 2, 3)`\n\n**简单记忆**：List 像数组，可改；Tuple 像常量集合，不可改。"
+      }
+    },
+    {
+      "name": "1.5 call_llm_json(JSON解析)",
+      "passed": true,
+      "detail": "结果类型: dict",
+      "duration": 1.76,
+      "response_data": {
+        "model": "agnes-2.0-flash",
+        "parsed_json": {
+          "language": "Python",
+          "version": "3.11",
+          "features": [
+            "简单",
+            "强大",
+            "可读性高"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1.6 call_llm(多轮对话)",
+      "passed": true,
+      "detail": "回复长度: 594",
+      "duration": 21.83,
+      "response_data": {
+        "model": "agnes-2.0-flash",
+        "context_turns": 3,
+        "reply": "在 Python 中，对列表（list）进行排序主要有两种方法：\n\n1. **使用 `sort()` 方法**（原地排序，修改原列表）\n   ```python\n   my_list = [3, 1, 4, 1, 5, 9]\n   my_list.sort()\n   print(my_list)  # 输出: [1, 1, 3, 4, 5, 9]\n   ```\n\n2. **使用 `sorted()` 函数**（返回新列表，不修改原列表）\n   ```python\n   my_list = [3, 1, 4, 1, 5, 9]\n   new_list = sorted(my_list)\n   print(new_list)  # 输出: [1, 1, 3, 4, 5, 9]\n   print(my_list)   # 原列表不变: [3, 1, 4, 1, 5, 9]\n   ```\n\n**常用参数：**\n- `reverse=True`：降序排列\n  ```python\n  my_list.sort(reverse=True)\n  ```\n- `key`：指定排序依据（例如按字符串长度排序）\n  ```python\n  words = [\"apple\", \"hi\", \"banana\"]\n  words.sort(key=len)\n  print(words)  # 输出:"
+      }
+    },
+    {
+      "name": "2.1 Parser.generate(主题生成)",
+      "passed": true,
+      "detail": "生成4个节点",
+      "duration": 4.7,
+      "response_data": {
+        "topic": "Python面向对象编程",
+        "nodes_count": 4,
+        "nodes": [
+          {
+            "title": "类与对象基础概念",
+            "content": "类（Class）是创建对象的蓝图或模板，定义了对象的属性和方法。对象（Object）是类的实例。理解类与对象的关系是面向对象编程的核心，即‘万物皆对象’的思想。通过 class 关键字定义类，使用构造函数 __init__ 初始化对象属性。",
+            "importance": 5,
+            "difficulty": 2,
+            "status": "pending",
+            "tags": [
+              "后端",
+              "Python",
+              "OOP",
+              "原理",
+              "核心"
+            ]
+          },
+          {
+            "title": "属性与方法定义",
+            "content": "属性是对象的状态数据，分为实例属性（self.xxx）和类属性（Class.xxx）。方法是对象的行为，定义为类中的函数。第一个参数通常为 self，代表实例本身。掌握如何正确定义和访问属性与方法，是构建对象行为的基础。",
+            "importance": 5,
+            "difficulty": 2,
+            "status": "pending",
+            "tags": [
+              "后端",
+              "Python",
+              "OOP",
+              "应用",
+              "核心"
+            ]
+          },
+          {
+            "title": "封装与信息隐藏",
+            "content": "封装是将数据和操作数据的方法绑定在一起，并限制对内部状态的直接访问。在 Python 中，通过单下划线 (_) 表示保护成员，双下划线 (__) 表示私有成员（名称修饰）。封装提高了代码的安全性和模块化程度。",
+            "importance": 4,
+            "difficulty": 3,
+            "status": "pending",
+            "tags": [
+              "后端",
+              "Python",
+              "OOP",
+              "原理",
+              "最佳实践"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "2.2 Parser.parse(文档解析)",
+      "passed": true,
+      "detail": "解析出4个节点",
+      "duration": 12.34,
+      "response_data": {
+        "content_preview": "Python函数...",
+        "nodes_count": 4,
+        "nodes": [
+          {
+            "title": "Python函数定义与基础",
+            "content": "在Python中，使用def关键字来定义函数。函数是组织代码、提高复用性的基本单元。定义函数时，可以指定参数列表，函数体包含执行的具体逻辑。",
+            "importance": 5,
+            "difficulty": 2,
+            "status": "pending",
+            "tags": [
+              "Python",
+              "基础",
+              "原理",
+              "核心"
+            ]
+          },
+          {
+            "title": "默认参数与可变参数",
+            "content": "Python函数支持默认参数，即在定义时为参数指定默认值，调用时若未传参则使用默认值。此外，支持*args接收任意数量的位置参数（打包为元组），以及**kwargs接收任意数量的关键字参数（打包为字典），这提供了极大的灵活性。",
+            "importance": 4,
+            "difficulty": 3,
+            "status": "pending",
+            "tags": [
+              "Python",
+              "基础",
+              "应用",
+              "核心"
+            ]
+          },
+          {
+            "title": "Lambda匿名函数",
+            "content": "lambda表达式用于创建小型的匿名函数。它通常用于需要函数对象作为参数传递的简短场景（如排序key、map/filter操作）。语法为 lambda 参数: 表达式，只能包含一个表达式，不能包含复杂的语句块。",
+            "importance": 3,
+            "difficulty": 2,
+            "status": "pending",
+            "tags": [
+              "Python",
+              "基础",
+              "应用"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "3.1 Planner.generate_path(学习路径)",
+      "passed": true,
+      "detail": "路径标题: Python基础入门：从变量到逻辑控制",
+      "duration": 7.81,
+      "response_data": {
+        "kb_id": "kb-test-001",
+        "result": {
+          "pathId": "path_kb_test_001_v1",
+          "kbId": "kb-test-001",
+          "title": "Python基础入门：从变量到逻辑控制",
+          "documents": [
+            {
+              "id": "doc_var_type",
+              "title": "Python变量与数据类型",
+              "isCompleted": false
+            },
+            {
+              "id": "doc_conditional",
+              "title": "Python条件语句",
+              "isCompleted": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3.2 Planner.generate_goals(微粒化目标)",
+      "passed": false,
+      "detail": "生成0个目标",
+      "duration": 6.29,
+      "response_data": {
+        "document_id": "node-1",
+        "goals": []
+      }
+    },
+    {
+      "name": "3.3 Planner.daily_plan(每日计划)",
+      "passed": true,
+      "detail": "消息: ",
+      "duration": 26.39,
+      "response_data": {
+        "kb_id": "kb-test-001",
+        "result": {
+          "message": "",
+          "nodesToLearn": []
+        }
+      }
+    },
+    {
+      "name": "4.1 Teacher.generate_cards(学习卡片)",
+      "passed": true,
+      "detail": "生成4张卡片, 类型: ['content', 'summary', 'animation', 'mastery']",
+      "duration": 53.26,
+      "response_data": {
+        "cards_count": 4,
+        "card_types": [
+          "content",
+          "summary",
+          "animation",
+          "mastery"
+        ],
+        "first_card": {
+          "type": "content",
+          "title": "Python变量与数据类型",
+          "html": "<div class=\"prose prose-slate max-w-none\">\n  <h2>Python变量与数据类型</h2>\n  <p>在Python的世界里，变量就像是一个个贴了标签的盒子。与许多其他编程语言不同，Python非常“随和”，你<strong>不需要提前声明</strong>这个盒子是什么形状的（类型），只需要把东西放进去（赋值），Python就会自动识别并管理它。</p>\n  <p>Python内置了多种基本数据类型，用于存储不同种类的信息：</p>\n  <ul>\n    <li><strong>int</strong>：整数，比如 1, 100, -5</li>\n    <li><strong>float</strong>：浮点数（小数），比如 3.14, 0.01</li>\n    <li><strong>str</strong>：字符串，比如 \"Hello\", 'Python'</li>\n    <li><strong>bool</strong>：布尔值，只有 True 或 False</li>\n    <li><strong>list</strong>：列表，有序的可变集合，如 [1, 2, 3]</li>\n    <li><strong>dict</strong>：字典，键值对集合，如 {\"name\": \"Alice\"}</li>\n  </ul>\n  <blockquote>\n    <p><strong>核心概念</strong>：变量名 = 标签，变量值 = 内容。Python通过赋值操作自动推断数据类型。</p>\n  </blockquote>\n</div>"
+        }
+      }
+    },
+    {
+      "name": "4.2 Teacher.answer_question(智能答疑)",
+      "passed": true,
+      "detail": "回复长度: 1022",
+      "duration": 3.39,
+      "response_data": {
+        "question": "Python中list和dict有什么区别？",
+        "reply": "这是一个非常经典的问题！很多初学者刚开始都会混淆它们。\n\n为了让你真正理解，我们不背定义，而是用**“储物柜”**和**“笔记本”**来打个比方：\n\n### 1. 核心区别：怎么找东西？\n\n*   **List (列表)** 就像一排**编号的储物柜** 🗄️\n    *   你只能通过**顺序号（索引）**来找东西。\n    *   比如：“我要第3个柜子里的东西”。\n    *   如果你想知道某个东西在第几个，你得从头开始数（或者翻遍整个列表）。\n    *   **特点**：有序、可重复、靠**位置**访问。\n\n*   **Dict (字典)** 就像一本**有目录的笔记本** 📖\n    *   你通过**名字（键/Key）**来找东西。\n    *   比如：“我要找‘姓名’那一栏写的是什么”。\n    *   不管这本子有多厚，你直接翻到“姓名”那一页，瞬间就能找到，不用管它在第几页。\n    *   **特点**：无序（在Python 3.7+中保持插入顺序，但逻辑上是键值对）、键必须唯一、靠**名字**访问。\n\n---\n\n### 2. 举个代码栗子 🌰\n\n假设我们要存班级同学的信息：\n\n```python\n# List: 像排队，按顺序记名字\nstudents_list = [\"张三\", \"李四\", \"王五\"]\n# 想取“李四”？你得说：students_list[1] (注意：从0开始数)\n\n# Dict: 像查通讯录，按名字找信息\nstudents_dict = {\n    \"张三\": 18,\n    \"李四\": 19,\n    \"王五\": 17\n}\n# 想取“李四”的年龄？直接说：students_dict[\"李四\"]\n```\n\n---\n\n### 3. 什么时候用哪个？\n\n*   如果你有一堆**同类**的东西，且**顺序很重要**（比如：今天的待办事项清单、考试成绩排名），用 **List**。\n*   如果你需要存**关联数据**，且想通过**名字**快速查找（比如：用户信息、商品详情、配置项），用 **Dict**。\n\n---\n\n### 💡 考考你（苏格拉底式提问）：\n\n假设你要存一个**用户登录信息**，包括：用户名、密码、邮箱、注册时间。\n\n**你觉得用 List 还是 Dict 更合适？为什么？提示：想想如果用户很多，你想通过“用户名”快速找到他的邮箱，哪种方式更直觉？**"
+      }
+    },
+    {
+      "name": "4.3 Teacher.answer_question(带历史)",
+      "passed": true,
+      "detail": "回复长度: 24",
+      "duration": 0.83,
+      "response_data": {
+        "question": "那set呢？",
+        "history_turns": 2,
+        "reply": "JSON Response generated."
+      }
+    },
+    {
+      "name": "4.4 Teacher.generate_blind_box_hook(盲盒钩子)",
+      "passed": true,
+      "detail": "钩子: {\n  \"cards\": [\n    {\n      \"type\": \"content\",\n      \"html\": \"<div class=\\\"prose prose-slate max-w-no",
+      "duration": 16.39,
+      "response_data": {
+        "title": "Python变量与数据类型",
+        "hook": "{\n  \"cards\": [\n    {\n      \"type\": \"content\",\n      \"html\": \"<div class=\\\"prose prose-slate max-w-none\\\">\\n  <h2>Python变量与数据类型</h2>\\n  <p>在Python中，编程世界比传统语言更自由。你不需要提前告诉电脑变量是什么类型，只需要直接给它赋值，它就会自动识别。</p>\\n  <p>Python内置了多种<strong>基本数据类型</strong>，它们是构建程序的基石：</p>\\n  <ul>\\n    <li><strong>int</strong>：整数，比如 1, 100, -5</li>\\n    <li><strong>float</strong>：浮点数（小数），比如 3.14, 0.01</li>\\n    <li><strong>str</strong>：字符串，比如 \\\"Hello\\\", 'Python'</li>\\n    <li><strong>bool</strong>：布尔值，只有 True 或 False</li>\\n    <li><strong>list</strong>：列表，有序集合，如 [1, 2, 3]</li>\\n    <li><strong>dict</strong>：字典，键值对集合，如 {\\\"name\\\": \\\"Alex\\\"}</li>\\n  </ul>\\n  <blockquote>\\n    <p><strong>核心原则：</strong>Python是<strong>动态类型</strong>语言，变量类型由赋值的内容决定，而非声明。</p>\\n  </blockquote>\\n</div>\"\n    },\n    {\n      \"type\": \"summary\",\n      \"html\": \"<div class=\\\"grid grid-cols-2 gap-3 p-4\\\">\\n  <div class=\\\"col-span-2 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg\\\">\\n    <p class=\\\"text-xl font-bold text-yellow-800\\\">变量是贴了标签的盒子，类型是盒子里的东西，Python自动帮你认东西。</p>\\n  </div>\\n  <div class=\\\"bg-blue-50 p-4 rounded-lg\\\">\\n    <h3 class=\\\"font-semibold text-blue-800 mb-2\\\">无需声明</h3>\\n    <p class=\\\"text-blue-700 text-sm\\\">不用写 int x = 10，直接 x = 10 即可，Python会自动推断类型。</p>\\n  </div>\\n  <div class=\\\"bg-green-50 p-4 rounded-lg\\\">\\n    <h3 class=\\\"font-semibold text-green-800 mb-2\\\">核心类型</h3>\\n    <p class=\\\"text-green-700 text-sm\\\">记住六大金刚：整数(int)、小数(float)、文本(str)、真假(bool)、列表(list)、字典(dict)。</p>\\n  </div>\\n  <div class=\\\"col-span-2 bg-purple-50 p-4 rounded-lg\\\">\\n    <h3 class=\\\"font-semibold text-purple-800 mb-2\\\">动态特性</h3>\\n    <p class=\\\"text-purple-700 text-sm\\\">同一个变量名可以装不同类型的数据，像变色龙一样灵活，但要注意每次赋值都会改变其“本质”。</p>\\n  </div>\\n</div>\"\n    },\n    {\n      \"type\": \"animation\",\n      \"html\": \"<div class=\\\"p-4 bg-gray-900 rounded-lg\\\">\\n  <div class=\\\"mb-4\\\">\\n    <div class=\\\"animation-container relative h-48 flex items-center justify-center\\\">\\n      <!-- CSS动画主体 -->\\n      <div class=\\\"animate-demo\\\" style=\\\"--speed: 3s; --scale: 1;\\\">\\n        <!-- 变量盒子 -->\\n        <div class=\\\"relative w-24 h-24 border-4 border-blue-500 rounded-lg flex items-center justify-center bg-gray-800 shadow-lg\\\">\\n          <span class=\\\"absolute -top-3 left-1/2 transform -translate-x-1/2 text-white font-bold text-sm\\\">my_var</span>\\n          <div class=\\\"content-box text-2xl font-bold text-yellow-400\\\">?</div>\\n        </div>\\n      </div>\\n    </div>\\n  </div>\\n  <div class=\\\"space-y-2\\\">\\n    <label class=\\\"text-gray-300 text-sm flex items-center gap-2\\\">\\n      切换速度\\n      <input type=\\\"range\\\" min=\\\"1\\\" max=\\\"5\\\" step=\\\"0.5\\\" value=\\\"3\\\"\\n        class=\\\"flex-1\\\"\\n        data-css-var=\\\"--speed\\\"\\n        data-unit=\\\"s\\\">\\n    </label>\\n  </div>\\n</div>\\n<style>\\n  .animate-demo {\\n    animation: assign var(--speed, 3s) ease-in-out infinite;\\n    transform: scale(var(--scale, 1));\\n  }\\n  @keyframes assign {\\n    0%, 10% { transform: scale(var(--scale, 1)); }\\n    15%, 25% {\\n      transform: scale(var(--scale, 1));\\n    }\\n    15% .content-box { color: #FBBF24; content: \\\"100\\\"; } /* int */\\n    20% .content-box { color: #34D399; content: \\\"3.14\\\"; } /* float */\\n    25% .content-box { color: #60A5FA; content: \\\"Hi\\\"; } /* str */\\n    \\n    30%, 40% { transform: scale(var(--scale, 1)); }\\n    35% .content-box { color: #F472B6; content: \\\"[1,2]\\\"; } /* list */\\n    40% .content-box { color: #A78BFA; content: \\\"{a:1}\\\"; } /* dict */\\n    \\n    45%, 55% { transform: scale(var(--scale, 1)); }\\n    50% .content-box { color: #F87171; content: \\\"True\\\"; } /* bool */\\n    \\n    60%, 100% { transform: scale(var(--scale, 1)); }\\n    65% .content-box { color: #9CA3AF; content: \\\"?\\\"; } /* reset */\\n  }\\n  .content-box {\\n    transition: all 0.3s;\\n  }\\n</style>\\n<script>\\n  document.querySelectorAll('[data-css-var]').forEach(input => {\\n    input.addEventListener('input', (e) => {\\n      const unit = e.target.dataset.unit || '';\\n      const container = e.target.closest('.p-4');\\n      const el = container.querySelector('.animate-demo');\\n      el.style.setProperty(e.target.dataset.cssVar, e.target.value + unit);\\n    });\\n  });\\n</script>\"\n    },\n    {\n      \"type\": \"mastery\",\n      \"html\": \"<div class=\\\"p-4 space-y-3\\\">\\n  <h3 class=\\\"text-lg font-bold text-gray-800 mb-4\\\">掌握要求</h3>\\n  <div class=\\\"flex items-start gap-3\\\">\\n    <span class=\\\"flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-sm\\\">1</span>\\n    <div>\\n      <p class=\\\"font-semibold text-gray-800\\\">概念理解</p>\\n      <p class=\\\"text-sm text-gray-600\\\">能区分 int, float, str 等常见类型，并知道Python变量不需要预先声明类型。</p>\\n    </div>\\n  </div>\\n  <div class=\\\"flex items-start gap-3\\\">\\n    <span class=\\\"flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-sm\\\">2</span>\\n    <div>\\n      <p class=\\\"font-semibold text-gray-800\\\">类型感知</p>\\n      <p class=\\\"text-sm text-gray-600\\\">能通过代码直观感受到变量赋值后类型的变化（动态类型特性）。</p>\\n    </div>\\n  </div>\\n  <div class=\\\"flex items-start gap-3\\\">\\n    <span class=\\\"flex-shrink-0 w-8 h-8 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold text-sm\\\">3</span>\\n    <div>\\n      <p class=\\\"font-semibold text-gray-800\\\">实战应用</p>\\n      <p class=\\\"text-sm text-gray-600\\\">能正确创建不同数据类型的变量，并使用 type() 函数验证其类型。</p>\\n    </div>\\n  </div>\\n</div>\"\n    }\n  ],\n  \"hook\": \"关于Python变量与数据类型，90%的人都忽略了这个致命细节...\",\n  \"qaResponse\": null\n}"
+      }
+    },
+    {
+      "name": "5.1 Examiner.generate_quiz(生成测验)",
+      "passed": true,
+      "detail": "生成3道题, sessionId=5642c0cf-cf06-4d...",
+      "duration": 8.85,
+      "response_data": {
+        "questions_count": 3,
+        "sessionId": "5642c0cf-cf06-4d54-9d00-a47153d15070",
+        "totalTimeLimit": 180,
+        "questions_sample": [
+          {
+            "id": "q_1",
+            "type": "single_choice",
+            "content": "在 Python 中，关于变量赋值和数据类型的描述，以下哪项是正确的？",
+            "options": [
+              "变量必须先声明类型（如 int x = 10），然后才能赋值",
+              "变量在赋值时确定类型，且同一变量后续可以被赋予不同类型的值",
+              "Python 中的变量一旦赋值，其数据类型就固定不变，无法修改",
+              "Python 要求所有变量在定义时必须显式指定类型，否则报错"
+            ],
+            "difficulty": 2,
+            "errorProneLevel": 3,
+            "importanceLevel": 5,
+            "timeLimit": 60
+          },
+          {
+            "id": "q_2",
+            "type": "multiple_choice",
+            "content": "以下哪些属于 Python 的基本数据类型？（多选）",
+            "options": [
+              "int (整数)",
+              "float (浮点数)",
+              "char (字符)",
+              "str (字符串)",
+              "bool (布尔值)"
+            ],
+            "difficulty": 2,
+            "errorProneLevel": 4,
+            "importanceLevel": 5,
+            "timeLimit": 60
+          }
+        ]
+      }
+    },
+    {
+      "name": "5.2 Examiner.verify_answer(验证答案)",
+      "passed": true,
+      "detail": "正确: True",
+      "duration": 1.25,
+      "response_data": {
+        "question_id": "q_1",
+        "user_answer": [
+          "Python是动态类型语言"
+        ],
+        "isCorrect": true,
+        "correctAnswer": [
+          "Python是动态类型语言"
+        ],
+        "explanation": "正确。Python 是一种动态类型语言，变量在赋值时自动推断类型，无需像 C++ 或 Java 那样显式声明类型。"
+      }
+    },
+    {
+      "name": "5.3 Examiner.submit_quiz(提交测验)",
+      "passed": true,
+      "detail": "得分: 100",
+      "duration": 11.77,
+      "response_data": {
+        "session_id": "test-quiz-session",
+        "score": 100,
+        "summary": "表现优秀！你完全掌握了Python变量与数据类型的基础概念。变量赋值、基本类型（int, float, str, bool, list, dict）的识别都非常准确。继续保持，接下来可以尝试挑战更复杂的条件语句逻辑。",
+        "correctCount": 2,
+        "totalCount": 2
+      }
+    },
+    {
+      "name": "5.4 Examiner.start_chat(feynman)",
+      "passed": true,
+      "detail": "开场白: 你好！我是墨迹学习系统的考察官。今天我们要用费曼学习法来检验一下你对「Python变量与数据类型」的理解。\n\n费曼技巧的核心是：**如果你不能简单地解释它，你就没有真正理解它。**\n\n请尝试用你自己的",
+      "duration": 15.05,
+      "response_data": {
+        "mode": "feynman",
+        "sessionId": "752a1ed3-d64c-481c-92dc-55463dd27cfb",
+        "initialMessage": "你好！我是墨迹学习系统的考察官。今天我们要用费曼学习法来检验一下你对「Python变量与数据类型」的理解。\n\n费曼技巧的核心是：**如果你不能简单地解释它，你就没有真正理解它。**\n\n请尝试用你自己的话，向一个完全不懂编程的朋友解释一下：**在Python中，什么是变量？以及常见的数据类型有哪些？**\n\n（提示：可以试着打个比方，比如把变量想象成什么？）",
+        "timeLimitPerTurn": 90
+      }
+    },
+    {
+      "name": "5.5 Examiner.start_chat(interview)",
+      "passed": true,
+      "detail": "开场白: 你好，我是墨迹学习系统的考察官。今天我们将通过面试的形式，考察你对 Python 变量与数据类型的理解。我会由浅入深地提问，请尽量清晰地表达你的想法。\n\n准备好了吗？我们先从一个基础问题开始：\n\n在 ",
+      "duration": 1.29,
+      "response_data": {
+        "mode": "interview",
+        "sessionId": "494d7ec1-d73b-41df-bdcb-96e584f0be64",
+        "initialMessage": "你好，我是墨迹学习系统的考察官。今天我们将通过面试的形式，考察你对 Python 变量与数据类型的理解。我会由浅入深地提问，请尽量清晰地表达你的想法。\n\n准备好了吗？我们先从一个基础问题开始：\n\n在 Python 中，当我们执行 `x = 10` 时，这行代码背后发生了什么？请描述一下变量 `x` 和整数 `10` 之间的关系。",
+        "timeLimitPerTurn": 60
+      }
+    },
+    {
+      "name": "5.6 Examiner.chat_message(对话消息)",
+      "passed": true,
+      "detail": "回复: 请继续解释你的理解。",
+      "duration": 11.8,
+      "response_data": {
+        "message": "Python变量不需要声明类型...",
+        "reply": "请继续解释你的理解。",
+        "suggestEnd": false
+      }
+    },
+    {
+      "name": "5.7 Examiner.end_chat(对话报告)",
+      "passed": true,
+      "detail": "得分: 70",
+      "duration": 8.02,
+      "response_data": {
+        "sessionId": "test-session-123",
+        "score": 70,
+        "summary": "测试用户完成了Python变量与数据类型的基础学习，但在之前的测验中表现出对概念细节掌握不够牢固的情况。",
+        "strengths": [
+          "能够理解Python变量无需显式声明类型的基本特性",
+          "对基本数据类型（int, float, str等）有初步认知"
+        ],
+        "weaknesses": [
+          "对数据类型的边界情况或隐式转换理解可能存在盲区",
+          "在之前的测验中得分70分，表明仍有30%的知识点掌握不牢",
+          "缺乏对复杂数据类型（如list, dict）内部结构的深入理解"
+        ],
+        "detailedAnalysis": "根据学习上下文，用户当前处于'learning'状态，且最近一次测验得分为70分。这表明用户虽然完成了基础内容的学习，但在知识内化上存在缺口。Python变量与数据类型是编程基石，70分的得分提示用户可能在类型判断、可变/不可变对象概念或类型转换规则上存在混淆。建议重点回顾易错点，如字符串的不可变性或列表的引用机制。",
+        "suggestedReviewNodes": [
+          "node-1"
+        ]
+      }
+    },
+    {
+      "name": "6.1 Healer.generate_gap_content(补缺)",
+      "passed": true,
+      "detail": "生成2个补缺节点",
+      "duration": 6.93,
+      "response_data": {
+        "assessment_score": 60,
+        "weak_areas": [
+          "变量类型",
+          "条件判断"
+        ],
+        "gap_nodes_count": 2,
+        "gap_nodes": [
+          {
+            "title": "纠偏：Python变量是“标签”而非“盒子”（动态类型本质）",
+            "content": "❌ 常见误解：变量是一个固定大小的容器，用来装特定类型的数据；或者认为变量本身有类型。\n🔍 错误原因：受C/Java等静态语言影响，习惯性地认为变量声明时就确定了类型，且类型不可变。在Python中，变量名只是指向内存中对象的引用（标签），对象本身才有类型。\n\n✅ 正确理解：Python是动态类型语言。变量名只是一个引用标识符，它指向堆内存中的某个对象。同一个变量名可以随时指向不同类型的数据对象。类型属于对象，不属于变量。\n💡 关键区别：静态语言中“变量有类型”，Python中“对象有类型，变量无类型”。\n\n🎯 类比理解：变量名就像贴在物品上的便利贴（标签）。你可以把“苹果”的标签贴在苹果上，也可以撕下来贴在香蕉上。标签本身没有属性，属性取决于它贴在了什么物体上。\n📝 一句话总结：Python变量是动态引用的标签，类型随所指对象变化而变化。",
+            "importance": 5,
+            "difficulty": 1,
+            "status": "new",
+            "tags": [
+              "Python",
+              "基础",
+              "gap-filling",
+              "概念混淆",
+              "易错点"
+            ],
+            "parentId": "node_001",
+            "errorType": "概念混淆",
+            "relatedErrorNodeId": "node_001"
+          },
+          {
+            "title": "纠偏：条件判断中的“真值测试”与隐式转换",
+            "content": "❌ 常见误解：只有布尔值True/False才能用于if判断；或者认为所有非零数字都是True，但忽略了空集合、None等特殊情况。\n🔍 错误原因：初学者往往机械地记忆“if后面要写布尔表达式”，而忽略了Python中任何对象都可以作为条件进行“真值测试”（Truth Value Testing），且某些看似“有值”的对象（如空列表[]、0、None）在布尔上下文中被视为False。\n\n✅ 正确理解：Python中，以下条件被视为False：None, False, 0, 0.0, '', [], {}, set()等。其余所有对象均被视为True。条件判断不仅限于显式的布尔比较，还可以直接判断对象是否存在或是否为空。\n💡 关键区别：条件判断的本质是“真值测试”，而非单纯的“等于True”。\n\n🎯 类比理解：就像电灯开关，不一定非要标着“开”字才是开。只要电路接通（对象存在且有内容），灯就亮（True）；如果电路断开（None）、或者虽然有线圈但没有电流（0）、或者线圈是空的（[]），灯就不亮（False）。\n📝 一句话总结：Python条件判断基于对象的真值，空值、零、False为假，其余多为真。",
+            "importance": 5,
+            "difficulty": 2,
+            "status": "new",
+            "tags": [
+              "Python",
+              "控制流",
+              "gap-filling",
+              "理解偏差",
+              "易错点"
+            ],
+            "parentId": "node_002",
+            "errorType": "理解偏差",
+            "relatedErrorNodeId": "node_002"
+          }
+        ]
+      }
+    },
+    {
+      "name": "7.1 Reviewer.review_note(笔记审查)",
+      "passed": true,
+      "detail": "合格: False",
+      "duration": 2.2,
+      "response_data": {
+        "note_preview": "Python变量不需要声明类型...",
+        "isAdequate": false,
+        "feedback": {
+          "strengths": [
+            "准确指出了Python变量动态类型的特性（无需声明，赋值即创建）",
+            "正确列举了常见的内置数据类型及其基本特征（如list有序可重复，dict键值对）"
+          ],
+          "improvements": [
+            "笔记内容几乎完全照搬原文，缺乏个人的理解、总结或扩展",
+            "未提及Python作为动态语言的其他关键特性，如鸭子类型（Duck Typing）或引用机制",
+            "对于list和dict的区别仅停留在表面定义，未体现对数据结构应用场景的思考"
+          ],
+          "suggestions": [
+            "尝试用自己的话重新解释‘动态类型’的含义，例如对比Java/C++的静态类型差异",
+            "补充Python中‘一切皆对象’的概念，解释变量本质上是对象的引用",
+            "增加一个简短的代码示例，展示不同类型变量的创建和类型检查（type()函数）"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7.2 Reviewer.summarize(学习总结)",
+      "passed": false,
+      "detail": "总结长度: 0",
+      "duration": 14.05,
+      "response_data": {
+        "kb_id": "kb-test-001",
+        "summary": "",
+        "keyGrowthPoints": [],
+        "areasForImprovement": [],
+        "nextSteps": []
+      }
+    },
+    {
+      "name": "7.3 Reviewer.kb_summary(知识库摘要)",
+      "passed": true,
+      "detail": "摘要: 本知识库涵盖Python编程入门的核心知识，共2个知识节点。核心主题包括：Python的基础数据类型（int, float, str, bool, list, dict）以及程序控制流中的条件语句（i",
+      "duration": 1.81,
+      "response_data": {
+        "result": {
+          "summary": "本知识库涵盖Python编程入门的核心知识，共2个知识节点。核心主题包括：Python的基础数据类型（int, float, str, bool, list, dict）以及程序控制流中的条件语句（if/elif/else）。",
+          "recommendedOrder": [
+            {
+              "phase": "基础",
+              "nodes": [
+                "learning"
+              ],
+              "estimatedMinutes": 30
+            },
+            {
+              "phase": "进阶",
+              "nodes": [
+                "new"
+              ],
+              "estimatedMinutes": 20
+            }
+          ],
+          "keyPoints": [
+            "learning",
+            "new"
+          ],
+          "difficultPoints": [
+            "new"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8.1 Companion(正常学习)",
+      "passed": true,
+      "detail": "消息: 完成目标的感觉真不错！虽然70分还有提升空间，但迈出第一步最重要。保持这个节奏，我们慢慢来，稳扎稳打才能学得牢。",
+      "duration": 23.76,
+      "response_data": {
+        "action_type": "complete_goal",
+        "combo": 0,
+        "type": "encouragement",
+        "message": "完成目标的感觉真不错！虽然70分还有提升空间，但迈出第一步最重要。保持这个节奏，我们慢慢来，稳扎稳打才能学得牢。",
+        "tone": "warm",
+        "actions": [
+          {
+            "label": "继续下一个节点",
+            "actionType": "next_node",
+            "primary": true
+          },
+          {
+            "label": "回顾刚才的错题",
+            "actionType": "review_weak_points",
+            "primary": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "8.2 Companion(连击状态)",
+      "passed": true,
+      "detail": "消息: 🔥 哇！连续5个知识点全部拿下！作为Python初学者，这个连击节奏太稳了！看来你已经找到了学习的‘心流’状态，继续保持这个势头！",
+      "duration": 5.42,
+      "response_data": {
+        "action_type": "answer_correct",
+        "combo": 5,
+        "type": "achievement",
+        "message": "🔥 哇！连续5个知识点全部拿下！作为Python初学者，这个连击节奏太稳了！看来你已经找到了学习的‘心流’状态，继续保持这个势头！",
+        "tone": "celebration",
+        "actions": [
+          {
+            "label": "趁热打铁，继续冲",
+            "actionType": "next_node",
+            "primary": true
+          },
+          {
+            "label": "休息一下，喝口水",
+            "actionType": "take_break",
+            "primary": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "8.3 Companion.detect_state(连击检测)",
+      "passed": true,
+      "detail": "检测状态: STREAK",
+      "duration": 0.0,
+      "response_data": {
+        "combo": 3,
+        "detected_state": "STREAK"
+      }
+    },
+    {
+      "name": "8.4 Companion.detect_state(正常状态)",
+      "passed": true,
+      "detail": "检测状态: normal",
+      "duration": 0.0,
+      "response_data": {
+        "combo": 0,
+        "detected_state": "normal"
+      }
+    },
+    {
+      "name": "9.1 Orchestrator(planning)",
+      "passed": true,
+      "detail": "状态: PLANNING",
+      "duration": 0.0,
+      "response_data": {
+        "input_status": "PLANNING",
+        "output_status": "PLANNING",
+        "has_learning_path": false,
+        "learning_path": null
+      }
+    },
+    {
+      "name": "9.2 Orchestrator.advance(状态推进)",
+      "passed": true,
+      "detail": "推进后状态: CompanionStatus.LEARNING",
+      "duration": 0.0,
+      "response_data": {
+        "before": "PLANNING",
+        "after": "LEARNING"
+      }
+    },
+    {
+      "name": "10.1 context_to_text",
+      "passed": true,
+      "detail": "文本长度: 596",
+      "duration": 0.0,
+      "response_data": {
+        "text_length": 596,
+        "preview": "== User Profile ==\n{'level': 'beginner', 'goal': '学习Python基础', 'name': '测试用户'}\n\n== Knowledge Base Nodes ==\n\n- [learning] Python变量与数据类型 (importance=5, difficulty=2)\n\n- [new] Python条件语句 (importance=4, difficulty=3)\n\n== Current Node ==\nTitle: Python变量与数据类型\nContent: Python中变量不需要声明类型，直接赋值即可。基本数据类型包括：int,"
+      }
+    }
+  ]
+}

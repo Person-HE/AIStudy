@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F8F4EC;
+  --color-ink: #4E3B31;
+  --color-ink-dark: #222222;
+  --color-deep-blue: #2A3A68;
+  --color-vibrant-orange: #FF8C42;
+  --color-grass-green: #5F7A3C;
+  --color-bright-yellow: #FFD700;
+  --color-bright-pink: #F72585;
+
+  --font-hand: "Inter", "Kaiti", "STKaiti", cursive;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-hand selection:bg-bright-yellow selection:text-ink-dark;
+    background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+}
+
+@utility hand-border {
+  border: 2px solid theme('colors.ink');
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+}
+
+@utility hand-shadow {
+  box-shadow: 4px 4px 0px theme('colors.ink');
+}
+
+@utility hand-card {
+  @apply bg-white p-6 hand-border hand-shadow transition-all duration-200;
+}
+
+@utility hand-button {
+  @apply px-6 py-2 bg-white hand-border font-bold cursor-pointer transition-all duration-100 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  box-shadow: 3px 3px 0px theme('colors.ink');
+}
+
+@utility hand-button-primary {
+  @apply bg-deep-blue text-white;
+}
+
+@utility hand-button-accent {
+  @apply bg-vibrant-orange text-white;
+}
+
+@utility hand-input {
+  @apply w-full px-4 py-2 bg-transparent hand-border outline-none focus:border-bright-pink focus:border-3 transition-all;
+}
+
+@layer components {
+  /* Custom scrollbar for hand-drawn feel */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-canvas/50;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-ink/40 rounded-full border-2 border-canvas hover:bg-ink/60 transition-colors;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(1px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(1px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.animate-jitter {
+  animation: jitter 0.2s infinite;
+}
+
+.watercolor-bg {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 140, 66, 0.1), transparent 70%);
+}
+
+/* Environmental Feedback */
+.focus-aura {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at center, rgba(0, 102, 255, 0.05) 0%, transparent 70%);
+  animation: pulse-aura 10s infinite ease-in-out;
+}
+
+@keyframes pulse-aura {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.flow-vibe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(45deg, rgba(255, 0, 128, 0.02), rgba(0, 255, 255, 0.02));
+  background-size: 400% 400%;
+  animation: flow-bg 15s infinite linear;
+}
+
+@keyframes flow-bg {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Toast UI Editor Brutalist Overrides */
+.toastui-editor-defaultUI {
+  border: 2px solid theme('colors.ink') !important;
+  border-radius: 0 !important;
+  font-family: inherit !important;
+  background-color: white !important;
+}
+.toastui-editor-toolbar {
+  background-color: theme('colors.canvas') !important;
+  border-bottom: 2px solid theme('colors.ink') !important;
+}
+.toastui-editor-defaultUI-toolbar button {
+  border: 2px solid transparent !important;
+  border-radius: 4px !important;
+  transition: all 0.2s !important;
+}
+.toastui-editor-defaultUI-toolbar button:hover {
+  background-color: rgba(78, 59, 49, 0.1) !important;
+  border-color: theme('colors.ink') !important;
+}
+.toastui-editor-defaultUI-toolbar button.active {
+  background-color: theme('colors.bright-yellow') !important;
+  border-color: theme('colors.ink') !important;
+}
+.toastui-editor-contents {
+  font-family: inherit !important;
+  font-size: 16px !important;
+  color: theme('colors.ink') !important;
+}
+.toastui-editor-contents > * {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.toastui-editor-contents p {
+  transition: color 0.3s ease, transform 0.3s ease !important;
+}
+.toastui-editor-contents p:focus-within {
+  transform: translateX(2px);
+  color: theme('colors.ink-dark') !important;
+}
+.toastui-editor-contents h1, .toastui-editor-contents h2, .toastui-editor-contents h3 {
+  border-bottom: 2px solid theme('colors.ink') !important;
+  padding-bottom: 0.5rem !important;
+  color: theme('colors.ink') !important;
+  transition: all 0.3s ease !important;
+}
+.toastui-editor-contents blockquote {
+  border-left: 4px solid theme('colors.vibrant-orange') !important;
+  background-color: rgba(255, 140, 66, 0.1) !important;
+  color: theme('colors.ink') !important;
+}
+.toastui-editor-contents pre {
+  background-color: theme('colors.ink-dark') !important;
+  color: white !important;
+  border: 2px solid theme('colors.ink') !important;
+  border-radius: 8px !important;
+}
+.toastui-editor-contents code {
+  background-color: rgba(78, 59, 49, 0.1) !important;
+  color: theme('colors.bright-pink') !important;
+}
+
+/* Guide highlight effect */
+.guide-highlight {
+  position: relative;
+  z-index: 80;
+  box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+  animation: guide-pulse 2s ease-in-out infinite;
+}
+
+@keyframes guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.5); }
+}
+
+/* Guide overlay z-index stacking */
+.guide-overlay-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 79;
+  pointer-events: none;
+}
+

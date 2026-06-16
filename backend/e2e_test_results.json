@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "total": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "0.1 Backend /health",
+      "passed": true,
+      "detail": "Status: 200"
+    },
+    {
+      "name": "1.1 Frontend loads",
+      "passed": true,
+      "detail": "Title: My Google AI Studio App"
+    },
+    {
+      "name": "1.2 MOJI branding visible",
+      "passed": true,
+      "detail": "Body contains MOJI: True"
+    },
+    {
+      "name": "2.1 Auto-login token stored",
+      "passed": true,
+      "detail": "Token exists: True"
+    },
+    {
+      "name": "2.2 User profile API",
+      "passed": true,
+      "detail": "Name: moji_user, Email: moji@study.local"
+    },
+    {
+      "name": "3.1 Create KB",
+      "passed": true,
+      "detail": "KB ID: b9b1926c-28cd-4c35-9360-cc1d798f00af, Title: E2E测试知识库"
+    },
+    {
+      "name": "3.2 List KBs",
+      "passed": true,
+      "detail": "Count: 4"
+    },
+    {
+      "name": "3.3 Create Node",
+      "passed": true,
+      "detail": "Node ID: 7e89869b-6842-4e8a-89ab-48757ba1c57e, Title: Python基础"
+    },
+    {
+      "name": "3.4 Get Nodes Tree",
+      "passed": true,
+      "detail": "Nodes count: 1"
+    },
+    {
+      "name": "3.5 Update Node Status",
+      "passed": true,
+      "detail": "New status: learning"
+    },
+    {
+      "name": "3.6 Get KB Graph",
+      "passed": true,
+      "detail": "Nodes: 1, Links: 0"
+    },
+    {
+      "name": "3.7 Update KB",
+      "passed": true,
+      "detail": "New title: E2E测试知识库(已更新)"
+    },
+    {
+      "name": "8.1 Log Behavior",
+      "passed": true,
+      "detail": "Success: True"
+    },
+    {
+      "name": "4.1 AI Generate Nodes",
+      "passed": true,
+      "detail": "Generated 7 nodes"
+    },
+    {
+      "name": "4.2 AI Node has content",
+      "passed": true,
+      "detail": "First node: JavaScript概述与运行环境"
+    },
+    {
+      "name": "5.1 Generate Learning Path",
+      "passed": true,
+      "detail": "Path ID: path_001, Docs: 1"
+    },
+    {
+      "name": "5.2 Generate Micro Goals",
+      "passed": true,
+      "detail": "Goals: 1"
+    },
+    {
+      "name": "5.3 Get Goal Cards",
+      "passed": true,
+      "detail": "Cards: 4, Types: ['content', 'summary', 'animation', 'mastery']"
+    },
+    {
+      "name": "5.4 QA with Goal",
+      "passed": true,
+      "detail": "Reply: ```json\n{\n  \"cards\": [\n    {\n      \"type\": \"content\",\n      \"html\": \"<div class=\\\"prose prose-slate "
+    },
+    {
+      "name": "6.1 Generate Quiz",
+      "passed": true,
+      "detail": "Session: 17c9c253-cce5-43..., Questions: 3"
+    },
+    {
+      "name": "6.2 Verify Answer",
+      "passed": true,
+      "detail": "Correct: True"
+    },
+    {
+      "name": "6.3 Submit Quiz",
+      "passed": true,
+      "detail": "Score: 0"
+    },
+    {
+      "name": "6.4 Start Feynman Chat",
+      "passed": true,
+      "detail": "Initial: 你好！我是墨迹学习系统的考察官。今天我们将通过费曼学习法来检验你对基础概念的理解。\n\n费曼技巧的核心是：**如果你不能简单地解释它，你就没有真正理解它。**\n\n"
+    },
+    {
+      "name": "6.5 Send Chat Message",
+      "passed": true,
+      "detail": "Reply: 没错，Python 是动态类型语言，变量在赋值时自动确定类型。那么，既然变量本身没有类型，你觉得 Python 中的‘类型’实际上是绑定在什么上面的呢？"
+    },
+    {
+      "name": "6.6 End Chat & Get Report",
+      "passed": true,
+      "detail": "Score: 0, Strengths: 0"
+    },
+    {
+      "name": "7.1 Start Companion",
+      "passed": true,
+      "detail": "Status: LEARNING"
+    },
+    {
+      "name": "7.2 Get Companion State",
+      "passed": true,
+      "detail": "Status: LEARNING"
+    },
+    {
+      "name": "7.3 Daily Plan",
+      "passed": true,
+      "detail": "Message: "
+    },
+    {
+      "name": "7.4 Gap Fill",
+      "passed": true,
+      "detail": "Gap nodes: 1"
+    },
+    {
+      "name": "7.5 Summarize",
+      "passed": true,
+      "detail": "Summary: 当前无学习记录，无法评估成长。"
+    },
+    {
+      "name": "7.6 Review Note",
+      "passed": true,
+      "detail": "Adequate: False"
+    },
+    {
+      "name": "9.1 Page reloads with data",
+      "passed": true,
+      "detail": "Screenshot saved"
+    },
+    {
+      "name": "9.2 KB section visible",
+      "passed": true,
+      "detail": "KB text found: True"
+    },
+    {
+      "name": "9.3 Learning view loads",
+      "passed": true,
+      "detail": "Screenshot saved"
+    },
+    {
+      "name": "9.4 Assessment view loads",
+      "passed": true,
+      "detail": "Screenshot saved"
+    },
+    {
+      "name": "9.5 KB view restored",
+      "passed": true,
+      "detail": "Screenshot saved"
+    },
+    {
+      "name": "10.1 Delete test KB",
+      "passed": true,
+      "detail": "Status: 204"
+    }
+  ]
+}

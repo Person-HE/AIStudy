@@ -1,0 +1,110 @@
+{
+  "total": 17,
+  "passed": 10,
+  "failed": 7,
+  "total_time": 8.17,
+  "results": [
+    {
+      "name": "get_llm(teacher)",
+      "passed": true,
+      "detail": "model=agnes-2.0-flash",
+      "duration": 0.0
+    },
+    {
+      "name": "call_llm(基础对话)",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 2.16
+    },
+    {
+      "name": "call_llm_json(JSON解析)",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 0.41
+    },
+    {
+      "name": "Teacher.generate_cards",
+      "passed": true,
+      "detail": "生成4张卡片, 类型: ['content', 'summary', 'animation', 'mastery']",
+      "duration": 0.43
+    },
+    {
+      "name": "Teacher.answer_question",
+      "passed": true,
+      "detail": "回复: 抱歉，我暂时无法回答这个问题，请稍后再试。",
+      "duration": 0.42
+    },
+    {
+      "name": "Teacher.generate_blind_box_hook",
+      "passed": true,
+      "detail": "钩子: 关于Python变量与数据类型，90%的人都忽略了这个致命细节...",
+      "duration": 0.41
+    },
+    {
+      "name": "Examiner.generate_quiz",
+      "passed": false,
+      "detail": "生成0道题, sessionId=56b37cab...",
+      "duration": 0.42
+    },
+    {
+      "name": "Examiner.verify_answer",
+      "passed": true,
+      "detail": "正确: False, 解析: 评估失败，请重试。",
+      "duration": 0.42
+    },
+    {
+      "name": "Examiner.start_chat(feynman)",
+      "passed": true,
+      "detail": "开场白: 请用你自己的话解释一下这个概念。",
+      "duration": 0.42
+    },
+    {
+      "name": "Examiner.chat_message",
+      "passed": true,
+      "detail": "回复: 请继续解释你的理解。",
+      "duration": 0.42
+    },
+    {
+      "name": "Examiner.end_chat",
+      "passed": true,
+      "detail": "得分: 0, 总结: 评估报告生成失败，请重试。",
+      "duration": 0.42
+    },
+    {
+      "name": "Planner.generate_path",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 0.43
+    },
+    {
+      "name": "Companion.greet",
+      "passed": true,
+      "detail": "结果: {\"type\": \"encouragement\", \"message\": \"继续加油，每一步都在进步！\", \"actions\": [], \"tone\": \"warm\"}",
+      "duration": 0.43
+    },
+    {
+      "name": "Healer.execute",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 0.43
+    },
+    {
+      "name": "Reviewer.summarize",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 0.54
+    },
+    {
+      "name": "Reviewer.review_note",
+      "passed": false,
+      "detail": "litellm.AuthenticationError: AuthenticationError: OpenAIException - invalid or expired token",
+      "duration": 0.41
+    },
+    {
+      "name": "Orchestrator.run_step(planning)",
+      "passed": true,
+      "detail": "状态: PLANNING, learning_path: False",
+      "duration": 0.0
+    }
+  ]
+}

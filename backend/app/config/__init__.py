@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     ai_backend: Literal["CLOUD", "LOCAL"] = "CLOUD"
     ai_api_key: str = ""
     ai_base_url: str = ""
+    ai_model: str = "gpt-4o-mini"  # 仅 AI 后端模型标识（环境级，非业务参数）
     data_dir: Path = REPO_ROOT / "data"
     port: int = 8787
     vapid_public_key: str = ""

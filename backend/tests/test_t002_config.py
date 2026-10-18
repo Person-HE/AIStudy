@@ -80,7 +80,7 @@ def test_level_progress_formula_per_flows() -> None:
 def test_settings_has_no_business_overrides() -> None:
     fields = set(Settings.model_fields)
     assert fields == {
-        "ai_backend", "ai_api_key", "ai_base_url",
+        "ai_backend", "ai_api_key", "ai_base_url", "ai_model",
         "data_dir", "port", "vapid_public_key", "vapid_private_key", "cookie_secret",
     }
     for business in ("idle_ms", "strong_ms", "exp_per_point", "forget_baseline"):

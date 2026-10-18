@@ -17,6 +17,7 @@ from app.config import settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(settings.data_dir)
+DB_PATH = DATA_DIR / "aistudy.db"  # ops §1：SQLite 单文件位于数据目录
 FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
 
 HOST = "127.0.0.1"  # 红线：固定回环，禁止通配地址
@@ -60,6 +61,9 @@ api_router = APIRouter(prefix="/api/v1")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     ensure_data_dirs()
+    from app.core.migrate import run_migrations
+
+    run_migrations(DB_PATH)  # T-003：启动自动跑迁移（幂等）
     yield
 
 

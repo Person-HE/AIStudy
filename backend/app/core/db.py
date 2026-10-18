@@ -1,0 +1,134 @@
+"""data 层（T-004）：aiosqlite 单连接 + 强制租户注入 + 事务上下文。
+
+红线依据：constitution 一.1/一.2/一.15、domain-model §0/§4/§5、architecture §5。
+- 所有业务读写 SQL 必须含 `:user_id` 占位；本层自动绑定 LOCAL_USER_ID——
+  调用方**无法**传入 user_id（防越权接口形态，R6）。
+- 不含 `:user_id` 的 SQL 一律拒绝执行（不存在绕过 user_id 的业务入口）。
+- `admin_*` 函数仅供测试库断言使用，业务代码禁止调用（L1 扫描项）。
+"""
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, AsyncIterator, Mapping, Optional
+
+import aiosqlite
+
+# 模块级本位用户 id：T-005 首访建号后赋值；v1 恒为 1（architecture §5）。
+LOCAL_USER_ID: Optional[int] = None
+
+
+def set_local_user_id(user_id: int) -> None:
+    global LOCAL_USER_ID
+    LOCAL_USER_ID = user_id
+
+
+_db: Optional[aiosqlite.Connection] = None
+_db_path: Optional[Path] = None
+
+
+async def open_db(db_path: Path) -> aiosqlite.Connection:
+    """打开（或复用）单连接；PRAGMA foreign_keys=ON + WAL（T-003 规则 5）。"""
+    global _db, _db_path
+    if _db is not None:
+        if _db_path == db_path:
+            return _db
+        await _db.close()
+    _db = await aiosqlite.connect(db_path)
+    _db.row_factory = aiosqlite.Row
+    await _db.execute("PRAGMA foreign_keys=ON;")
+    await _db.execute("PRAGMA journal_mode=WAL;")
+    _db_path = db_path
+    return _db
+
+
+async def close_db() -> None:
+    global _db, _db_path
+    if _db is not None:
+        await _db.close()
+        _db = None
+        _db_path = None
+
+
+def _conn() -> aiosqlite.Connection:
+    if _db is None:
+        raise RuntimeError("data 层未初始化（open_db 未调用）")
+    return _db
+
+
+def _guard(sql: str, params: Optional[Mapping[str, Any]]) -> dict[str, Any]:
+    """租户注入闸：SQL 必须声明 :user_id；调用方 params 里禁止出现 user_id。
+
+    业务 SQL 统一使用命名参数（`:name`）——sqlite3 不允许命名与位置参数混用，
+    因此业务入口只接受 Mapping；位置元组是测试构造入口（admin_*）的形态。
+    """
+    if params is not None and not isinstance(params, Mapping):
+        raise ValueError(
+            "业务 SQL 参数必须是 Mapping（命名参数形态）；"
+            "位置元组仅供 admin_* 测试入口使用"
+        )
+    if ":user_id" not in sql:
+        raise ValueError(
+            "裸 SQL 禁令：业务 SQL 必须含 :user_id 占位（data 层强制租户注入，R6）："
+            f"{sql[:120]}"
+        )
+    if "user_id" in params:
+        raise ValueError("调用方不得传入 user_id（防越权接口形态）")
+    return {**(params or {}), "user_id": LOCAL_USER_ID}
+
+
+async def execute(sql: str, params: Optional[Mapping[str, Any]] = None) -> aiosqlite.Cursor:
+    return await _conn().execute(sql, _guard(sql, dict(params or {})))
+
+
+async def q(sql: str, params: Optional[Mapping[str, Any]] = None) -> list[dict[str, Any]]:
+    """查询列表（自动租户过滤）。"""
+    cur = await execute(sql, params)
+    return [dict(row) for row in await cur.fetchall()]
+
+
+async def q_one(sql: str, params: Optional[Mapping[str, Any]] = None) -> Optional[dict[str, Any]]:
+    rows = await q(sql, params)
+    return rows[0] if rows else None
+
+
+async def scalar(sql: str, params: Optional[Mapping[str, Any]] = None) -> Any:
+    cur = await execute(sql, params)
+    row = await cur.fetchone()
+    return row[0] if row else None
+
+
+@asynccontextmanager
+async def tx() -> AsyncIterator[aiosqlite.Connection]:
+    """写事务边界（constitution 二.2）：BEGIN IMMEDIATE → COMMIT / ROLLBACK。
+
+    所有多写操作必须用本上下文包裹；嵌套使用被禁止（BEGIN 已在事务中会报错）。
+    """
+    conn = _conn()
+    await conn.execute("BEGIN IMMEDIATE;")
+    try:
+        yield conn
+    except BaseException:
+        await conn.rollback()
+        raise
+    else:
+        await conn.commit()
+
+
+# ---------- 仅测试库使用（L1 红线扫描：业务代码出现 admin_ 调用即阻断） ----------
+
+async def admin_q(
+    sql: str,
+    params: Optional[Mapping[str, Any] | tuple] = None,
+) -> list[dict[str, Any]]:
+    """绕过租户注入的只读断言入口——仅供 backend/tests 对测试库核验。"""
+    cur = await _conn().execute(sql, params if params is not None else {})
+    return [dict(row) for row in await cur.fetchall()]
+
+
+async def admin_execute(
+    sql: str,
+    params: Optional[Mapping[str, Any] | tuple] = None,
+) -> aiosqlite.Cursor:
+    """仅供测试构造跨用户数据（业务代码禁止调用）；接受命名 Mapping 或位置元组。"""
+    return await _conn().execute(sql, params if params is not None else {})

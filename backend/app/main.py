@@ -12,9 +12,11 @@ from typing import AsyncIterator
 
 from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, Response
 
 from app.config import settings
+from app.core import logging as app_logging
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(settings.data_dir)
@@ -68,6 +70,8 @@ api_router.include_router(jobs_router)
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     ensure_data_dirs()
+    app_logging.set_log_dir(DATA_DIR)  # T-009：日志落 data/logs
+    app_logging.purge_old_logs()  # T-009：清理 14 天前日志
     from app.core import db
     from app.core.migrate import run_migrations
     from app.modules.users.service import ensure_local_user
@@ -92,6 +96,26 @@ from app.core.errors import register_handlers  # noqa: E402
 from app.core.auth_middleware import LocalIdentityMiddleware  # noqa: E402
 
 register_handlers(app)  # T-006：统一错误框架（先日志后响应）
+
+
+async def request_logging_middleware(request: Request, call_next):
+    """T-009：每请求落一条 JSON 日志（time/level/code/trace_id/duration_ms/msg）。
+
+    trace_id/duration_ms 由 T-006 的 trace_middleware 写入 request.state；
+    error_code 由 T-006 错误 handler 写入 request.state（成功请求留空→记 200）。
+    """
+    response = await call_next(request)
+    trace_id = getattr(request.state, "trace_id", None)
+    duration_ms = getattr(request.state, "duration_ms", None)
+    error_code = getattr(request.state, "error_code", None)
+    code = error_code if error_code is not None else response.status_code
+    level = "error" if error_code is not None else "info"
+    app_logging.log_event(level, code, f"{request.method} {request.url.path}",
+                          trace_id=trace_id, duration_ms=duration_ms)
+    return response
+
+
+app.add_middleware(BaseHTTPMiddleware, dispatch=request_logging_middleware)  # T-009
 app.add_middleware(LocalIdentityMiddleware)  # T-005：签名 cookie 身份（HttpOnly+Lax）
 
 app.include_router(api_router)

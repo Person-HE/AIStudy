@@ -14,7 +14,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 
-router = APIRouter(prefix="/api/v1", tags=["jobs"])
+router = APIRouter(tags=["jobs"])  # /api/v1 前缀由 api_router 统一提供（避免双前缀）
 
 
 @router.get("/jobs/{job_id}")

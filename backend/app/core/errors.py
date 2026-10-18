@@ -81,6 +81,7 @@ def register_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+        request.state.error_code = exc.code.name  # 供 T-009 请求日志中间件读取
         _log_error(request, exc)
         status = exc.http_status if exc.http_status is not None else 500
         return JSONResponse(status_code=status, content=exc.to_body())
@@ -91,6 +92,7 @@ def register_handlers(app: FastAPI) -> None:
             ErrorCode.VALIDATION_ERROR,
             details={"field": [f"{'.'.join(str(p) for p in e['loc'][1:])}: {e['msg']}" for e in exc.errors()]},
         )
+        request.state.error_code = err.code.name
         _log_error(request, err)
         return JSONResponse(status_code=err.http_status, content=err.to_body())
 
@@ -104,6 +106,7 @@ def register_handlers(app: FastAPI) -> None:
                 err = AppError(ErrorCode.VALIDATION_ERROR, message="请求方法不被支持", details={"path": request.url.path})
             else:
                 err = AppError(ErrorCode.INTERNAL_ERROR, details={"http_status": exc.status_code})
+            request.state.error_code = err.code.name
             _log_error(request, err)
             return JSONResponse(status_code=exc.status_code if exc.status_code >= 400 else 500, content=err.to_body())
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
@@ -112,6 +115,7 @@ def register_handlers(app: FastAPI) -> None:
     async def unhandled_handler(request: Request, exc: Exception) -> JSONResponse:
         # 兜底 INTERNAL_ERROR #3：中文文案 + 不泄堆栈（堆栈只进日志）
         err = AppError(ErrorCode.INTERNAL_ERROR)
+        request.state.error_code = err.code.name
         trace_id = getattr(request.state, "trace_id", "")
         logger.exception(
             "unhandled exception",

@@ -69,6 +69,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="AI 全程伴学平台", version="0.1.0", lifespan=lifespan)
 
+from app.core.errors import register_handlers  # noqa: E402
+
+register_handlers(app)  # T-006：统一错误框架（先日志后响应）
+
 app.include_router(api_router)
 
 if FRONTEND_DIST.is_dir():

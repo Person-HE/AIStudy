@@ -47,7 +47,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | domain-model §0 约定 + §2 全部 23 表迁移 | 01-scaffold.md | T-003 全量迁移（23 表+索引+部分唯一；event_type 8 类 CHECK） | ✅ |
 | domain-model §5 租户注入（data 层强制 user_id） | 01-scaffold.md | T-004 data 层（aiosqlite+租户注入+事务 ctx） | ⏳ |
 | security §2 首访建号+签名 cookie+device_fp（D4） | 01-scaffold.md | T-005 本地身份（GET /me+cookie） | ⏳ |
-| error-handling §1~§2 错误框架+**50 码**注册表 | 01-scaffold.md | T-006 错误框架与错误码注册 | ⏳ |
+| error-handling §1~§2 错误框架+**50 码**注册表 | 01-scaffold.md | T-006 错误框架与错误码注册 | ✅ |
 | architecture §4.2 ai_core（call_llm/SSE/结构化/降级/ai_call_log） | 01-scaffold.md | T-007 ai_core 客户端 | ⏳ |
 | architecture §4.3 + ops §3 job_task+worker 循环（含 export_* 枚举） | 01-scaffold.md | T-008 jobs worker 骨架 | ⏳ |
 | ops §8 日志（结构化 JSON 滚动 14 天） | 01-scaffold.md | T-009 日志组件 | ⏳ |

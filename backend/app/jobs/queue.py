@@ -1,0 +1,51 @@
+"""任务队列（T-008 规则 1）：enqueue + 原子 claim。
+
+job_task 表（domain-model §2）为进程内 worker 的唯一任务源；无 Redis/Celery（单用户，禁止过度设计）。
+claim 用单条 `UPDATE ... RETURNING` 原子领取（同进程并发不重复领取，见单测）。
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+from app.core import db
+
+_ISO = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime(_ISO)
+
+
+async def enqueue(job_type: str, payload: object = None, *, next_run_at: str | None = None) -> int:
+    """入队一个任务，返回 job_id。payload 可为 dict（序列化为 JSON）或 None。"""
+    payload_json = json.dumps(payload, ensure_ascii=False) if payload is not None else None
+    cur = await db.execute(
+        """INSERT INTO job_task (user_id, type, payload, status, runs, next_run_at, last_error, created_at)
+           VALUES (:user_id, :type, :payload, 'pending', 0, :nt, NULL, :now)""",
+        {"type": job_type, "payload": payload_json, "nt": next_run_at or _utc_now(), "now": _utc_now()},
+    )
+    return cur.lastrowid
+
+
+async def claim(limit: int = 2) -> list[dict]:
+    """原子领取至多 limit 个到期 pending 任务，置为 running 并 runs+=1。
+
+    单条 UPDATE...RETURNING 保证并发隔离（两 claim 不重复领取同一 job）。
+    """
+    now = _utc_now()
+    cur = await db.execute(
+        """UPDATE job_task
+           SET status='running', runs = runs + 1
+           WHERE id IN (
+             SELECT id FROM job_task
+             WHERE status='pending' AND next_run_at <= :now AND user_id=:user_id
+             LIMIT :lim
+           )
+           RETURNING id, type, payload, runs""",
+        {"now": now, "lim": limit},
+    )
+    return [dict(r) for r in await cur.fetchall()]
+
+
+__all__ = ["enqueue", "claim"]

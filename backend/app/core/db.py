@@ -34,7 +34,10 @@ async def open_db(db_path: Path) -> aiosqlite.Connection:
         if _db_path == db_path:
             return _db
         await _db.close()
-    _db = await aiosqlite.connect(db_path)
+    # isolation_level=None → 自动提交模式：业务单语句（db.execute）即时落盘，
+    # 不再遗留隐式事务；db.tx() 显式 BEGIN IMMEDIATE 时单语句仍归入该事务，退出时 commit。
+    # 解决后台 worker 单连接并发下“cannot start a transaction within a transaction”问题。
+    _db = await aiosqlite.connect(db_path, isolation_level=None)
     _db.row_factory = aiosqlite.Row
     await _db.execute("PRAGMA foreign_keys=ON;")
     await _db.execute("PRAGMA journal_mode=WAL;")

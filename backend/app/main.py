@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
@@ -55,10 +56,13 @@ class SPAStaticFiles(StaticFiles):
 
 
 api_router = APIRouter(prefix="/api/v1")
-# 业务路由由各域任务挂载；scaffold 期仅 users（T-005 本地身份）。
+# 业务路由由各域任务挂载；scaffold 期含 users（T-005）与 jobs 状态查询（T-008）。
 from app.modules.users.router import router as users_router  # noqa: E402
+from app.modules.jobs.router import router as jobs_router  # noqa: E402
+from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 
 api_router.include_router(users_router)
+api_router.include_router(jobs_router)
 
 
 @asynccontextmanager
@@ -71,7 +75,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     run_migrations(DB_PATH)  # T-003：启动自动跑迁移（幂等）
     await db.open_db(DB_PATH)  # T-004：data 层单连接
     await ensure_local_user()  # T-005：首访建号 + LOCAL_USER_ID 绑定（security §2）
+    worker_stop = asyncio.Event()
+    worker_task = asyncio.create_task(run_worker(stop_event=worker_stop))  # T-008：启动后台 worker
     yield
+    worker_stop.set()  # 优雅停机：等待在飞任务 ≤30s
+    try:
+        await asyncio.wait_for(worker_task, timeout=30)
+    except asyncio.TimeoutError:
+        worker_task.cancel()
     await db.close_db()
 
 

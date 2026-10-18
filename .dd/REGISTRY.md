@@ -5,8 +5,8 @@
 ## 元信息
 - 项目名称：AI 全程伴学平台（暂定，待确认）
 - 创建时间：2026-10-15 16:55 (GMT+8)
-- 最后更新：2026-10-17 12:15 (GMT+8)
-- 当前阶段：任务阶段（设计已签字 2026-10-17 12:15，待启动"开始拆任务"）
+- 最后更新：2026-10-18
+- 当前阶段：任务阶段（第 3 轮复检 🟢 通过；设计包 D1~D7 已重新签字，可进入实现阶段）
 - 项目档位：深（Q1=C 多租户预留但 v1 单用户单角色）
 
 ## 阶段进度
@@ -29,19 +29,24 @@
 | 映射表+签字栏 | `.dd/design/prd-design-mapping.md` | ✅ 已签字 | PRD 条目 → 101 行映射全 ✅，§四签字栏 | 2026-10-17 |
 | 架构设计 | `.dd/design/architecture.md` | ✅ 已签字 | 全貌图/模块表/目录/分期/多租户预留/不做清单 | 2026-10-16 |
 | 领域模型 | `.dd/design/domain-model.md` | ✅ 已签字 | 17 实体+6 支撑表，字段级，状态机迁移矩阵 | 2026-10-16 |
-| 交互契约 | `.dd/design/interaction-spec.md` | ✅ 已签字 | 52 端点字段级（含 3 SSE），数据导出/清除 API | 2026-10-16 |
-| 业务流程 | `.dd/design/business-flows.md` | ✅ 已签字 | 主循环/状态机/8 大流程/AI 决策点①~⑧ | 2026-10-16 |
-| 错误处理 | `.dd/design/error-handling.md` | ✅ 已签字 | 错误码 1~44 连续，AI 兜底，AC 异常落位表 | 2026-10-16 |
+| 交互契约 | `.dd/design/interaction-spec.md` | ✅ 已签字（含 D1~D7 回改重签） | **54 端点**字段级（含 3 SSE）；D3 GET /goals、D4 focus.intervention_id、D6 GET /admin/health、D7 §6 模式切换例外条款（2026-10-18 回改，已重新签字） | 2026-10-18 |
+| 业务流程 | `.dd/design/business-flows.md` | ✅ 已签字（含 D1~D7 回改重签） | 主循环/状态机/8 大流程/AI 决策点①~⑧；D2 §7.1 level_thresholds 表补值（2026-10-18，已重新签字） | 2026-10-18 |
+| 错误处理 | `.dd/design/error-handling.md` | ✅ 已签字（含 D1~D7 回改重签） | **错误码 1~50 连续**（D1 扩 45~50 + D7 #20/#22 语义），AI 兜底，AC 异常落位表（2026-10-18 回改，已重新签字） | 2026-10-18 |
 | 安全设计 | `.dd/design/security-design.md` | ✅ 已签字 | 回环部署/本地身份 D4/采集边界/软删 30 天 D2 | 2026-10-16 |
-| 运维设计 | `.dd/design/ops-design.md` | ✅ 已签字 | 默认值锁死 D1/D3、worker、备份、监控三件套 | 2026-10-16 |
-| 前端设计 | `.dd/design/frontend-design.md` | ✅ 已签字 | 10 路由页面规格/组件库/游戏化视觉/埋点规格 | 2026-10-17 |
+| 运维设计 | `.dd/design/ops-design.md` | ✅ 已签字（含 D1~D7 回改重签） | 默认值锁死 D1/D3、worker、备份、监控三件套；D6 §8 health 控制台打印定值（2026-10-18，已重新签字） | 2026-10-18 |
+| 前端设计 | `.dd/design/frontend-design.md` | ✅ 已签字（含 D1~D7 回改重签） | 10 路由页面规格/组件库/游戏化视觉/埋点规格；D5 §7 last_lp_id 持久化（2026-10-18，已重新签字） | 2026-10-18 |
 | 代码红线 | `.dd/design/constitution.md` | ✅ 已签字 | 18 条不许做 + 12 条必须做 | 2026-10-16 |
 | 设计校验报告 | `.dd/design/validation-report.md` | 🟢 通过（第八轮） | 第八轮复检：第七轮唯一阻断 B6（frontend:20 管道符转义）经 doc-dd-repair 定点修复后闭合——现为反引号+`\|` 转义、4 列与表头一致、语义零变更；L1 全绿（12/12 文件、错误码 1~44、映射 1~101、52 端点、模糊词 0 实质命中、表格行内未转义管道 0）；L2 全量无新增（第六/七轮 7 项阻断 B1~B7 全部闭合） | 2026-10-17 |
 
 ### 任务阶段（tasks）
 | 文档 | 路径 | 状态 | 章节摘要 | 最后更新 |
 |---|---|---|---|---|
-| 任务拆解 | `.dd/tasks/` | 未开始 | — | — |
+| 任务计划 | `.dd/tasks/plan.md` | ✅ 第 3 轮复检通过 | 88 任务/13 文件；GET /jobs 映射已指 T-008；粒度 100~300 行；D1~D7 已重签 | 2026-10-18 |
+| 任务拆解 01~11 | `.dd/tasks/01-scaffold.md` … `11-home-domain.md` | ✅ 第 3 轮复检通过 | B1~B8 全部闭合：T-008 路由、T-073/T-026 幂等、T-095 删加戏页、T-004 9 边、T-041/046/T-007/T-051 D7 回填 | 2026-10-18 |
+| 硬化验收 | `.dd/tasks/99-hardening.md` | ✅ 第 3 轮复检通过 | T-903 基线 50 码；#42/#20/#22 抛出点已补 | 2026-10-18 |
+| 任务校验报告 | `.dd/tasks/validation-report.md` | 🟢 通过（第 3 轮） | 第 3 轮全量 L1+L2 复检 0 阻断项，B1~B8 全闭合；进入实现前须 D1~D7 重新签字 | 2026-10-18 |
+| 第 2 轮报告（历史） | `.dd/tasks/validation-report-r2.md` | 📄 历史归档 | 第 2 轮 🔴 阻断 8 项 B1~B8（历史报告不改，仅改名保留） | 2026-10-18 |
+| 第 1 轮报告（历史） | `.dd/tasks/validation-report-r1.md` | 📄 历史归档 | 第 1 轮 🔴 阻断 27 项 B1~B27（历史报告不改，仅改名保留） | 2026-10-17 |
 
 ## 变更日志
 | 时间 | 文档 | 改了什么 | 为什么改 |
@@ -66,3 +71,8 @@
 | 2026-10-17 | frontend-design.md:20 | **doc-dd-repair 定点修复第七轮 B6**：路由表「主端点」单元格 `/kbs/{id}/{docs|points}`（前：裸管道符，虽已包反引号但 GFM 表格内 `|` 不因反引号豁免，且 L1 正则仍命中）→ 后：`` `/kbs/{id}/{docs\|points}` ``（反引号+`\|` 显式转义）。权威 = GFM 表格规范 + validator 报告改法②（改法①"仅包反引号"已被文件现状证明无法闭合 L1 扫描）。全局传播检索：`docs|points` 写法仅此 1 处表格行违规；interaction-spec.md:76 为 blockquote 非表格行 JSON schema 不构成错位（第七轮同判）；契约 §4 两独立端点无需跟改。自核验全 ✅：L1（表格行内未转义管道符 0 命中、行 20 未转义管道 5 个=4 列与表头一致、错误码/映射/端点计数不变、无模糊词引入）+ L2（语义零变更、与契约一致、无漏/加戏/矛盾） | 用户指令「严格按照 doc-dd-design 开始」→ 主执行流定位步骤 3 闭环，执行 repair B6；待 validator 复检 |
 | 2026-10-17 | validation-report.md + REGISTRY | **doc-dd-validator 第八轮复检：🟢 通过**。第七轮唯一阻断 B6 复核闭合（frontend-design.md:20 现为反引号+`\|` 转义、4 列与表头一致、语义零变更、与契约 §4 两独立端点一致）；L1 全量全绿（12/12 文件、章节完整、错误码 1~44 连续、映射 #1~#101 连续、52 端点自洽、模糊词 0 实质命中、表格行内未转义管道符 0——interaction-spec:76 blockquote 非表格行维持非违规判定）；L2 全量无新增（漏/加戏/曲解/矛盾/设计原则/粒度全 ✅，改动零语义变更未触及第七轮基线）。至此设计校验阻断 B1~B7 共 7 项全部闭合 | 用户指令「严格按照 doc-dd-design 开始」；设计包进入步骤 4 人审签字，签字后 git commit、设计阶段结束 |
 | 2026-10-17 12:15 | prd-design-mapping.md §四 + REGISTRY | 设计签字：签字栏已填、9 份设计文档+ADR+映射表整体置 ✅ 已签字；git commit（docs(design): 设计确认签字） | 用户对关键决策摘要 6 条回复"确认" |
+| 2026-10-18 | .dd/tasks/*（plan+01~11+99 共 14 份）+ .dd/design/*（D1~D6 六份回改）+ REGISTRY | **doc-dd-repair 执行任务阶段修复 B1~B27**：设计回改 D1 错误码扩 1~50、D2 level_thresholds 表、D3 GET /goals、D4 focus.intervention_id、D5 last_lp_id 持久化、D6 health 控制台打印定值（均标注待重签）；任务文档定点修复——契约路径/方法/请求体全对齐（诊断对话式/decompose 守卫/goals 无 DELETE/today 端点/check 单 lp+judge_signals 四字段/review 九档基线+AI 判 kept/monitoring/focus+status/events 8 类/notification channel+DELETE push/data 三件套+DELETE /data/records 等）、列集/枚举对齐 domain CHECK（check_session running、review_task pending、learning_record 五字段、behavior_event 8 类）、错误码列全 1~50、AC 标注按原文、删 9 契约外端点+2 加戏页面、exp 两源三属性 8 徽章、多 LP session/逾期 7 天阈值/自造扫尾 job 等加戏清除；新增 11-home-domain.md（T-111 首页，B15）与 T-107（DELETE /data/records，B19）；plan 重写（88 任务/54 端点/50 码/粒度 100~300/§5 修复后回填）；本 REGISTRY B24 任务阶段登记+L32/L34 等设计行标注待重签 | 用户指令按 validation-report.md B1~B27 逐条修复；待 doc-dd-validator stage=tasks 复检 + 设计包 D1~D6 重新签字 |
+| 2026-10-18 | validation-report.md（第 1 轮改名 validation-report-r1.md）+ REGISTRY | **doc-dd-validator 第 2 轮干净复检（全新上下文独立评审，全量 L1+L2）**：第 1 轮 B1~B27 复核 23/27 闭合——L1 全绿（13 文件、88 任务 6 段完整、ID 连续、模糊词 0 实质命中、粒度 100~300）；L2 大项全过（契约路径/DB CHECK/字段集/事件 8 类/meta 白名单/失焦 §9/阈值/决策点②⑧/九档基线/AI 判 kept/养成常量/judge_signals/45~50 抛出点/上传三源/首页 T-111/记录五字段/字段级 13 类/D3/push/admin-stats/AC 编号/ops 参数/粒度/开放语句）；**残留 4 项+新发现 4 项 = 本轮 8 项阻断 B1~B8**：B1 GET /jobs/{job_id} 无实现归属（T-032/042 仅消费方、T-008 无路由、#42 零抛出点、plan §5 假阳性）；B2 T-073 rule 5 幂等 200 与验收 409 #33 及码表三方矛盾；B3 T-026 complete 未学两跳+四态 200 幂等超契约 §5（非法迁移应 409 #29）；B4 T-095 /notifications 全页+设置页残留+/plans 笔误 2 处；B5 T-004 状态机 8 边≠domain §4 实际 9 边（漏计 abort 检中→待检）；B6 #20 与 #30 场景重复致 #20 死码（设计侧）；B7 #22 被 §3 超时归 AI_UNAVAILABLE 吞码致死码（设计侧）；B8 T-051 模式可切 200 无契约 §6 例外背书（需 D7 回改）。结论 🔴 阻断 8 项；流程风险：D1~D6 待重签，B6/B7/B8 方案 (b) 将新增 D7 | 用户指令「再复检」→ doc-dd-validator stage=tasks 第 2 轮干净评审；待 doc-dd-repair 修复 8 项 + D1~D6（+D7）重新签字后第 3 轮复检 |
+| 2026-10-18 | .dd/tasks/*（01/02/04/05/07/09/plan）+ .dd/design/*（error-handling/interaction-spec）+ REGISTRY | **doc-dd-repair 执行第 2 轮任务阶段修复 B1~B8**：B1 T-008 补 GET /jobs/{job_id} 路由实现（唯一实现方，读 job_task 契约五字段，#42 抛出点）+ plan §5 映射改指 T-008（原指消费方 T-032/042 为假阳性）；B2 T-073 rule 5 删 200 幂等句统一 409 #33（与验收/码表三方一致）；B3 T-026 删未学两跳隐式迁移与四态 200 幂等，status≠学习中一律 409 #29（契约 §5「非法迁移→409」，constitution 一.16 清单仅 GET lesson 条目）；B4 T-095 删 /notifications 全页与设置页（铃铛下拉内 tab 过滤+push 开关，对齐 T-111「非独立路由」）+ 09:118 与 07:125 两处 /plans→/plan；B5 T-004 两处「8 边」→「9 边」（补检中→待检 abort 边，AC-010-2）；B6 设计回改（D7）error-handling #20 LESSON_NOT_FOUND→LESSON_NOT_GENERATED 独立语义（text.status=pending 场景，消除与 #30 重复）+ 任务回填 T-041/T-046 抛出点与单测；B7 设计回改（D7）error-handling §2:40 与 §3:74 分流——单轮超时→#22、不可达/熔断→#21（消除 §3 吞码）+ T-007 rule 2 回填分流与验收；B8 设计回改（D7）interaction-spec §6:68 补模式切换例外条款（带新 mode 且不同→200 幂等更新同一 check_id；不带或相同→409 #25）+ T-051 rule 5 标注「契约 §6 例外条款=D7 回改背书」。plan.md:160 计数口径更新「D7 微调 #20/#22 语义」、结论改「待 D1~D7 重新签字」。全局传播核验：LESSON_NOT_FOUND 仅剩 D7 回改标注（合法）、/plans 仅剩 API 路径与组件目录（合法）、GET /jobs 实现方唯一 T-008、AI_TIMEOUT 五处引用全分流对齐。L1 自核验：模糊词 0 实质命中、六段 88 全齐、ID 连续、错误码 1~50 基线不变 | 用户指令「使用执行 doc-dd-repair 修复第二轮」；权威 = 设计文档全集（tasks stage）+ 需求四件套裁定点；B1~B5 任务侧直接改，B6/B7/B8 按报告建议选方案 (b) 先回改设计（D7）再回填任务，均标注「第 2 轮 Bn 修正/回改 D7」留痕；待 doc-dd-validator 第 3 轮复检 + 设计包 D1~D7 全部重新签字 |
+| 2026-10-18 | validation-report.md（第 2 轮改名 validation-report-r2.md）+ REGISTRY | **doc-dd-validator 第 3 轮干净复检（全新上下文独立评审，全量 L1+L2）：🟢 通过，0 阻断项**。第 2 轮 B1~B8 复核 A1~A10 全部闭合（A9 D1~D7 签字为流程门禁非文档缺陷）：B1 GET /jobs/{job_id} 由 T-008 实现+plan:156 映射改指+42 抛出点；B2 T-073 统一 409 #33 三方一致；B3 T-026 一律 409 #29 对齐契约 §5；B4 /notifications 全页/设置页删除+/plans→/plan 两处已修；B5 T-004 两处「9 边」；B6 #20 LESSON_NOT_GENERATED 独立语义+T-041/046 抛出点；B7 #22/#21 超时分流+T-007 分流；B8 契约 §6 模式例外条款+T-051 标注。L1 全绿（13 文件、88 任务六段 100% 齐全、ID 连续、模糊词 0 实质命中、粒度 100~300、表格 0 错）；L2 四维全绿——漏（54 端点全覆盖、错误码 1~50 抛出点齐、DB CHECK/常量/决策点①~⑧/事件 8 类/AC 全承接）、加戏（B17 残留均为合法删除注释、0 契约外端点/页面/字段）、曲解（状态机 9 边/#20/#22/§6 例外/幂等语义/GET /jobs 实现方 6 项全对齐）、矛盾（T-073 三方、T-026 契约、设计↔任务 D7、状态机↔任务、事件↔契约、错误码↔任务 六组全一致）；#3 INTERNAL_ERROR 为框架级 catch-all（T-006 全局 handler）非死码，B13 复用注释为合法映射记录。结论 🟢 通过；流程风险：D1~D7 设计回改「待重新签字」，进入实现前须完成签字（同设计阶段签字门禁） | 用户指令「进行第三轮复检」→ doc-dd-validator stage=tasks 第 3 轮干净评审（skill 目录直读，报告模板/flow/rules/l1/l2 标尺全加载）；下一步：D1~D7 重新签字后 REGISTRY 任务阶段置 🟢、进入实现阶段（按 plan.md ①~⑨ 交付顺序执行 88 任务） |
+| 2026-10-18 | .dd/design/*（interaction-spec/error-handling/business-flows/ops-design/prd-design-mapping）+ .dd/tasks/plan.md + REGISTRY | **设计包 D1~D7 重新签字完成**：用户指令「签字」。5 份设计文档「待重新签字」标注改「已重新签字」（error-handling:5 扩表+D7 语义、interaction-spec:5 D3/D4/D6/D7、business-flows:135 D2 阈值表、ops-design:76 D6 health 定值、prd-design-mapping:180 #98 扩表）；prd-design-mapping §四新增「任务阶段回改重新签字（D1~D7）」签字条目（签字人/时间/确认方式/回改清单 D1~D7 逐项/签字范围）；REGISTRY 设计阶段 5 行 ⚠️→✅（含 D1~D7 回改重签）、当前阶段更新、plan.md 两处标注同步。基线定稿：端点 54、错误码 1~50、任务 88。任务阶段 🟢 通过+设计包已重签，**进入实现阶段**（按 plan.md ①~⑨ 交付顺序：脚手架→定→知识→学→检→记录→养成→复习→监测→通知→数据运维→首页→硬化验收） | 用户指令「签字」→ doc-dd-design 步骤 4 人审签字（任务阶段回改版）；后续按 plan.md 执行 88 任务实现 |

@@ -1,7 +1,8 @@
 # 错误处理规范（error-handling.md）
 
 > **覆盖清单**：#19 学模块错误（VIDEO_GENERATION_FAILED 等）；#49 上传错误（UNSUPPORTED_FILE_TYPE 等）；#53 答疑范围（OUT_OF_KB_SCOPE）；#98 全模块错误码总表；含 AC 全部异常分支落位（§5 对照表）。
-> 禁止 `ERROR_001` 式命名（铁律 5）：错误码=场景语义大写下划线；序号列仅作**连续性校验**用（L1：错误码 ID 连续，1~44 无缺号）。
+> 禁止 `ERROR_001` 式命名（铁律 5）：错误码=场景语义大写下划线；序号列仅作**连续性校验**用（L1：错误码 ID 连续，1~50 无缺号）。
+> 变更记录（2026-10-18 任务阶段修复回改，已重新签字）：1~44 扩至 1~50，新增 45~50 六码（配额/并发保护类）；D7 #20 改 LESSON_NOT_GENERATED 独立语义、#22/#21 超时分流（2026-10-18 第 2 轮 B6/B7 回改）。详见 REGISTRY 变更日志。
 
 ## 1. 统一响应格式与原则
 - 失败响应：`{"code": "KB_NAME_EXISTS", "message": "知识库已存在", "details": {…}}`，HTTP 状态见表。
@@ -11,7 +12,7 @@
   3. 4xx 是调用方问题，前端表单级提示；5xx 统一 toast + 可重试入口。
   4. AI 类错误必须降级可继续（核心铁律：AI 挂了，已生成内容仍可学——AC-001-2/AC-007-2）。
 
-## 2. 错误码总表（1~44 连续）
+## 2. 错误码总表（1~50 连续）
 
 | 序号 | 错误码 | HTTP | 触发场景（具体到业务） | 用户提示 | 可重试 |
 |---|---|---|---|---|---|
@@ -34,9 +35,9 @@
 | 17 | EXPAND_NO_POINT | 500 | AI 扩写 0 个 KnowledgePoint（AC-006-1 反面守卫） | 内容生成失败，可重试 | 是 |
 | 18 | VIDEO_GENERATION_FAILED | 500 | 讲解视频异步生成失败（AC-007-2） | 视频生成失败，可重试 | 是（lesson 页入口） |
 | 19 | ANIMATION_GENERATION_FAILED | 500 | 动画图解异步生成失败 | 动画生成失败，可重试 | 是 |
-| 20 | LESSON_NOT_FOUND | 404 | 小点不存在 | 学习内容不存在 | 否 |
+| 20 | LESSON_NOT_GENERATED | 404 | 原文尚未生成完（text.status=pending），请求方在生成完成前读取原文（第 2 轮 B6 回改 D7：原 LESSON_NOT_FOUND 与 #30 语义重复，改独立语义） | 原文生成中，请稍候或重试 | 是（生成完成后自动消失） |
 | 21 | AI_UNAVAILABLE | 503 | 云端/本地模型均不可达或超时后熔断 | AI 暂不可用，本地已学内容仍可查看（AC-001-2 语义） | 是 |
-| 22 | AI_TIMEOUT | 504 | 单轮 LLM 超时（§4 超时矩阵） | AI 响应超时，请重试 | 是 |
+| 22 | AI_TIMEOUT | 504 | 单轮 LLM 超时（§4 超时矩阵）——**仅指单次请求超时**，与 #21 不可达/熔断分流（第 2 轮 B7 回改 D7） | AI 响应超时，请重试 | 是 |
 | 23 | AI_OUTPUT_INVALID | 502 | 结构化 JSON 不合 pydantic 契约（判定/决策类） | AI 回复异常，已重试仍失败 | 自动 1 次 |
 | 24 | OUT_OF_KB_SCOPE | —（SSE event） | 答疑超当前知识库范围（AC-008-2） | 超出当前知识库范围，可建议切换/新建知识库（附 suggestions） | 换问题/换库 |
 | 25 | CHECK_ALREADY_RUNNING | 409 | 该小点已有 running 检 | 有一次检验还没完成 | 否 |
@@ -59,12 +60,18 @@
 | 42 | JOB_NOT_FOUND | 404 | 任务不存在 | 任务不存在 | 否 |
 | 43 | BACKUP_FAILED | 500 | 本地自动备份失败（N5） | 备份失败（静默重试 3 次后站内提醒） | 自动 |
 | 44 | TEXT_GENERATION_FAILED | 500 | 小点讲解原文异步生成失败（gen_text job 终态 failed，learning_point.content 仍为空） | 原文生成失败，可重试（视频/动画/答疑不受影响） | 是（lesson 页入口） |
+| 45 | GOAL_LIMIT | 400 | 单用户 active 目标数超 v1 配额（quota=50） | 目标数量已达上限，先完成或归档一些目标 | 否 |
+| 46 | KB_LIMIT | 400 | 单用户知识库数超 v1 配额（quota=20） | 知识库数量已达上限，先归档或删除部分 | 否 |
+| 47 | EXPAND_IN_PROGRESS | 409 | 同一知识库已有 running 扩写 job，重复触发（AC-006 防并发） | 该库正在生成内容，请稍后再试 | 否 |
+| 48 | QA_CONCURRENT | 409 | 同一小点已有 running 答疑流，第二个 qa 请求进入 | 该小点答疑进行中，请等待或刷新 | 否 |
+| 49 | CHECK_TURN_BUSY | 409 | 同一检已有在飞 turn（turns 未 complete 再次 turns） | 上一回合还没完成，请先作答 | 否 |
+| 50 | CHECK_NOT_RUNNING | 409 | 对非 running 检提交 turns/answers/complete/abort（已 complete/aborted 再操作） | 本次检验已结束，请重新开始 | 重开检 |
 
 ## 3. AI 专项处理（P1 依赖 AI 的兜底）
 
 | 场景 | 策略 |
 |---|---|
-| 云端 API 不可达/超时 | 重试 1 次（指数退避 1s）→ 熔断 60s → 返回 AI_UNAVAILABLE；**降级清单**：答疑/检/诊断不可用，lesson 原文/已生成媒体/记录/复习队列仍可用 |
+| 云端 API 不可达/超时 | 重试 1 次（指数退避 1s）→ 熔断 60s → **单轮请求超时返回 AI_TIMEOUT(#22)、不可达/熔断返回 AI_UNAVAILABLE(#21)**（第 2 轮 B7 回改 D7：分流两码，超时不再吞入 #21）；**降级清单**：答疑/检/诊断不可用，lesson 原文/已生成媒体/记录/复习队列仍可用 |
 | SSE 中途断开 | 服务端写入已产出内容不回滚；客户端收 error 事件提示重试，带 Last-Event-ID 续传 |
 | 判定类输出不合契约 | 自动重试 1 次 → 仍失败则本次操作不落库（状态不迁移），返回 AI_OUTPUT_INVALID；检场景不产生假"已掌握" |
 | 异步媒体任务失败 | job runs≤3（1min/5min/15min 退避）→ 终态 failed + error_code(18/19/44)，前端占位显示重试按钮（AC-007-2；原文失败同语义，原文空不阻断视频/动画/答疑） |

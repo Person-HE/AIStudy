@@ -132,7 +132,15 @@ POST /checks/{id}/complete → ai_core 判定（AI 决策点⑥）:
 | 项 | 规则 | 常量（config 锁死） |
 |---|---|---|
 | exp | 每掌握 1 个小点 +10；复习 kept +2；decayed 不扣（防挫败） | `exp_per_point=10`、`exp_per_keep=2` |
-| level | 按 exp 累计查阈值表升级；`progress` = 距下一级的完成度 0~1 | 阈值表（`level_thresholds[]`，v1 只读） |
+| level | 按 exp 累计查阈值表升级；`progress` = 距下一级的完成度 0~1 | 阈值表 `level_thresholds[]`（下表，v1 只读；2026-10-18 任务阶段修复回改补值，已重新签字） |
+
+**level_thresholds[]（L2~L10 累计 exp，升至该级所需总 exp）**
+
+| 等级 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 |
+|---|---|---|---|---|---|---|---|---|---|
+| 累计 exp | 100 | 250 | 500 | 900 | 1400 | 2000 | 2800 | 3800 | 5000 |
+
+> 定值依据：exp_per_point=10（首次掌握一小点 +10）→ L2≈首掌握 10 点；逐级间隔递增（150/250/400/500/600/800/1000/1200），与"掌握越多越难升"的养成节奏匹配；config 锁死不可调（R8 同口径）。`progress = (exp - prev_threshold) / (next_threshold - prev_threshold)`，L10 封顶 progress=1。
 | attributes（0~100，**仅由学习档案推导**） | `memory = min(100, 掌握小点数 × 2)`；`logic = min(100, quiz 模式检通过次数 × 4)`；`focus = min(100, 连续有学习记录的天数 × 5)`（连续天数取自 learning_record，行为数据清除不受影响，AC-011-2） | `memory_per_point=2`、`logic_per_quiz=4`、`focus_per_day=5` |
 | badges 里程碑 | **授予时机**：检 complete / 复习 complete / 目标完成的同一事务内评估，命中即写 `achievement.badges`（去重，只增不减） | 见下表 |
 

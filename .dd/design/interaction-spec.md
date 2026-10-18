@@ -2,6 +2,7 @@
 
 > **覆盖清单**：#8/#43 诊断拆解 API；#12/#47 知识 API；#16/#52 学习答疑 SSE；#21/#55 检 API；#25 记录成就；#28 复习；#32 行为上报与介入；#80 SSE 契约；#86 通知与 Push；#101 数据导出/清除 API（见文末补录）。
 > 通用规则：Base `/api/v1`；无鉴权（v1 不登录，I3），服务端恒取 LOCAL_USER_ID；错误统一 `{code, message, details?}` + HTTP 状态（详见 error-handling.md）；时间为 ISO8601 UTC；分页默认 `limit=50&offset=0`。
+> 变更记录（2026-10-18 任务阶段修复回改，已重新签字）：§3 新增 `GET /goals` 列表端点（任务/计划页所需，报告 B19 判定为设计遗漏）；§9 focus 响应补 `intervention_id`（B27③，消除任务自造机制）；§12 新增 `GET /admin/health`（ops §8 控制台/hardening 数据源，任务已有实现体）；§13 计数 52→54；§6 补 D7 模式切换例外条款（第 2 轮 B8 回改）。详见 REGISTRY 变更日志。
 
 ## 1. 用户与设置
 
@@ -26,6 +27,7 @@
 | 方法 | 路径 | 说明 | 请求体 | 响应体 |
 |---|---|---|---|---|
 | POST | /goals | 建目标并触发起拆解（异步）；同步自动创建目标专属 KB | `{description:str(1..500), source_text:str, diagnostic_id:int}` | 201 `{goal_id:int, job_id:int, kb_id:int}`（kb_id=目标专属 KB，decompose 产出的 KP 全部挂此库） |
+| GET | /goals | 目标列表（计划页/首页所需） | query `status:"active"\|"done"\|"archived"\|"all"`（默认 active） | `{items:[{goal_id, description, status, kb_id:int?, decompose:{status:"pending/running/ready/failed"}}]}`（decompose 同 §3 GET /goals/{id} 语义，由 decompose job 状态推导） |
 | GET | /goals/{goal_id} | 目标全量（含拆解进度） | — | `{goal_id, description, status, kb_id:int?, decompose:{status:"pending/running/ready/failed", error_code?}, path?:{path_id, kp_order:[int]}, plans?:[{plan_id, week_start}]}` |
 | POST | /goals/{goal_id}/refine | 要求拆更细（AC-004-2） | `{target_depth:"learning_point"}` | 202 `{job_id:int}`（重拆异步） |
 | GET | /plans | 周计划列表 | query `week:str 'YYYY-Www'` | `{items:[{plan_id, path_id, week_start, checklist_count:int}]}` |
@@ -63,7 +65,7 @@
 
 | 方法 | 路径 | 说明 | 请求体 | 响应体 |
 |---|---|---|---|---|
-| POST | /points/{lp_id}/checks | 开检（省略 mode=AI 自动选；传 mode=用户覆盖，F7/R3） | `{mode?: "socratic"\|"feynman"\|"quiz"\|"game"}` | 201 `{check_id, mode:enum, mode_source:"ai"\|"user", content:四模式结构见表后注}`；前一检 running→409 `CHECK_ALREADY_RUNNING` |
+| POST | /points/{lp_id}/checks | 开检（省略 mode=AI 自动选；传 mode=用户覆盖，F7/R3） | `{mode?: "socratic"\|"feynman"\|"quiz"\|"game"}` | 201 `{check_id, mode:enum, mode_source:"ai"\|"user", content:四模式结构见表后注}`；前一检 running→409 `CHECK_ALREADY_RUNNING`；**例外（第 2 轮 B8 回改 D7）：带 `mode` 且与当前 running 会话 mode 不同→更新该 session 的 mode/mode_source="user"，返回同一 check_id（200 幂等更新，不新建、不报 409）；不带 mode 或 mode 相同→409 `CHECK_ALREADY_RUNNING`** |
 | POST | /checks/{check_id}/turns | 对话作答（苏格拉底、费曼；SSE 流式） | `{content:str(1..2000)}` | SSE：`token{t:str}`×N → `done{turn_index:int, signals:{consistency:0..1, recall_completeness:0..1}}` |
 | POST | /checks/{check_id}/answers | 逐题作答（quiz/game；计入 transcript） | `{qid:str, answer_index:int}` | 201 `{check_id, qid, correct:bool, turn_index:int}`（correct 服务端比对判定键，供游戏即时反馈）；检不存在→404 `CHECK_NOT_FOUND`；aborted→409 `CHECK_ABORTED` |
 | POST | /checks/{check_id}/complete | 提交判定（对话类可补终局作答；quiz/game 于题目作答完毕后提交） | `{final_answer?:str}` | `{check_id, result:"mastered"\|"not_mastered", judge_signals:{consistency:0..1, recall_completeness:0..1, turns:int, latency_ms:int}, judge_summary:str, lp_status:enum}`（AC-009-1/2；R2 信号必填；判定输入=transcript[turns+answers]+signals，`final_answer` 仅对话类终局补充、入 transcript） |
@@ -97,7 +99,7 @@
 | 方法 | 路径 | 说明 | 请求体 | 响应体 |
 |---|---|---|---|---|
 | POST | /events/batch | 行为批量上报（F11）+ 介入完成回执（F12） | `{events:[{event_type:enum, page_path:str(1..200), ts:str, meta?:json}], batch_id:str}` | 202 `{accepted:int, dropped:[{index, reason}]}`；meta 含禁键→400 `EVENT_META_FORBIDDEN`（AC-013-2）；event_type 非法→400 `EVENT_TYPE_INVALID`。**介入完成回执约定**：`event_type:"intervention"` 的 meta 键仅 `intervention_id/correct/game_type`（白名单见 security §3.1），服务端据 `meta.intervention_id` 回写 `intervention_log.resolved=1`；intervention_id 无效则忽略（仅记日志，不报错、不影响同批其余事件） |
-| POST | /monitoring/focus | 失焦上报→AI 决策（P1） | `{trigger:"idle"\|"switch_tab", duration_ms:int, page_path:str}` | `{action:"none"\|"hint"\|"popup"\|"minigame", reason:str, cooldown_remaining_ms:int, game?:{game_type:"quiz_fruit"\|"match", payload:{question, options:[str], answer_index:int}}}`；冷却内重复→`action:"none"`（R5 护栏：日常小提示/强介入分级）。**介入游戏 payload 单列规则**：`payload.answer_index` 允许下发（与 §6 check_session 不下发 answer_index 不冲突——介入游戏非检会话、不产生掌握判定、不写 check_session）；answer_index 不落 behavior_event，正确性由前端比对后经 §9 intervention 回执 `meta.correct` 上报 |
+| POST | /monitoring/focus | 失焦上报→AI 决策（P1） | `{trigger:"idle"\|"switch_tab", duration_ms:int, page_path:str}` | `{action:"none"\|"hint"\|"popup"\|"minigame", reason:str, cooldown_remaining_ms:int, intervention_id?:int, game?:{game_type:"quiz_fruit"\|"match", payload:{question, options:[str], answer_index:int}}}`；action 为 popup/minigame 时服务端建 intervention_log 并返回 `intervention_id`（前端回执 §9 events 时经 meta 回传），none/hint 不建 log、省略该字段；冷却内重复→`action:"none"`（R5 护栏：日常小提示/强介入分级）。**介入游戏 payload 单列规则**：`payload.answer_index` 允许下发（与 §6 check_session 不下发 answer_index 不冲突——介入游戏非检会话、不产生掌握判定、不写 check_session）；answer_index 不落 behavior_event，正确性由前端比对后经 §9 intervention 回执 `meta.correct` 上报 |
 | GET | /monitoring/status | 当前监测状态（只读，R8 锁死） | — | `{last_event_at, thresholds:{idle_ms:int, strong_ms:int}, hint_cooldown_ms:int, adjustable:false}` |
 
 ## 10. 通知（I2、N5、#86）
@@ -128,8 +130,9 @@
 | 方法 | 路径 | 说明 | 请求体 | 响应体 |
 |---|---|---|---|---|
 | GET | /admin/ai-stats | AI 调用统计视图（ops §4/§8；仅 127.0.0.1 可达，无鉴权依赖回环部署） | query `days:int(1..30)，默认 7` | `{window_days:int, calls:int, success_rate:0..1, p95_latency_ms:int, tokens_total:int, by_purpose:[{purpose:enum, calls:int, success_rate:0..1, p95_latency_ms:int}], top_error_codes:[{code:str, count:int}]}` |
+| GET | /admin/health | 聚合健康检查（ops §8 控制台打印与 hardening 核查数据源；仅 127.0.0.1） | — | `{uptime_s:int, db_ok:bool, worker:{pending:int, running:int, failed_24h:int}, errors_24h:{code:int}, backups:{latest:str, count:int}, push:{subs:int}, warnings:[str]}`；failed job≥1 或 backup 超 36h 未成功 → warnings 非空 |
 
 ## 13. 接口总览计数
-- REST 端点：52 个（§1:4 §2:4 §3:6 §4:8 §5:5 §6:6 §7:3 §8:3 §9:3 §10:5 §11:4 §12:1），其中 SSE 3 个（诊断 turns、答疑 qa、检 turns）。
+- REST 端点：54 个（§1:4 §2:4 §3:7 §4:8 §5:5 §6:6 §7:3 §8:3 §9:3 §10:5 §11:4 §12:2），其中 SSE 3 个（诊断 turns、答疑 qa、检 turns）。
 - 作答通道（四模式）：对话类（socratic/feynman）走 `turns`（SSE）；做题/游戏逐题走 `answers`（JSON）；`complete` 统一终局判定——transcript 同源。
 - 所有写操作幂等性：POST 以业务唯一键/会话态防重（如 CHECK_ALREADY_RUNNING）；批量上报以 batch_id 去重（同 batch_id 重复上报返回 accepted=0）。

@@ -177,7 +177,7 @@
 | 95 | D2 软删窗口 | security-design.md | §5 恢复周期=30 天（定值） | ✅ |
 | 96 | D3 默认值 | ops-design.md | §2 灵敏度/提醒频率默认值（≤4 条/日） | ✅ |
 | 97 | D4 user_id 生成 | security-design.md §2 + domain-model.md §2 | 首访自动创建+签名 cookie+device_fp | ✅ |
-| 98 | 错误场景总表 | error-handling.md | §2 错误码总表 1~44 连续 + §3 AI 兜底 | ✅ |
+| 98 | 错误场景总表 | error-handling.md | §2 错误码总表 1~50 连续 + §3 AI 兜底（2026-10-18 扩表 45~50，已重新签字） | ✅ |
 | 99 | 模块划分 | architecture.md | §3 模块表 + §8 目录结构 | ✅ |
 | 100 | 部署观察 | ops-design.md | §1 部署 + §8 日志/监控 | ✅ |
 | 101 | R7/N5 数据删除与导出（PRD §5.7/§6.5） | interaction-spec.md | §11 数据与隐私 API | ✅ |
@@ -198,3 +198,17 @@
 - 确认方式：doc-dd-validator（stage=design，干净对话）校验 🟢 通过 + 关键决策摘要 6 条逐条确认
 - 覆盖文档：ADR-001 + architecture / domain-model / interaction-spec / business-flows / error-handling / security-design / ops-design / frontend-design / constitution（共 9 份设计文档 + 映射表）
 - 签字范围：以上文档整体作为任务阶段（doc-dd-tasks）与实现阶段的唯一设计依据；修订须走 doc-dd-fix 并重校验。
+
+### 任务阶段回改重新签字（D1~D7）
+- 重新签字人：已确认 by 用户 · 2026-10-18
+- 确认时间：2026-10-18
+- 确认方式：doc-dd-validator（stage=tasks）第 3 轮复检 🟢 通过（L1+L2 全绿、B1~B8 全闭合）+ 用户指令「签字」
+- 回改清单：
+  - **D1** error-handling.md §2：错误码 1~44 扩至 1~50（新增 45~50 配额/并发保护类，#45 GOAL_LIMIT / #46 KB_LIMIT / #47 EXPAND_IN_PROGRESS / #48 QA_CONCURRENT / #49 CHECK_TURN_BUSY / #50 CHECK_NOT_RUNNING）
+  - **D2** business-flows.md §7.1：level_thresholds 表补值 [100,250,500,900,1400,2000,2800,3800,5000]（L2~L10）
+  - **D3** interaction-spec.md §3：新增 GET /goals 列表端点（计划页/首页所需，B19 判定设计遗漏）
+  - **D4** interaction-spec.md §9：focus 响应补 intervention_id（B27③，消除任务自造机制）
+  - **D5** frontend-design.md §7：last_lp_id 持久化（继续学习入口）
+  - **D6** interaction-spec.md §12 + ops-design.md §8：新增 GET /admin/health 端点 + health 控制台打印定值（每 10 分钟）
+  - **D7** error-handling.md #20/#22 + interaction-spec.md §6：#20 改 LESSON_NOT_GENERATED 独立语义（text.status=pending，消除与 #30 重复）；#22/#21 超时分流（单轮超时→#22、不可达/熔断→#21）；§6 补模式切换例外条款（带 mode 且不同→200 幂等更新同一 check_id；不带或相同→409 #25）
+- 签字范围：D1~D7 回改内容并入已签字设计包，作为任务阶段与实现阶段的唯一设计依据；基线更新——端点 54、错误码 1~50、任务 88。

@@ -102,5 +102,6 @@
 
 ## 7. 状态管理与数据流
 - Pinia stores：`session`（/me、设置、离线态、last_lp_id 恢复位）、`plan`（today/goals）、`kb`、`learn`（lesson/qa 流）、`check`、`record`、`gamify`（achievement）、`notice`（通知铃铛）。
+- `last_lp_id` 持久化（AC-002-2 恢复位）：进入 `/learn/:lpId` 时写入 **localStorage 单键 `last_lp_id`**（仅此一个恢复值），应用启动时读回注入 session store；**不缓存任何课件正文/接口响应**（正文缓存仅 SW 静态资源，见 T-013），进度以 SQLite 为准。
 - 约定：写操作后按需失效对应 store（非全局重拉）；jobs/媒体进度统一 2s 轮询至终态；SSE 仅在对应页面存活（路由离开即关流）。
 - 错误处理：api 拦截器统一映射 `code→message` toast；4xx 进表单级；NETWORK_OFFLINE 全局横幅（AC-001-2 文案）。

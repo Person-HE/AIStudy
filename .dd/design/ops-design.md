@@ -73,6 +73,9 @@
   2. `job 队列`：pending/failed 计数超阈值（failed>0 即触发站内自警）；
   3. 错误码计数：按日聚合 error code top 榜（进 ai 同款本地查询）。
 - 告警出口只有站内通知 + 日志（Web Push 不用于系统告警，避免打扰）。
+- **health 控制台打印定值（B27⑥，2026-10-18 回改补，已重新签字）**：`start.bat` 生产启动后，后台任务每 **10 分钟**向控制台打印一行 health 摘要（数据源=契约 §12 `GET /admin/health` 同款聚合读），格式固定：
+  `[health] uptime_s={int} db_ok={true|false} pending={int} running={int} failed_24h={int} warnings=[{逗号分隔，空则空串}]`
+  例：`[health] uptime_s=3600 db_ok=true pending=2 running=0 failed_24h=0 warnings=[]`。打印失败只记日志不中断服务。
 
 ## 9. 运行手册（最小 SOP）
 | 操作 | 步骤 |

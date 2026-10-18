@@ -72,7 +72,7 @@ def _guard(sql: str, params: Optional[Mapping[str, Any]]) -> dict[str, Any]:
             "裸 SQL 禁令：业务 SQL 必须含 :user_id 占位（data 层强制租户注入，R6）："
             f"{sql[:120]}"
         )
-    if "user_id" in params:
+    if params and "user_id" in params:
         raise ValueError("调用方不得传入 user_id（防越权接口形态）")
     return {**(params or {}), "user_id": LOCAL_USER_ID}
 

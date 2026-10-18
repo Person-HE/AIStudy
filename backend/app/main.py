@@ -55,23 +55,33 @@ class SPAStaticFiles(StaticFiles):
 
 
 api_router = APIRouter(prefix="/api/v1")
-# 业务路由由各域任务挂载（本任务边界：不写任何业务路由）。
+# 业务路由由各域任务挂载；scaffold 期仅 users（T-005 本地身份）。
+from app.modules.users.router import router as users_router  # noqa: E402
+
+api_router.include_router(users_router)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     ensure_data_dirs()
+    from app.core import db
     from app.core.migrate import run_migrations
+    from app.modules.users.service import ensure_local_user
 
     run_migrations(DB_PATH)  # T-003：启动自动跑迁移（幂等）
+    await db.open_db(DB_PATH)  # T-004：data 层单连接
+    await ensure_local_user()  # T-005：首访建号 + LOCAL_USER_ID 绑定（security §2）
     yield
+    await db.close_db()
 
 
 app = FastAPI(title="AI 全程伴学平台", version="0.1.0", lifespan=lifespan)
 
 from app.core.errors import register_handlers  # noqa: E402
+from app.core.auth_middleware import LocalIdentityMiddleware  # noqa: E402
 
 register_handlers(app)  # T-006：统一错误框架（先日志后响应）
+app.add_middleware(LocalIdentityMiddleware)  # T-005：签名 cookie 身份（HttpOnly+Lax）
 
 app.include_router(api_router)
 

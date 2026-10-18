@@ -1,0 +1,93 @@
+"""业务参数冻结表（R8：全部服务端常量，不进 .env、不进任何设置接口，改了返回 SETTING_KEY_LOCKED #5）。
+
+权威来源（逐条对账）：
+- ops-design.md §2 参数默认值与锁死表（监测/提醒/遗忘基线/事件批次/上传限制）
+- business-flows.md §7.1 养成常量表（exp/level/attributes/badges，D2 补值已重签）
+- business-flows.md §8 复习调度基线序列
+"""
+from __future__ import annotations
+
+from types import MappingProxyType
+from typing import Final
+
+
+# ---------- 遗忘曲线基线（PRD §5.4 原文锁死；flows §8） ----------
+# 5m → 30m → 12h → 1d → 2d → 4d → 7d → 15d → 30d（封顶循环 30d）
+FORGET_BASELINE_SECONDS: Final[tuple[int, ...]] = (
+    5 * 60,           # 5m
+    30 * 60,          # 30m
+    12 * 3600,        # 12h
+    1 * 86400,        # 1d
+    2 * 86400,        # 2d
+    4 * 86400,        # 4d
+    7 * 86400,        # 7d
+    15 * 86400,       # 15d
+    30 * 86400,       # 30d（封顶）
+)
+FORGET_CAP_SECONDS: Final[int] = 30 * 86400  # 封顶循环 30d
+
+# AI 微调系数输出域（PRD §5.4，由 ai_core 决定；契约层校验用）
+AI_ADJUST_MIN: Final[float] = 0.5
+AI_ADJUST_MAX: Final[float] = 2.0
+
+# ---------- 监测参数（ops §2，D1 定值） ----------
+IDLE_MS: Final[int] = 180_000            # 弱失焦：3 分钟零操作 → L1 小提示
+STRONG_MS: Final[int] = 300_000          # 强失焦：5 分钟零操作 → L2 强介入
+SWITCH_TAB_IMMEDIATE: Final[bool] = True  # 切走（switch_tab）立即 → L2
+HINT_COOLDOWN_MS: Final[int] = 600_000       # L1 提示冷却 10 分钟
+STRONG_COOLDOWN_MS: Final[int] = 1_800_000   # L2 强介入冷却 30 分钟
+STRONG_MAX_PER_DAY: Final[int] = 4          # 强介入同一日最多 4 次
+
+# ---------- 提醒频率（ops §2，D3 锁死） ----------
+NOTIFY_REVIEW_DUE_IMMEDIATE: Final[int] = 1        # 到期复习：即时 1 条
+NOTIFY_SUPERVISE_TIMES: Final[tuple[str, ...]] = ("10:00", "20:00")
+NOTIFY_SUPERVISE_WHEN_ZERO_MINUTES: Final[bool] = True  # 仅当"当日学习分钟=0"
+NOTIFY_DAILY_TOTAL_MAX: Final[int] = 4             # 每日站内+Push 合计 ≤4 条
+
+# ---------- 事件批次与上传（ops §2） ----------
+EVENT_BATCH_MAX: Final[int] = 200                  # 单批事件上限 200 条/批
+FRONT_FLUSH_INTERVAL_MS: Final[int] = 5_000        # 前端 5s 一发
+FRONT_FLUSH_SIZE: Final[int] = 20                  # 或 20 条一发
+PDF_MAX_BYTES: Final[int] = 20 * 1024 * 1024       # PDF ≤20MB（error #14）
+UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PDF/笔记/链接（error #15）
+
+# ---------- 养成常量（flows §7.1，唯一权威，实现期不得自行发明） ----------
+EXP_PER_POINT: Final[int] = 10      # 每掌握 1 个小点 +10
+EXP_PER_KEEP: Final[int] = 2        # 复习 kept +2；decayed 不扣
+
+# L2~L10 累计 exp 阈值表（D2 补值，已重新签字）
+LEVEL_THRESHOLDS: Final[tuple[int, ...]] = (100, 250, 500, 900, 1400, 2000, 2800, 3800, 5000)
+MAX_LEVEL: Final[int] = 10          # L10 封顶 progress=1
+
+MEMORY_PER_POINT: Final[int] = 2    # memory = min(100, 掌握小点数 × 2)
+LOGIC_PER_QUIZ: Final[int] = 4      # logic  = min(100, quiz 模式检通过次数 × 4)
+FOCUS_PER_DAY: Final[int] = 5       # focus  = min(100, 连续有学习记录天数 × 5)
+ATTRIBUTE_MAX: Final[int] = 100
+
+# 8 枚徽章触发条件（badges 里程碑，去重只增不减）
+BADGE_RULES: Final[MappingProxyType] = MappingProxyType(
+    {
+        "first_master": "首次掌握 1 个小点",
+        "master_10": "累计掌握 10 个小点",
+        "master_50": "累计掌握 50 个小点",
+        "master_100": "累计掌握 100 个小点",
+        "streak_7": "连续 7 天有学习记录（learning_record day 口径）",
+        "check_pass_50": "累计检通过 50 次",
+        "review_keep_20": "复习 kept 累计 20 次",
+        "goal_done": "首个目标 status=done",
+    }
+)
+
+
+def level_progress(exp: int) -> tuple[int, float]:
+    """按阈值表推导 (level, progress)。规则原文：progress=(exp-prev)/(next-prev)，L10 封顶 progress=1。"""
+    if exp < 0:
+        raise ValueError("exp 不能为负")
+    level = 1
+    prev = 0
+    for idx, threshold in enumerate(LEVEL_THRESHOLDS, start=2):
+        if exp < threshold:
+            return idx - 1, round((exp - prev) / (threshold - prev), 4)
+        prev = threshold
+        level = idx
+    return MAX_LEVEL, 1.0  # L10 封顶

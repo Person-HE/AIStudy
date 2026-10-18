@@ -13,12 +13,14 @@ from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import FileResponse, Response
 
+from app.config import settings
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = REPO_ROOT / "data"
+DATA_DIR = Path(settings.data_dir)
 FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
 
-HOST = "127.0.0.1"
-PORT = 8787
+HOST = "127.0.0.1"  # 红线：固定回环，禁止通配地址
+PORT = settings.port
 
 DATA_SUBDIRS = ("files", "backups", "logs")
 

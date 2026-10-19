@@ -32,6 +32,13 @@ class TurnIn(BaseModel):
     content: str = Field(min_length=1, max_length=CHECK_TURN_MAX)
 
 
+class AnswerIn(BaseModel):
+    """answers 请求体（契约 §6：{qid, answer_index}——B17.7，非 {question_id, payload}）。"""
+
+    qid: str = Field(min_length=1)
+    answer_index: int = Field(ge=0)
+
+
 class ModeQuestion(BaseModel):
     """AI 产出的题集项（含判定键；落库保留、响应剥除）。"""
 

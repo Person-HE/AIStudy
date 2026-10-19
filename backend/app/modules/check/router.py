@@ -1,4 +1,4 @@
-"""check 路由（T-051 开检；T-052 turns；T-053 answers；T-054 complete + GET）。"""
+"""check 路由（T-051 开检；T-052 turns；T-053 answers；T-054 complete+GET；T-055 abort）。"""
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -6,7 +6,7 @@ from typing import Any, Optional
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.modules.check import answers, complete, service, turns
+from app.modules.check import abort, answers, complete, service, turns
 from app.modules.check.schema import AnswerIn, CheckStartIn, CompleteIn, TurnIn
 
 router = APIRouter(tags=["check"])
@@ -45,3 +45,9 @@ async def complete_check(check_id: int, body: Optional[CompleteIn] = None) -> di
 async def get_check(check_id: int) -> dict:
     """检查询（T-054 rule 5，B19）：判定记录查询面。"""
     return await complete.get_check(check_id)
+
+
+@router.post("/checks/{check_id}/abort")
+async def abort_check(check_id: int) -> dict:
+    """中止（T-055）：同事务 session→aborted + lp 检中→待检（AC-010-2）。"""
+    return await abort.abort_check(check_id)

@@ -59,7 +59,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §2 诊断 4 端点（对话式含追问澄清=AC-003-2） | 02-ding-domain.md | T-021 诊断 service+路由 | ✅ |
 | domain-model §2 diagnostic_result + ai_conversation(诊断 ref_id=0 占位) | 02-ding-domain.md | T-022 诊断落库（决策点② schema） | ✅ |
 | flows §3 拆解 job（Goal→Path→Plan→Checklist→KP→LP 3-10min 守卫） | 02-ding-domain.md | T-023 decompose 任务（决策点③；decompose 状态由 job_task 推导） | ✅ |
-| 契约 §3 goals（三字段 create/refine/GET 列表；无 DELETE） | 02-ding-domain.md | T-024 goals API + kb_id 关联 | ⏳ |
+| 契约 §3 goals（三字段 create/refine/GET 列表；无 DELETE） | 02-ding-domain.md | T-024 goals API + kb_id 关联 | ✅ |
 | 契约 §3 plans?week=/today/checklist PATCH | 02-ding-domain.md | T-025 计划查询与日清单 API | ⏳ |
 | flows §2 未学→学习中→待检（complete 端点） | 02-ding-domain.md | T-026 points/complete（study_seconds） | ⏳ |
 | frontend §3.2 诊断页 | 02-ding-domain.md | T-027 诊断页前端 | ⏳ |

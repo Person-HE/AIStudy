@@ -64,6 +64,9 @@ QA_PROMPT_CTX_MAX: Final[int] = 2_000  # 送 LLM 的讲解原文节选字符上�
 QA_CONTENT_MAX: Final[int] = 2_000    # ai_conversation.content 截断阈值（rule 4「同 T-022」）
 QA_TAIL_KEEP: Final[int] = 1_500      # 截断后保留尾部字符数（T-022 落库形态）
 
+# ---------- 检域（05-checking-domain；interaction-spec §6） ----------
+CHECK_TURN_MAX: Final[int] = 2_000    # turns body content 长度上限（契约 §6 str(1..2000)——B17）
+
 # ---------- 养成常量（flows §7.1，唯一权威，实现期不得自行发明） ----------
 EXP_PER_POINT: Final[int] = 10      # 每掌握 1 个小点 +10
 EXP_PER_KEEP: Final[int] = 2        # 复习 kept +2；decayed 不扣

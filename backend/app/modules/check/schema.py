@@ -13,6 +13,8 @@ from typing import Any, Optional
 from pydantic import BaseModel, Field
 from typing_extensions import Literal
 
+from app.config.constants import CHECK_TURN_MAX
+
 CheckMode = Literal["socratic", "feynman", "quiz", "game"]
 GAME_TYPES = Literal["quiz_fruit", "match"]
 MODE_SOURCE = Literal["ai", "user"]
@@ -22,6 +24,12 @@ CHECK_RESULTS = Literal["mastered", "not_mastered"]
 
 class CheckStartIn(BaseModel):
     mode: Optional[CheckMode] = None
+
+
+class TurnIn(BaseModel):
+    """turns 请求体（契约 §6：{content:str(1..2000)}——B17.9 同构，非 {message}）。"""
+
+    content: str = Field(min_length=1, max_length=CHECK_TURN_MAX)
 
 
 class ModeQuestion(BaseModel):

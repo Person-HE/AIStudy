@@ -290,7 +290,9 @@ async def call_llm(
     - schema：pydantic model；判定/决策类用途（JUDGE_PURPOSES）强制要求传入。
     """
     p = _coerce_purpose(purpose)
-    if p in JUDGE_PURPOSES and schema is None:
+    # 判定/决策类 schema 强制仅约束非流式通道：流式（token 直通）不解析结构，
+    # 无「结构化输出可校验」的对象（T-052 对话检追问为流式引导，无 schema 面）。
+    if not stream and p in JUDGE_PURPOSES and schema is None:
         raise ValueError(
             f"判定/决策类用途 {p.value} 必须传入 schema（constitution 二.3：结构化校验强制）"
         )

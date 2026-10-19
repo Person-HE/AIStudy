@@ -70,6 +70,7 @@ from app.modules.kbs.router import router as kbs_router  # noqa: E402  # T-031�
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 import app.jobs.tasks.parse_doc  # noqa: E402,F401  # T-032：parse_doc 任务体，导入即 register
+import app.jobs.tasks.expand_doc  # noqa: E402,F401  # T-033：expand_doc 任务体，导入即 register
 
 api_router.include_router(users_router)
 api_router.include_router(jobs_router)

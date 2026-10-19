@@ -114,7 +114,9 @@ async def handle(job_id: int, payload: dict[str, Any] | None) -> None:
         "WHERE id = :did AND user_id = :user_id",
         {"c": text, "did": doc_id},
     )
-    await queue.enqueue(JobType.EXPAND_DOC.value, {"kb_id": doc["kb_id"]})  # 自动接续扩写（flows §4）
+    from app.jobs.tasks.expand_doc import enqueue_expand
+
+    await enqueue_expand(doc["kb_id"])  # 自动接续扩写（flows §4）；命中复用同 expand job
 
 
 register(JobType.PARSE_DOC.value, handle)

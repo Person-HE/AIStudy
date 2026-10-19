@@ -1,21 +1,27 @@
-"""kbs 路由（T-031 建库 CRUD；T-032 三源上传 + docs 列表；契�?§4 五端点）�?
-POST /kbs/{kb_id}/docs 双形态请求体（任务规�?1~2）：
-- multipart/form-data �?file 字段（PDF 源）�?- application/json �?{type:"note",content} / {type:"link",url}�?- 其余（type 非法/缺字段）�?415 #14（仅 PDF/笔记/链接）�?"""
+"""kbs 路由（T-031 建库 CRUD；T-032 三源上传+docs 列表；T-033 expand；契约 §4 六端点）。
+
+POST /kbs/{kb_id}/docs 双形态请求体（任务规则 1~2）：
+- multipart/form-data → file 字段（PDF 源）；
+- application/json → {type:"note",content} / {type:"link",url}；
+- 其余（type 非法/缺字段/未知 content-type）→ 415 #14（仅 PDF/笔记/链接）。
+"""
 from __future__ import annotations
 
 from typing import Optional
 
 from fastapi import APIRouter, Request
 
+import app.jobs.tasks.expand_doc as expand_task  # noqa: F401  # 导入即注册任务体
+
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.kbs import service
-
-_Unsupported = ErrorCode.UNSUPPORTED_FILE_TYPE
 from app.modules.kbs.schema import (
     DocCreateOut,
     DocItem,
     DocsOut,
+    ExpandIn,
+    ExpandOut,
     KbCreateIn,
     KbCreateOut,
     KbDeleteIn,
@@ -24,6 +30,8 @@ from app.modules.kbs.schema import (
     LinkDocIn,
     NoteDocIn,
 )
+
+_Unsupported = ErrorCode.UNSUPPORTED_FILE_TYPE
 
 router = APIRouter(tags=["kbs"])
 
@@ -75,3 +83,13 @@ async def create_doc(kb_id: int, request: Request) -> dict:
 @router.get("/kbs/{kb_id}/docs", response_model=DocsOut, response_model_exclude_none=True)
 async def list_docs(kb_id: int) -> dict:
     return {"items": await service.list_docs(kb_id)}
+
+
+@router.post("/kbs/{kb_id}/expand", status_code=202, response_model=ExpandOut)
+async def expand_kb(kb_id: int, body: ExpandIn) -> dict:
+    """库级 AI 扩写（T-033）：同库 pending/running → 409 #47；202 {job_id}。"""
+    await service.assert_kb_readable(kb_id)
+    job_id, existed = await expand_task.enqueue_expand(kb_id)
+    if existed:
+        raise AppError(ErrorCode.EXPAND_IN_PROGRESS, details={"kb_id": kb_id, "job_id": job_id})
+    return {"job_id": job_id}

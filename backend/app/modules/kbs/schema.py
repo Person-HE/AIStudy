@@ -31,6 +31,13 @@ class LinkDocIn(BaseModel):
     url: str = Field(min_length=1)
 
 
+class ExpandIn(BaseModel):
+    """POST /kbs/{kb_id}/expand 体（契约 §4：scope="kb" 固定、focus 可选）。"""
+
+    scope: Literal["kb"]
+    focus: Optional[str] = Field(default=None, min_length=1, max_length=200)
+
+
 class DocCreateOut(BaseModel):
     doc_id: int
     job_id: int
@@ -62,6 +69,10 @@ class KbItem(BaseModel):
     point_count: int
 
 
+class ExpandOut(BaseModel):
+    job_id: int
+
+
 class KbsOut(BaseModel):
     items: list[KbItem]
 
@@ -70,6 +81,7 @@ __all__ = [
     "DocCreateOut",
     "DocItem",
     "DocsOut",
+    "ExpandIn",
     "KbCreateIn",
     "KbCreateOut",
     "KbDeleteIn",

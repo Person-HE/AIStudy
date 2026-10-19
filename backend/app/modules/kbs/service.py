@@ -82,6 +82,11 @@ async def list_kbs() -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+async def assert_kb_readable(kb_id: int) -> None:
+    """供 router 校验库存在（#13）；T-033 expand 入口使用。"""
+    await _kb_or_404(kb_id)
+
+
 async def delete_kb(kb_id: int, confirmed: bool) -> None:
     """危险删除类（constitution 二.10）：confirm 缺失/非 true→#39；软删级联同 tx。"""
     if not confirmed:

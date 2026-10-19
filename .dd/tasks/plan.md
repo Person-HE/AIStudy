@@ -66,14 +66,14 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | frontend §3.3 计划页（拆解占位/拆更细） | 02-ding-domain.md | T-028 计划页前端 | ✅ |
 | AC-003-1/2、AC-004-1/2 异常分支（标注按原文） | 02-ding-domain.md | T-029 定域异常分支与单测 | ✅ |
 | constitution 对定域的门禁核查 | 02-ding-domain.md | T-030 定域红线自检 | ✅ |
-| 契约 §4 kbs CRUD（三源上传/同名 409 #12/软删级联） | 03-knowledge-domain.md | T-031 知识库 CRUD | ⏳ |
-| 契约 §4 docs 上传（multipart/415 #14/413）+ parse_doc job + 轮询 GET /jobs/{job_id} | 03-knowledge-domain.md | T-032 资料上传与解析 job | ⏳ |
-| 契约 §4 库级 expand {scope:"kb"} + flows §4 守卫（#17/#47） | 03-knowledge-domain.md | T-033 AI 扩写 job（决策点④） | ⏳ |
-| 契约 §4 points 两查询端点 | 03-knowledge-domain.md | T-034 知识点与小点查询 | ⏳ |
-| frontend §3.4 知识页×2（上传/进度/错误态） | 03-knowledge-domain.md | T-035 知识页前端 | ⏳ |
-| AC-005-1/2、AC-006-1/2 异常分支（标注按原文） | 03-knowledge-domain.md | T-036 知识域异常分支与单测 | ⏳ |
-| domain-model knowledge 三表关系+外键 checklist_item_lp（非 plan_kp） | 03-knowledge-domain.md | T-037 知识域数据完整性约束 | ⏳ |
-| constitution 门禁 | 03-knowledge-domain.md | T-038 知识域红线自检 | ⏳ |
+| 契约 §4 kbs CRUD（三源上传/同名 409 #12/软删级联） | 03-knowledge-domain.md | T-031 知识库 CRUD | ✅ |
+| 契约 §4 docs 上传（multipart/415 #14/413）+ parse_doc job + 轮询 GET /jobs/{job_id} | 03-knowledge-domain.md | T-032 资料上传与解析 job | ✅ |
+| 契约 §4 库级 expand {scope:"kb"} + flows §4 守卫（#17/#47） | 03-knowledge-domain.md | T-033 AI 扩写 job（决策点④） | ✅ |
+| 契约 §4 points 两查询端点 | 03-knowledge-domain.md | T-034 知识点与小点查询 | ✅ |
+| frontend §3.4 知识页×2（上传/进度/错误态） | 03-knowledge-domain.md | T-035 知识页前端 | ✅ |
+| AC-005-1/2、AC-006-1/2 异常分支（标注按原文） | 03-knowledge-domain.md | T-036 知识域异常分支与单测 | ✅ |
+| domain-model knowledge 三表关系+外键 checklist_item_lp（非 plan_kp） | 03-knowledge-domain.md | T-037 知识域数据完整性约束 | ✅ |
+| constitution 门禁 | 03-knowledge-domain.md | T-038 知识域红线自检 | ✅ |
 | 契约 §5 GET /points/{lp_id}/lesson（五段契约响应+幂等副作用清单） | 04-learning-domain.md | T-041 lesson 查询与首访侧效应 | ⏳ |
 | 契约 §5 POST /points/{lp_id}/lesson/media {media_type} 202 + gen job | 04-learning-domain.md | T-042 媒体生成任务与进度 | ⏳ |
 | 契约 §5 媒体重试（gen_text 重试=media_type:"text"，#44） | 04-learning-domain.md | T-043 媒体重试与失败降级 | ⏳ |
@@ -139,8 +139,8 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | US-002 | 跑通督学主循环 | T-026→T-041→T-054→T-061→T-071 主链条任务；异常 T-047/058；首页聚合 T-111 | ⏳ |
 | US-003 | 水平诊断 | T-021、T-022、T-027（含 AC-003-2 追问澄清） | ⏳ |
 | US-004 | AI 定目标与极致细拆 | T-023、T-024、T-025、T-028 | ⏳ |
-| US-005 | 多知识库管理 | T-031、T-035、T-037 | ⏳ |
-| US-006 | 上传资料 + AI 扩写体系 | T-032、T-033、T-034、T-036 | ⏳ |
+| US-005 | 多知识库管理 | T-031、T-035、T-037 | ✅ |
+| US-006 | 上传资料 + AI 扩写体系 | T-032、T-033、T-034、T-036 | ✅ |
 | US-007 | AI 讲解交付 | T-041、T-042、T-043、T-046 | ⏳ |
 | US-008 | AI 答疑 | T-044、T-045、T-047 | ⏳ |
 | US-009 | 小点学完即检（AI 自动选模式） | T-051、T-052、T-054、T-056 | ⏳ |

@@ -39,6 +39,38 @@ class AnswerIn(BaseModel):
     answer_index: int = Field(ge=0)
 
 
+class CompleteIn(BaseModel):
+    """complete 请求体（契约 §6：{final_answer?:str}——对话类终局补充入 transcript）。"""
+
+    final_answer: Optional[str] = Field(default=None, max_length=CHECK_TURN_MAX)
+
+
+class JudgeSignalsOut(BaseModel):
+    """AI 终局判定信号输出（前两字段为判定依据；turns/latency_ms 由服务端实测覆写）。"""
+
+    consistency: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    recall_completeness: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    turns: Optional[int] = Field(default=None, ge=0)
+    latency_ms: Optional[int] = Field(default=None, ge=0)
+
+
+class JudgeSignals(BaseModel):
+    """judge_signals 留痕终形态（B12：恰四字段——domain-model §2）。"""
+
+    consistency: float = Field(ge=0.0, le=1.0)
+    recall_completeness: float = Field(ge=0.0, le=1.0)
+    turns: int = Field(ge=0)
+    latency_ms: int = Field(ge=0)
+
+
+class JudgeResult(BaseModel):
+    """决策点⑥结构化输出（purpose=judge + schema 强制——constitution 二.3）。"""
+
+    result: Literal["mastered", "not_mastered"]
+    judge_signals: JudgeSignalsOut
+    judge_summary: str = Field(min_length=1)
+
+
 class ModeQuestion(BaseModel):
     """AI 产出的题集项（含判定键；落库保留、响应剥除）。"""
 

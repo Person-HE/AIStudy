@@ -1,4 +1,4 @@
-"""check 路由（T-051 开检；T-052 turns；T-053 answers；T-054 complete / T-055 abort+GET 后续挂载）。"""
+"""check 路由（T-051 开检；T-052 turns；T-053 answers；T-054 complete + GET）。"""
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -6,8 +6,8 @@ from typing import Any, Optional
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.modules.check import answers, service, turns
-from app.modules.check.schema import AnswerIn, CheckStartIn, TurnIn
+from app.modules.check import answers, complete, service, turns
+from app.modules.check.schema import AnswerIn, CheckStartIn, CompleteIn, TurnIn
 
 router = APIRouter(tags=["check"])
 
@@ -32,3 +32,16 @@ async def check_turn(check_id: int, body: TurnIn) -> StreamingResponse:
 async def check_answer(check_id: int, body: AnswerIn) -> dict:
     """客观题/游戏作答（T-053）：服务端比对判定键，201 {check_id, qid, correct, turn_index}。"""
     return await answers.submit_answer(check_id, body.qid, body.answer_index)
+
+
+@router.post("/checks/{check_id}/complete")
+async def complete_check(check_id: int, body: Optional[CompleteIn] = None) -> dict:
+    """终局判定（T-054 决策点⑥）：tx 内落信号/迁移 LP；finished 幂等回放 200。"""
+    final_answer = body.final_answer if body is not None else None
+    return await complete.complete_check(check_id, final_answer)
+
+
+@router.get("/checks/{check_id}")
+async def get_check(check_id: int) -> dict:
+    """检查询（T-054 rule 5，B19）：判定记录查询面。"""
+    return await complete.get_check(check_id)

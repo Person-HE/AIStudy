@@ -207,6 +207,11 @@ async def start_check(lp_id: int, mode: Optional[str]) -> dict[str, Any]:
     now = _utc_now()
     content = _store_content(plan)
     async with db.tx():
+        # 状态机边 ③（domain-model §4：进入检）——检仅从待检开启（T-055 rule 1 同源）；
+        # 与建会话同 tx（并发竞态下 update_lp_status 白名单硬闸（#29）兜底）。
+        from app.core.status_machine import update_lp_status
+
+        await update_lp_status(lp_id, "检中")
         cur = await db.execute(
             "INSERT INTO check_session "
             "(user_id, lp_id, mode, mode_source, status, content, started_at, created_at) "

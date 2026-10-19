@@ -291,14 +291,39 @@ async def test_plan_opening_blank_23(db_conn):
 # 验收 6：finished 会话不阻塞新建（规则 6：模式不可回改=新建新会话）
 # --------------------------------------------------------------------------- #
 async def test_finished_session_not_blocking(db_conn):
+    """规则 6：aborted 会话不占互斥、可重开新检（T-055 rule 2 同一互斥口径）。"""
     lp = await make_lp("待检")
     first = await _open_first(lp, None, _socratic_plan())
+    # 模拟 T-055 abort 的同事务面：session→aborted、lp 检中→待检（回流边 ⑤）
+    await db.execute(
+        "UPDATE check_session SET status = 'aborted' WHERE id = :cid AND user_id = :user_id",
+        {"cid": first["check_id"]},
+    )
+    await db.execute(
+        "UPDATE learning_point SET status = '待检' WHERE id = :lp AND user_id = :user_id",
+        {"lp": lp},
+    )
+    again = await _open_first(lp, None, _socratic_plan())
+    assert again["created"] is True and again["check_id"] != first["check_id"]
+
+
+async def test_finished_check_reopen_requires_pending(db_conn):
+    """complete 收口的 finished 检：lp 已迁移（已掌握/未学），重开按状态面拒绝（非 #25）。"""
+    lp = await make_lp("待检")
+    first = await _open_first(lp, None, _socratic_plan())
+    # 模拟 T-054 finished 收口：lp 仍处于迁移后状态（此处以检中迁移面逼近：lp=已掌握）
     await db.execute(
         "UPDATE check_session SET status = 'finished' WHERE id = :cid AND user_id = :user_id",
         {"cid": first["check_id"]},
     )
-    again = await _open_first(lp, None, _socratic_plan())
-    assert again["created"] is True and again["check_id"] != first["check_id"]
+    await db.execute(
+        "UPDATE learning_point SET status = '已掌握' WHERE id = :lp AND user_id = :user_id",
+        {"lp": lp},
+    )
+    with pytest.raises(AppError) as ei:
+        await check_service.start_check(lp, None)
+    assert ei.value.code == ErrorCode.VALIDATION_ERROR
+    assert ei.value.details["from"] == "已掌握"
 
 
 # --------------------------------------------------------------------------- #

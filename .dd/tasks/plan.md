@@ -48,15 +48,15 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | domain-model §5 租户注入（data 层强制 user_id） | 01-scaffold.md | T-004 data 层（aiosqlite+租户注入+事务 ctx） | ✅ |
 | security §2 首访建号+签名 cookie+device_fp（D4） | 01-scaffold.md | T-005 本地身份（GET /me+cookie） | ✅ |
 | error-handling §1~§2 错误框架+**50 码**注册表 | 01-scaffold.md | T-006 错误框架与错误码注册 | ✅ |
-| architecture §4.2 ai_core（call_llm/SSE/结构化/降级/ai_call_log） | 01-scaffold.md | T-007 ai_core 客户端 | ⏳ |
-| architecture §4.3 + ops §3 job_task+worker 循环（含 export_* 枚举） | 01-scaffold.md | T-008 jobs worker 骨架 | ⏳ |
-| ops §8 日志（结构化 JSON 滚动 14 天） | 01-scaffold.md | T-009 日志组件 | ⏳ |
+| architecture §4.2 ai_core（call_llm/SSE/结构化/降级/ai_call_log） | 01-scaffold.md | T-007 ai_core 客户端 | ✅ |
+| architecture §4.3 + ops §3 job_task+worker 循环（含 export_* 枚举） | 01-scaffold.md | T-008 jobs worker 骨架 | ✅ |
+| ops §8 日志（结构化 JSON 滚动 14 天） | 01-scaffold.md | T-009 日志组件 | ✅ |
 | frontend-design §2/§7 路由+Pinia（settings=GET+PUT 白名单）+api 拦截器+SSE 客户端壳 | 01-scaffold.md | T-010 前端骨架 | ✅ |
 | frontend-design §6 tracker（8 类事件白名单 meta）+watchdog 壳 | 01-scaffold.md | T-011 tracker+watchdog 壳 | ✅ |
 | frontend-design §4 ErrorBanner/OfflineBanner/EmptyState | 01-scaffold.md | T-012 全局反馈组件 | ✅ |
 | ops §7 VAPID 生成+sw.js 骨架+推送订阅表 | 01-scaffold.md | T-013 SW+VAPID 骨架 | ✅ |
 | constitution 全文（任务内默认门禁）+ ops §9 运行手册 | 01-scaffold.md | T-014 骨架自检（红线+冒烟） | ✅ |
-| 契约 §2 诊断 4 端点（对话式含追问澄清=AC-003-2） | 02-ding-domain.md | T-021 诊断 service+路由 | ⏳ |
+| 契约 §2 诊断 4 端点（对话式含追问澄清=AC-003-2） | 02-ding-domain.md | T-021 诊断 service+路由 | ✅ |
 | domain-model §2 diagnostic_result + ai_conversation(诊断 ref_id=0 占位) | 02-ding-domain.md | T-022 诊断落库（决策点② schema） | ⏳ |
 | flows §3 拆解 job（Goal→Path→Plan→Checklist→KP→LP 3-10min 守卫） | 02-ding-domain.md | T-023 decompose 任务（决策点③；decompose 状态由 job_task 推导） | ⏳ |
 | 契约 §3 goals（三字段 create/refine/GET 列表；无 DELETE） | 02-ding-domain.md | T-024 goals API + kb_id 关联 | ⏳ |

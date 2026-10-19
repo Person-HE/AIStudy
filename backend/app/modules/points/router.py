@@ -1,11 +1,13 @@
-"""points 路由（T-026 complete / T-041 lesson；前缀由 api_router 统一加 /api/v1）。"""
+"""points 路由（T-026 complete / T-041 lesson / T-042 media / T-044 qa；前缀 /api/v1）。"""
 from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Query, Response
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, Query
+from fastapi.responses import PlainTextResponse, StreamingResponse
 
+from app.config.constants import QA_QUESTION_MAX
+from app.modules.points import qa as points_qa
 from app.modules.points import service
 from app.modules.points.schema import CompleteIn, CompleteOut, LessonMediaIn, LessonMediaOut
 
@@ -40,3 +42,15 @@ async def get_lesson(
 async def request_lesson_media(lp_id: int, body: LessonMediaIn) -> dict:
     """重试/触发生成（契约 §5；text=gen_text 重试 #44 语义；防抖 202 同 job_id）。"""
     return await service.request_media(lp_id, body.media_type)
+
+
+@router.get("/points/{lp_id}/qa")
+async def qa_stream(
+    lp_id: int,
+    q: str = Query(max_length=QA_QUESTION_MAX, description="用户问题（≤2000——B17.9）"),
+) -> StreamingResponse:
+    """答疑 SSE（契约 §5；T-044）：preflight（404 #30 / 复入 409 #48）先于流建立。"""
+    ctx = await points_qa.qa_preflight(lp_id)
+    return StreamingResponse(
+        points_qa.ask_gen(lp_id, q, ctx), media_type="text/event-stream"
+    )

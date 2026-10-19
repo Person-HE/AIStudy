@@ -57,6 +57,13 @@ UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PD
 # ---------- 媒体失败降级文案（T-043 rule 4，前后端唯一定值来源） ----------
 MEDIA_DEGRADE_NOTICE: Final[str] = "内容生成失败，可重试；不影响其他学习"
 
+# ---------- 答疑（T-044；interaction-spec §5 ＋ AC-008-2） ----------
+QA_SUGGEST_KB_LIMIT: Final[int] = 5   # OUT_OF_KB_SCOPE 建议库条数上限（建议切换/新建）
+QA_QUESTION_MAX: Final[int] = 2_000   # q 长度上限（契约 §5 query q:str(≤2000)——B17.9）
+QA_PROMPT_CTX_MAX: Final[int] = 2_000  # 送 LLM 的讲解原文节选字符上限（疑答上下文）
+QA_CONTENT_MAX: Final[int] = 2_000    # ai_conversation.content 截断阈值（rule 4「同 T-022」）
+QA_TAIL_KEEP: Final[int] = 1_500      # 截断后保留尾部字符数（T-022 落库形态）
+
 # ---------- 养成常量（flows §7.1，唯一权威，实现期不得自行发明） ----------
 EXP_PER_POINT: Final[int] = 10      # 每掌握 1 个小点 +10
 EXP_PER_KEEP: Final[int] = 2        # 复习 kept +2；decayed 不扣

@@ -81,6 +81,16 @@ def test_rule1_detector_catches_missing_schema():
     assert _cc._py_callllm_missing_schema(good) == 0
 
 
+def test_rule1_stream_prose_exempt_with_schema_decision():
+    """T-044 口径：stream=True 散文流式调用豁免；同域判定调用仍强制 schema。"""
+    prose = 's = await call_llm(Purpose.QA, msgs, stream=True)'
+    assert _cc._py_callllm_missing_schema(prose) == 0
+    judge = "d = await call_llm(Purpose.QA, msgs, schema=KbScopeDecision)"
+    assert _cc._py_callllm_missing_schema(judge) == 0
+    judge_bad = "d = await call_llm(Purpose.QA, msgs)"
+    assert _cc._py_callllm_missing_schema(judge_bad) == 1
+
+
 # --------------------------------------------------------------------------- #
 # 规则 2：评估/判定类 schema 失败不落业务数据（行为断言）
 # --------------------------------------------------------------------------- #

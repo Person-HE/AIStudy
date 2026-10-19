@@ -7,7 +7,8 @@
 
 定域规则段（T-030 规则 2；02-ding-domain.md，constitution 对定域门禁）：
 4. ding-llm-no-schema——定域 AI 决策点①②③（diagnostics/decompose）`call_llm` 调用
-   必须带 `schema=`（AST 级检查，缺即命中；constitution 二.3 结构化校验强制）；
+   必须带 `schema=`（AST 级检查，缺即命中；constitution 二.3 结构化校验强制）。
+   豁免 `stream=True` 流式散文调用（T-044 答疑非判定面，无结构化输出语义）；
 5. ding-admin-in-business——定域业务代码出现 `admin_*` 调用（data 层：admin 入口仅限测试）；
 6. ding-api-userid-face——定域 router/schema 的 API 面出现 `user_id` 输入参数
    （identity 只想来自签名 cookie，租户恒 LOCAL，security §2）；
@@ -176,7 +177,11 @@ def _ding_files() -> list[tuple[Path, str]]:
 
 
 def _py_callllm_missing_schema(text: str) -> int:
-    """AST 检查：call_llm(...) 缺 `schema=` 关键字参数（决策点①②③ 强制）。"""
+    """AST 检查：call_llm(...) 缺 `schema=` 关键字参数（决策点①②③ 强制）。
+
+    豁免：`stream=True` 的流式散文调用（T-044 答疑）——无结构化输出语义，
+    其同域判定调用（如范围 classify）仍必须带 schema。
+    """
     bad = 0
     try:
         tree = ast.parse(text)
@@ -186,7 +191,14 @@ def _py_callllm_missing_schema(text: str) -> int:
         if isinstance(node, ast.Call):
             fn = node.func
             name = fn.id if isinstance(fn, ast.Name) else getattr(fn, "attr", "")
-            if name == "call_llm" and not any(k.arg == "schema" for k in node.keywords):
+            if name != "call_llm":
+                continue
+            if any(
+                k.arg == "stream" and getattr(k.value, "value", None) is True
+                for k in node.keywords
+            ):
+                continue
+            if not any(k.arg == "schema" for k in node.keywords):
                 bad += 1
     return bad
 

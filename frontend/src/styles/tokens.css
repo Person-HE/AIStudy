@@ -1,0 +1,43 @@
+/* 全局样式 tokens（T-010 规则 5；frontend-design §1）：
+   配色——主色活力橙 #FF7A45、辅助青 #13C2C2、徽章金 #FAAD14、文字 #262626、白底；
+   .k-card 知识区白底卡片（无动效，符合「无动效」约束）。 */
+:root {
+  --color-primary: #ff7a45;
+  --color-accent: #13c2c2;
+  --color-badge: #faad14;
+  --color-text: #262626;
+  --color-bg: #ffffff;
+  --color-neutral: #f5f5f5;
+  --color-border: #f0f0f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-neutral);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 知识区白底卡片：统一圆角描边，无动画 */
+.k-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* 主色/辅助色工具类 */
+.c-primary {
+  color: var(--color-primary);
+}
+.c-accent {
+  color: var(--color-accent);
+}
+.bg-primary {
+  background: var(--color-primary);
+  color: #fff;
+}

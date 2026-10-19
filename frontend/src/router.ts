@@ -1,0 +1,34 @@
+// 路由表（T-010 规则 1；frontend-design §2 十条路由逐条对位，含 /diagnose）：
+// 先统一渲染占位组件「建设中」，真实页面由各域任务填充。
+// 导航 = 8 主入口（诊断/计划/知识库/学习/检验/记录/复习/成就）；
+// 首页经品牌位进入、库详情经列表进入，监测为全局 overlay、通知为铃铛位，均不占导航条目。
+// 裁定登记：/learn /check 参数设可选（:lpId?）——仅为骨架可预览；各域任务实现空态。
+import { createRouter, createWebHistory, type RouteRecordRaw, type RouterHistory } from "vue-router";
+import PlaceholderPage from "./pages/PlaceholderPage.vue";
+
+export const routes: RouteRecordRaw[] = [
+  { path: "/", name: "home", component: PlaceholderPage, meta: { title: "首页", nav: false } },
+  { path: "/diagnose", name: "diagnose", component: PlaceholderPage, meta: { title: "诊断", nav: true } },
+  { path: "/plan", name: "plan", component: PlaceholderPage, meta: { title: "计划", nav: true } },
+  { path: "/knowledge", name: "knowledge", component: PlaceholderPage, meta: { title: "知识库", nav: true } },
+  {
+    path: "/knowledge/:kbId",
+    name: "knowledge-detail",
+    component: PlaceholderPage,
+    meta: { title: "库详情", nav: false },
+  },
+  { path: "/learn/:lpId?", name: "learn", component: PlaceholderPage, meta: { title: "学习", nav: true } },
+  { path: "/check/:lpId?", name: "check", component: PlaceholderPage, meta: { title: "检验", nav: true } },
+  { path: "/records", name: "records", component: PlaceholderPage, meta: { title: "记录", nav: true } },
+  { path: "/review", name: "review", component: PlaceholderPage, meta: { title: "复习", nav: true } },
+  { path: "/achieve", name: "achieve", component: PlaceholderPage, meta: { title: "成就", nav: true } },
+];
+
+// 8 主入口（供侧栏导航渲染）；通知铃铛为独立组件位（T-095 接入）。
+export const NAV_ITEMS = routes
+  .filter((r) => (r.meta?.nav as boolean) === true)
+  .map((r) => ({ name: r.name as string, title: r.meta?.title as string }));
+
+export function makeRouter(history?: RouterHistory) {
+  return createRouter({ history: history ?? createWebHistory(), routes });
+}

@@ -57,7 +57,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | ops §7 VAPID 生成+sw.js 骨架+推送订阅表 | 01-scaffold.md | T-013 SW+VAPID 骨架 | ✅ |
 | constitution 全文（任务内默认门禁）+ ops §9 运行手册 | 01-scaffold.md | T-014 骨架自检（红线+冒烟） | ✅ |
 | 契约 §2 诊断 4 端点（对话式含追问澄清=AC-003-2） | 02-ding-domain.md | T-021 诊断 service+路由 | ✅ |
-| domain-model §2 diagnostic_result + ai_conversation(诊断 ref_id=0 占位) | 02-ding-domain.md | T-022 诊断落库（决策点② schema） | ⏳ |
+| domain-model §2 diagnostic_result + ai_conversation(诊断 ref_id=0 占位) | 02-ding-domain.md | T-022 诊断落库（决策点② schema） | ✅ |
 | flows §3 拆解 job（Goal→Path→Plan→Checklist→KP→LP 3-10min 守卫） | 02-ding-domain.md | T-023 decompose 任务（决策点③；decompose 状态由 job_task 推导） | ⏳ |
 | 契约 §3 goals（三字段 create/refine/GET 列表；无 DELETE） | 02-ding-domain.md | T-024 goals API + kb_id 关联 | ⏳ |
 | 契约 §3 plans?week=/today/checklist PATCH | 02-ding-domain.md | T-025 计划查询与日清单 API | ⏳ |

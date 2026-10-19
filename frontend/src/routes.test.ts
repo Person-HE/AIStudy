@@ -1,5 +1,5 @@
-// 路由壳单测（T-010 验收：10 路由全部可达；404 壳内跳转由 SPA fallback 承担——
-// 此处断言 router 对 /api 外任意前端路径的 catch-all 行为：未注册路径 resolve 出 no-match）。
+// 路由壳单测（T-010 验收：10 路由全部可达 + 404 壳内跳转=应用内 catch-all 回首页壳，
+// 服务端 SPAStaticFiles 另兜直访首屏）。
 import { expect, it } from "vitest";
 import { createMemoryHistory } from "vue-router";
 import { NAV_ITEMS, makeRouter, routes } from "./router";
@@ -18,12 +18,20 @@ const CASES: [string, string][] = [
 ];
 
 it("路由表=frontend §2 十条，逐条可解析", () => {
-  expect(routes.length).toBe(10);
+  // §2 十路由按 name 计数；另有一条 404 catch-all（无名 redirect，不计入表）
+  expect(routes.filter((r) => "name" in r && r.name).length).toBe(10);
   const router = makeRouter(createMemoryHistory());
   for (const [path, name] of CASES) {
     const resolved = router.resolve(path);
     expect(resolved.matched[0]?.name).toBe(name);
   }
+});
+
+it("404 壳内跳转：未注册路径导航落回首页壳（redirect 由 push 跟随，resolve 不跟随）", async () => {
+  const router = makeRouter(createMemoryHistory());
+  await router.push("/no-such-page");
+  expect(router.currentRoute.value.path).toBe("/");
+  expect(router.currentRoute.value.matched[0]?.name).toBe("home");
 });
 
 it("导航=8 主入口（首页走品牌位、库详情走列表、监测/通知不占路由）", () => {

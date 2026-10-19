@@ -22,6 +22,8 @@ export const routes: RouteRecordRaw[] = [
   { path: "/records", name: "records", component: PlaceholderPage, meta: { title: "记录", nav: true } },
   { path: "/review", name: "review", component: PlaceholderPage, meta: { title: "复习", nav: true } },
   { path: "/achieve", name: "achieve", component: PlaceholderPage, meta: { title: "成就", nav: true } },
+  // 404 壳内跳转（T-010 验收 1）：未匹配路径回壳内首页；不计入 §2 十路由表（无名、无 meta.title）。
+  { path: "/:pathMatch(.*)*", redirect: "/" },
 ];
 
 // 8 主入口（供侧栏导航渲染）；通知铃铛为独立组件位（T-095 接入）。

@@ -48,8 +48,8 @@ NOTIFY_DAILY_TOTAL_MAX: Final[int] = 4             # 每日站内+Push 合计 �
 EVENT_BATCH_MAX: Final[int] = 200                  # 单批事件上限 200 条/批
 FRONT_FLUSH_INTERVAL_MS: Final[int] = 5_000        # 前端 5s 一发
 FRONT_FLUSH_SIZE: Final[int] = 20                  # 或 20 条一发
-PDF_MAX_BYTES: Final[int] = 20 * 1024 * 1024       # PDF ≤20MB（error #14）
-UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PDF/笔记/链接（error #15）
+PDF_MAX_BYTES: Final[int] = 20 * 1024 * 1024       # PDF ≤20MB（error #15 FILE_TOO_LARGE）
+UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PDF/笔记/链接（error #14 UNSUPPORTED_FILE_TYPE）
 
 # ---------- 养成常量（flows §7.1，唯一权威，实现期不得自行发明） ----------
 EXP_PER_POINT: Final[int] = 10      # 每掌握 1 个小点 +10

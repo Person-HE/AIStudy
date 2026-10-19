@@ -154,3 +154,45 @@ def test_frontend_mirror_matches_backend() -> None:
 def test_network_offline_is_frontend_local() -> None:
     assert ErrorCode.NETWORK_OFFLINE.http_status is None  # 不出网（T-006 规则 5）
     assert ErrorCode.OUT_OF_KB_SCOPE.http_status is None   # SSE 通道
+
+
+# ---------- 域末 L2 审计修正复验：details/堆栈先落 JSON 日志再响应 ----------
+
+def _read_log_records(tmp_path: Path) -> list[dict]:
+    import json
+
+    files = sorted((tmp_path / "logs").glob("app-*.log"))
+    assert files, "错误响应未产生任何 JSON 日志文件"
+    records = []
+    for f in files:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                records.append(json.loads(line))
+    return records
+
+
+def test_apperror_details_persisted_to_json_log(tmp_path: Path) -> None:
+    from app.core import logging as app_logging
+
+    app_logging.set_log_dir(tmp_path)
+    client = TestClient(_build_test_app())
+    r = client.get("/api/v1/custom")
+    assert r.status_code == 400
+    rec = [x for x in _read_log_records(tmp_path) if x["code"] == "SETTING_KEY_LOCKED"]
+    assert len(rec) == 1
+    assert rec[0]["level"] == "error"
+    assert rec[0]["details"]["path"] == "/api/v1/custom"
+    assert rec[0]["details"]["details"] == {"key": "idle_ms"}  # 内部原因进日志（§1 原则 2）
+
+
+def test_unhandled_traceback_persisted_but_not_in_response(tmp_path: Path) -> None:
+    from app.core import logging as app_logging
+
+    app_logging.set_log_dir(tmp_path)
+    client = TestClient(_build_test_app(), raise_server_exceptions=False)
+    r = client.get("/api/v1/boom")
+    assert r.status_code == 500 and "secret internals" not in r.text
+    rec = [x for x in _read_log_records(tmp_path) if x["code"] == "INTERNAL_ERROR"]
+    assert rec, "兜底异常未落结构化日志"
+    blob = str(rec)
+    assert "ZeroDivisionError" in blob and "secret internals" in blob  # 堆栈只进日志

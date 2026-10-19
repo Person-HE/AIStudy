@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable
 
 from app.core import db
+from app.core.errors import AppError
 from app.jobs import queue
 
 # 任务类型 → 处理函数（签名为 async def handler(job_id: int, payload: Any | None)）
@@ -46,7 +47,12 @@ async def _mark_failed(job_id: int, exc: Exception) -> None:
         "SELECT runs FROM job_task WHERE id=:jid AND user_id=:user_id", {"jid": job_id}
     )
     runs = row["runs"] if row else 1
-    err = str(exc)[:2000]
+    # AppError 存错误码名（契约 GET /jobs.error_code 与 T-023 decompose 推导按码名消费）；
+    # 其余异常存文本截断（域末 L2 审计修正：此前一律存 str 致 error_code 语义错位）。
+    if isinstance(exc, AppError):
+        err = exc.code.name
+    else:
+        err = str(exc)[:2000]
     if runs > 3:
         await db.execute(
             "UPDATE job_task SET status='failed', last_error=:err WHERE id=:jid AND user_id=:user_id",

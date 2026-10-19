@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import json
-import logging
+import traceback
 import uuid
 from typing import Any, Optional
 
@@ -17,9 +17,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core import logging as app_logging
 from app.core.error_codes import ALL_CODES, ErrorCode, check_registry_continuous
-
-logger = logging.getLogger("app.errors")
 
 BODY_FIELDS = ("code", "message", "details")
 
@@ -50,18 +49,20 @@ class AppError(Exception):
 
 
 def _log_error(request: Request, err: AppError) -> None:
-    """先日志后响应（§1 原则 1）。trace_id/duration_ms 由中间件写入 state。"""
+    """先日志后响应（§1 原则 1）。trace_id/duration_ms 由中间件写入 state。
+
+    经 T-009 `log_event` 落结构化 JSON 行（域末 L2 审计修正：stdlib logger 无
+    Handler，details 内部原因此前不落盘）；details 走 sanitize 脱敏。
+    """
     trace_id = getattr(request.state, "trace_id", "")
     duration_ms = getattr(request.state, "duration_ms", None)
-    logger.error(
-        "request error",
-        extra={
-            "code": err.code.name,
-            "trace_id": trace_id,
-            "duration_ms": duration_ms,
-            "path": request.url.path,
-            "details": err.details,  # 内部原因进日志，不进响应（5xx 不泄栈）
-        },
+    app_logging.log_event(
+        "error",
+        err.code.name,
+        err.message,
+        trace_id=trace_id,
+        duration_ms=duration_ms,
+        **{"path": request.url.path, "details": err.details},
     )
 
 
@@ -113,16 +114,22 @@ def register_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def unhandled_handler(request: Request, exc: Exception) -> JSONResponse:
-        # 兜底 INTERNAL_ERROR #3：中文文案 + 不泄堆栈（堆栈只进日志）
+        # 兜底 INTERNAL_ERROR #3：中文文案 + 不泄堆栈（堆栈只进日志——JSON 行 details.traceback）
         err = AppError(ErrorCode.INTERNAL_ERROR)
         request.state.error_code = err.code.name
         trace_id = getattr(request.state, "trace_id", "")
-        logger.exception(
-            "unhandled exception",
-            extra={"code": "INTERNAL_ERROR", "trace_id": trace_id, "path": request.url.path},
-        )
         err.details = {"trace_id": trace_id}
-        _log_error(request, err)
+        app_logging.log_event(
+            "error",
+            "INTERNAL_ERROR",
+            f"unhandled exception: {type(exc).__name__}: {exc}"[:500],
+            trace_id=trace_id,
+            duration_ms=getattr(request.state, "duration_ms", None),
+            **{
+                "path": request.url.path,
+                "traceback": traceback.format_exc(limit=20)[-4000:],
+            },
+        )
         return JSONResponse(status_code=500, content=err.to_body())
 
 

@@ -122,3 +122,19 @@ def test_jobtype_enum_complete():
         "decompose", "review_dispatch", "notice_dispatch", "backup",
         "purge_soft_deleted", "export",
     }
+
+
+async def test_apperror_failure_stores_code_name(db_conn):
+    """域末 L2 审计修正复验：AppError 失败存错误码名（GET /jobs.error_code 与 decompose 推导口径）。"""
+
+    async def boom(job_id, payload):
+        raise AppError(ErrorCode.DECOMPOSE_NOT_ATOMIC)
+
+    register("apperr", boom)
+    jid = await queue.enqueue("apperr")
+    claimed = await queue.claim(1)
+    await _run_one(claimed[0])
+    row = await db.q_one(
+        "SELECT last_error FROM job_task WHERE id=:jid AND user_id=:user_id", {"jid": jid}
+    )
+    assert row["last_error"] == "DECOMPOSE_NOT_ATOMIC"

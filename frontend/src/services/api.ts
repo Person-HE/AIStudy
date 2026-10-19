@@ -48,10 +48,10 @@ async function request<T>(method: string, path: string, opts: RequestOptions = {
       details: json.details,
     };
     const err = new ApiError(body);
-    // 5xx 触发全局 toast（极简版：派发 window 事件，App.vue 消费）
+    // 5xx 触发全局 toast（T-012：携带 code 供 ToastHost 同码去重）
     if (resp.status >= 500) {
       window.dispatchEvent(
-        new CustomEvent("app:toast", { detail: { type: "error", message: body.message } }),
+        new CustomEvent("app:toast", { detail: { type: "error", message: body.message, code: body.code } }),
       );
     }
     throw err;

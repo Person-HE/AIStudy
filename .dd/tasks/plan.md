@@ -53,7 +53,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | ops §8 日志（结构化 JSON 滚动 14 天） | 01-scaffold.md | T-009 日志组件 | ⏳ |
 | frontend-design §2/§7 路由+Pinia（settings=GET+PUT 白名单）+api 拦截器+SSE 客户端壳 | 01-scaffold.md | T-010 前端骨架 | ✅ |
 | frontend-design §6 tracker（8 类事件白名单 meta）+watchdog 壳 | 01-scaffold.md | T-011 tracker+watchdog 壳 | ✅ |
-| frontend-design §4 ErrorBanner/OfflineBanner/EmptyState | 01-scaffold.md | T-012 全局反馈组件 | ⏳ |
+| frontend-design §4 ErrorBanner/OfflineBanner/EmptyState | 01-scaffold.md | T-012 全局反馈组件 | ✅ |
 | ops §7 VAPID 生成+sw.js 骨架+推送订阅表 | 01-scaffold.md | T-013 SW+VAPID 骨架 | ⏳ |
 | constitution 全文（任务内默认门禁）+ ops §9 运行手册 | 01-scaffold.md | T-014 骨架自检（红线+冒烟） | ⏳ |
 | 契约 §2 诊断 4 端点（对话式含追问澄清=AC-003-2） | 02-ding-domain.md | T-021 诊断 service+路由 | ⏳ |

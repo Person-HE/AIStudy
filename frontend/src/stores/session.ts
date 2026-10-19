@@ -17,6 +17,8 @@ const LS_KEY = "last_lp_id";
 export const useSessionStore = defineStore("session", () => {
   const me = ref<MeInfo | null>(null);
   const offline = ref(!navigator.onLine);
+  // AI 降级位（T-012 规则 2）：AI_UNAVAILABLE 由各域置位，ErrorBanner 消费
+  const aiDegraded = ref(false);
   const lastLpId = ref<number | null>(readLastLp());
 
   function readLastLp(): number | null {
@@ -43,5 +45,5 @@ export const useSessionStore = defineStore("session", () => {
     }
   }
 
-  return { me, offline, lastLpId, setLastLp, loadMe };
+  return { me, offline, aiDegraded, lastLpId, setLastLp, loadMe };
 });

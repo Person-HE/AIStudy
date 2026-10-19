@@ -63,7 +63,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §3 plans?week=/today/checklist PATCH | 02-ding-domain.md | T-025 计划查询与日清单 API | ✅ |
 | flows §2 未学→学习中→待检（complete 端点） | 02-ding-domain.md | T-026 points/complete（study_seconds） | ✅ |
 | frontend §3.2 诊断页 | 02-ding-domain.md | T-027 诊断页前端 | ✅ |
-| frontend §3.3 计划页（拆解占位/拆更细） | 02-ding-domain.md | T-028 计划页前端 | ⏳ |
+| frontend §3.3 计划页（拆解占位/拆更细） | 02-ding-domain.md | T-028 计划页前端 | ✅ |
 | AC-003-1/2、AC-004-1/2 异常分支（标注按原文） | 02-ding-domain.md | T-029 定域异常分支与单测 | ⏳ |
 | constitution 对定域的门禁核查 | 02-ding-domain.md | T-030 定域红线自检 | ⏳ |
 | 契约 §4 kbs CRUD（三源上传/同名 409 #12/软删级联） | 03-knowledge-domain.md | T-031 知识库 CRUD | ⏳ |

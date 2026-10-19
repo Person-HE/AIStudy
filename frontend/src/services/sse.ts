@@ -5,9 +5,11 @@
 export type SSEEvent =
   | { type: "token"; text: string }
   | { type: "done"; data?: unknown }
-  | { type: "error"; code: string; message: string };
+  // data=完整解析后的帧负载（T-044：OUT_OF_KB_SCOPE 帧顶层 suggestions 由内嵌卡片读取）
+  | { type: "error"; code: string; message: string; data?: Record<string, unknown> };
 
 export interface SSEOptions {
+  method?: "GET" | "POST";
   params?: Record<string, string | number | boolean>;
   body?: unknown;
   lastEventId?: string;
@@ -66,13 +68,15 @@ function parseFrame(frame: string): ParsedFrame | null {
     return { id: eventId || undefined, event: { type: "done", data: payload } };
   }
   if (eventName === "error") {
-    // 复用后端码表体 {code,message,details}（error-handling §1 规则 4/T-006 to_sse_event）
+    // 复用后端码表体 {code,message,...}（error-handling §1 规则 4/T-006 to_sse_event；
+    // T-044 帧顶层 suggestions 等原样留在 data 供内嵌卡片）
     return {
       id: eventId || undefined,
       event: {
         type: "error",
         code: (payload.code as string) ?? "INTERNAL_ERROR",
         message: (payload.message as string) ?? "AI 回复异常",
+        data: payload,
       },
     };
   }
@@ -87,24 +91,41 @@ export function openSSE(path: string, opts: SSEOptions): SSEHandle {
   }
 
   let lastEventId = opts.lastEventId ?? "";
+  const method = opts.method ?? "POST"; // 默认 POST（诊断 turns 既有口径）；T-044 答疑为 GET
 
   (async () => {
     try {
       const resp = await fetch(buildUrl(path, opts.params), {
-        method: "POST",
+        method,
         headers: {
-          "Content-Type": "application/json",
           Accept: "text/event-stream",
           // SSE 续传标准口径：Last-Event-ID 走请求头（error §3 客户端续传）
           ...(lastEventId ? { "Last-Event-ID": lastEventId } : {}),
+          ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
         },
         credentials: "same-origin",
-        body: JSON.stringify(opts.body ?? {}),
+        ...(method === "POST" ? { body: JSON.stringify(opts.body ?? {}) } : {}),
         signal: controller.signal,
       });
 
       if (!resp.ok || !resp.body) {
-        opts.onEvent({ type: "error", code: "INTERNAL_ERROR", message: `SSE 连接失败（${resp.status}）` });
+        if (resp.body) {
+          // 定域（preflight）4xx JSON 码表面：透出真实码，不压成 INTERNAL_ERROR
+          const body = (await resp.json().catch(() => null)) as
+            | { code?: string; message?: string }
+            | null;
+          opts.onEvent({
+            type: "error",
+            code: body?.code ?? "INTERNAL_ERROR",
+            message: body?.message ?? `SSE 连接失败（${resp.status}）`,
+          });
+        } else {
+          opts.onEvent({
+            type: "error",
+            code: "INTERNAL_ERROR",
+            message: `SSE 连接失败（${resp.status}）`,
+          });
+        }
         return;
       }
 

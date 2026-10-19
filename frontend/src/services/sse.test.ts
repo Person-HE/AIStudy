@@ -29,11 +29,16 @@ function streamOf(texts: string[]) {
   };
 }
 
-async function collect(chunks: string[], opts: { lastEventId?: string } = {}) {
+async function collect(
+  chunks: string[],
+  opts: { lastEventId?: string; method?: "GET"; params?: Record<string, string> } = {},
+) {
   pendingChunks = chunks;
   const sse = await import("./sse");
   const events: sse.SSEEvent[] = [];
   const handle = sse.openSSE("/api/v1/points/1/qa", {
+    method: opts.method,
+    params: opts.params,
     body: { content: "为什么" },
     lastEventId: opts.lastEventId,
     onEvent: (e) => events.push(e),
@@ -56,11 +61,58 @@ it("token×N → done：三事件按契约解析，lastEventId 记录", async ()
   expect(handle.lastEventId).toBe("3");
 });
 
-it("error 帧复用后端码表体 {code,message}", async () => {
+it("error 帧复用后端码表体 {code,message}，完整负载随 data 透出", async () => {
   const { events } = await collect([
     'event: error\ndata: {"code":"AI_TIMEOUT","message":"AI 响应超时，请重试","details":{}}\n\n',
   ]);
-  expect(events).toEqual([{ type: "error", code: "AI_TIMEOUT", message: "AI 响应超时，请重试" }]);
+  expect(events).toEqual([
+    {
+      type: "error",
+      code: "AI_TIMEOUT",
+      message: "AI 响应超时，请重试",
+      data: { code: "AI_TIMEOUT", message: "AI 响应超时，请重试", details: {} },
+    },
+  ]);
+});
+
+it("T-044 答疑：GET 方法携带 query、无 body；OUT_OF_KB_SCOPE 帧顶层 suggestions 可读", async () => {
+  const { events } = await collect(
+    [
+      'event: error\ndata: {"code":"OUT_OF_KB_SCOPE","message":"超出当前知识库范围，可建议切换/新建知识库","suggestions":[{"kb_id":2,"name":"邻域库-建议"}]}\n\n',
+    ],
+    { method: "GET", params: { q: "无关话题" } },
+  );
+  expect(lastRequest!.url).toContain("/api/v1/points/1/qa?q=");
+  expect(decodeURIComponent(lastRequest!.url)).toContain("q=无关话题");
+  const init = lastRequest!.init as RequestInit & { headers: Record<string, string> };
+  expect(init.method).toBe("GET");
+  expect(init.body).toBeUndefined();
+  expect(init.headers["Content-Type"]).toBeUndefined();
+  expect(events[0]).toMatchObject({ type: "error", code: "OUT_OF_KB_SCOPE" });
+  const data = (events[0] as { data?: Record<string, unknown> }).data;
+  expect(data?.suggestions).toEqual([{ kb_id: 2, name: "邻域库-建议" }]);
+});
+
+it("T-044 preflight 非 ok JSON 面（409 QA_CONCURRENT）透出真实码", async () => {
+  const saved = fetchImpl;
+  fetchImpl = vi.fn(async () => ({
+    ok: false,
+    status: 409,
+    body: {
+      getReader: () => ({ read: async () => ({ done: true, value: undefined }) }),
+    },
+    json: async () => ({ code: "QA_CONCURRENT", message: "该小点答疑进行中，请等待或刷新" }),
+  })) as never;
+  globalThis.fetch = fetchImpl as never;
+  try {
+    const { events } = await collect([], { method: "GET", params: { q: "讲讲" } });
+    expect(events).toEqual([
+      { type: "error", code: "QA_CONCURRENT", message: "该小点答疑进行中，请等待或刷新" },
+    ]);
+  } finally {
+    fetchImpl = saved; // 恢复公共流 mock，避免污染后续用例
+    globalThis.fetch = fetchImpl as never;
+  }
 });
 
 it("重连：Last-Event-ID 走请求头", async () => {

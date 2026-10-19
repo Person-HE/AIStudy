@@ -123,8 +123,188 @@ def scan_knowledge() -> list[str]:
             if not stripped or stripped.startswith(_SKIP_PREFIX):
                 continue
             if KN_BODY_LOG_RE.search(stripped):
-                rel = f.relative_to(REPO_ROOT).as_posix()
+                rel = _rel(f)
                 hits.append(f"kn-body-in-log: {rel}:{i}: {stripped[:100]}")
+    return hits
+
+
+# --------------------------------------------------------------------------- #
+# 学域规则段（T-048）：04-learning-domain.md（constitution 一.16/一.6、二.5/二.7）
+# --------------------------------------------------------------------------- #
+LEARN_IDEMPOTENT_FILE = REPO_ROOT / "backend" / "app" / "core" / "idempotent.py"
+LEARN_SERVICE_FILE = REPO_ROOT / "backend" / "app" / "modules" / "points" / "service.py"
+LEARN_QA_FILE = REPO_ROOT / "backend" / "app" / "modules" / "points" / "qa.py"
+LEARN_MEDIA_FILE = REPO_ROOT / "backend" / "app" / "jobs" / "tasks" / "gen_media.py"
+LEARN_FRONT_CONTENT = (
+    REPO_ROOT / "frontend" / "src" / "components" / "lesson" / "ContentBlock.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "lesson" / "MediaCard.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "lesson" / "LearnDoneBar.vue",
+    REPO_ROOT / "frontend" / "src" / "pages" / "Learn.vue",
+)
+LEARN_FRONT_CHAT = (
+    REPO_ROOT / "frontend" / "src" / "components" / "common" / "SSEChat.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "common" / "AsyncPlaceholder.vue",
+)
+
+ANIM_KEYWORD_RE = re.compile(r"(?i)\bkeyframes\b")
+ANIM_CSS_RE = re.compile(r"(?i)\banimation\s*:(?!\s*['\"])")  # 排除 TS 对象键 `animation: "…"`
+KEYFRAMES_NAME_RE = re.compile(r"@keyframes\s+([A-Za-z_-]+)")
+
+
+def _read_source(p: Path) -> str:
+    return p.read_text(encoding="utf-8-sig", errors="ignore") if p.exists() else ""
+
+
+def _rel(p: Path) -> str:
+    """诊断用相对路径（注入的 tmp 文件在仓库外时回退绝对路径）。"""
+    try:
+        return p.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def _load_idempotent():
+    """按路径加载注册表常量（脚本不做包导入，维持零依赖）。"""
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location("idempotent", LEARN_IDEMPOTENT_FILE)
+    if spec is None or spec.loader is None:  # pragma: no cover
+        return None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclass 处理需可回查模块命名空间
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(spec.name, None)
+    return module
+
+
+def _func_source(tree: ast.AST, name_hint: str) -> list[str]:
+    """收集名字含 name_hint 的函数（async def/def）的 unparsed 源片。"""
+    chunks: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and name_hint in node.name:
+            try:
+                chunks.append(ast.unparse(node))
+            except Exception:  # pragma: no cover - unparse 兜底
+                chunks.append("")
+    return chunks
+
+
+def scan_lesson() -> list[str]:
+    """学域段（T-048）：GET lesson 幂等注册、读路径不 await 生成、越界零落库、
+    内容区零动效、chat 组件动效白名单（仅光标 blink 参照）、密钥不入 prompt/生成面。"""
+    hits: list[str] = []
+
+    # 1) learn-side-effect-registry：GET lesson 幂等副作用必须注册（“仅清单内条目”）
+    if not LEARN_IDEMPOTENT_FILE.exists():
+        hits.append(
+            f"learn-side-effect-registry: {_rel(LEARN_IDEMPOTENT_FILE)}: 注册表文件缺失"
+        )
+    else:
+        mod = _load_idempotent()
+        sides = getattr(mod, "IDEMPOTENT_SIDES", None)
+        lesson_keys = getattr(mod, "LESSON_SIDE_KEYS", None)
+        if sides is None or lesson_keys is None:
+            hits.append(
+                f"learn-side-effect-registry: {_rel(LEARN_IDEMPOTENT_FILE)}: "
+                "IDEMPOTENT_SIDES/LESSON_SIDE_KEYS 常量缺失"
+            )
+        else:
+            keys = {s.key for s in sides}
+            for need in (
+                "lesson-status-implicit-migrate",
+                "lesson-enqueue-gen-text",
+                "lesson-enqueue-media",
+            ):
+                if need not in keys or need not in lesson_keys:
+                    hits.append(
+                        f"learn-side-effect-registry: {_rel(LEARN_IDEMPOTENT_FILE)}: "
+                        f"GET lesson 副作用未注册 {need}"
+                    )
+            # 未登记的 lesson- 前缀条目 = 越权副作用（先补 interaction-spec §5 再进清单）
+            for unknown in sorted(keys - set(lesson_keys)):
+                if unknown.startswith("lesson-"):
+                    hits.append(
+                        f"learn-side-effect-registry: {_rel(LEARN_IDEMPOTENT_FILE)}: "
+                        f"lesson- 前缀副作用未登记入 LESSON_SIDE_KEYS: {unknown}"
+                    )
+
+    # 2) learn-read-no-media-gen：get_lesson 读路径不得阻塞式 await 生成（enqueue 幂等副作用除外）
+    svc_text = _read_source(LEARN_SERVICE_FILE)
+    if not LEARN_SERVICE_FILE.exists():
+        hits.append("learn-read-no-media-gen: modules/points/service.py: 文件缺失")
+    else:
+        for src in _func_source(ast.parse(svc_text), "get_lesson"):
+            if "await handle_gen_" in src:
+                hits.append(
+                    "learn-read-no-media-gen: modules/points/service.py: "
+                    "get_lesson 读路径 await 媒体/文本生成（生成必须异步，正文不被阻塞）"
+                )
+
+    # 3) learn-qa-outscope-write-guard：越界回执函数内零落库（OUT_OF_KB_SCOPE 不写会话行）
+    if not LEARN_QA_FILE.exists():
+        hits.append("learn-qa-outscope-write-guard: modules/points/qa.py: 文件缺失")
+    else:
+        for src in _func_source(ast.parse(_read_source(LEARN_QA_FILE)), "out_of_scope"):
+            if "INSERT INTO" in src or "_insert_row(" in src:
+                hits.append(
+                    "learn-qa-outscope-write-guard: modules/points/qa.py: "
+                    "越界回执路径出现会话写入调用（OUT_OF_KB_SCOPE 零落库）"
+                )
+
+    # 4) learn-content-no-anim：学习页内容区（课件/媒体卡/底栏/页面）零动效（红线一.6）
+    for f in LEARN_FRONT_CONTENT:
+        if not f.exists():
+            hits.append(f"learn-content-no-anim: {_rel(f)}: 文件缺失")
+            continue
+        for i, line in enumerate(_read_source(f).splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("<!--") or stripped.startswith("*"):
+                continue
+            if ANIM_KEYWORD_RE.search(stripped) or ANIM_CSS_RE.search(stripped):
+                hits.append(
+                    f"learn-content-no-anim: {_rel(f)}: {i}: {stripped[:100]}"
+                )
+
+    # 5) learn-chat-anim-allowlist：通用对话/占位组件仅光标 blink 参照放行
+    for f in LEARN_FRONT_CHAT:
+        if not f.exists():
+            hits.append(f"learn-chat-anim-allowlist: {_rel(f)}: 文件缺失")
+            continue
+        text = _read_source(f)
+        names = set(KEYFRAMES_NAME_RE.findall(text))
+        bad_names = sorted(n for n in names if "blink" not in n.lower())
+        if bad_names:
+            hits.append(
+                f"learn-chat-anim-allowlist: {_rel(f)}: "
+                f"动效白名单外 @keyframes: {', '.join(bad_names)}（仅光标 blink 参照放行）"
+            )
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("//") or stripped.startswith("*"):
+                continue
+            if ANIM_CSS_RE.search(stripped) and "blink" not in stripped.lower():
+                hits.append(
+                    f"learn-chat-anim-allowlist: {_rel(f)}: {i}: {stripped[:100]}"
+                )
+
+    # 6) learn-secret-no-prompt：问答/生成 prompt 组装面不接密钥载荷字样
+    #    （不含独立 `token` 词——SSE 流式帧 `event: token` 与密钥组词破坏性撞名）
+    SECRET_FACE_RE = re.compile(r"(?i)\b(api[_-]?key|apikey|secret|password|private[_-]?key)\b")
+    for f in (LEARN_QA_FILE, LEARN_MEDIA_FILE):
+        if not f.exists():
+            hits.append(f"learn-secret-no-prompt: {_rel(f)}: 文件缺失")
+            continue
+        tree = ast.parse(_read_source(f))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if SECRET_FACE_RE.search(node.value):
+                    hits.append(
+                        f"learn-secret-no-prompt: {_rel(f)}: "
+                        f"prompt/生成面字符串携带密钥载荷字样: {node.value[:60]}"
+                    )
     return hits
 
 
@@ -153,7 +333,7 @@ def scan() -> list[str]:
                         continue  # 注释/文档自述禁令不算实现
                     for rule, pattern in RULES:
                         if pattern.search(line):
-                            rel = file.relative_to(REPO_ROOT).as_posix()
+                            rel = _rel(file)
                             hits.append(f"{rule}: {rel}:{i}: {stripped[:100]}")
     # 根目录启动脚本也在口径内（0.0.0.0 绑定红线）
     for bat in REPO_ROOT.glob("*.bat"):
@@ -214,7 +394,7 @@ def scan_ding() -> list[str]:
     ]
     for ef in enum_files:
         if not ef.exists():
-            hits.append(f"ding-error-naming: {ef.relative_to(REPO_ROOT).as_posix()}: 文件缺失")
+            hits.append(f"ding-error-naming: {_rel(ef)}: 文件缺失")
             continue
         content = ef.read_text(encoding="utf-8", errors="ignore")
         for i, line in enumerate(content.splitlines(), start=1):
@@ -222,11 +402,11 @@ def scan_ding() -> list[str]:
             if stripped.startswith(("#", "//")) or not stripped:
                 continue
             if DING_ERROR_NAMING_RE.search(stripped):
-                rel = ef.relative_to(REPO_ROOT).as_posix()
+                rel = _rel(ef)
                 hits.append(f"ding-error-naming: {rel}:{i}: {stripped[:100]}")
 
     for file, text in _ding_files():
-        rel = file.relative_to(REPO_ROOT).as_posix()
+        rel = _rel(file)
 
         # ding-llm-no-schema：AST 面（决策点①②③ 必须带 schema=）
         if _py_callllm_missing_schema(text):
@@ -251,7 +431,8 @@ def main() -> int:
     hits = scan()
     ding_hits = scan_ding()
     kn_hits = scan_knowledge()
-    total = hits + ding_hits + kn_hits
+    lesson_hits = scan_lesson()
+    total = hits + ding_hits + kn_hits + lesson_hits
     if total:
         print(f"红线扫描命中 {len(total)} 处：")
         for h in total:
@@ -260,7 +441,9 @@ def main() -> int:
     print(
         "红线扫描 0 命中（wildcard-bind / hardcoded-secret / console-log-token"
         " + 定域段 ding-llm-no-schema / ding-admin / ding-api-userid / ding-db-secret / ding-error-naming"
-        " + knowledge 段 kn-pdf-doublecheck / kn-uuid-upload / kn-user-path / kn-traversal-guard / kn-llm-wrap / kn-body-in-log）"
+        " + knowledge 段 kn-pdf-doublecheck / kn-uuid-upload / kn-user-path / kn-traversal-guard / kn-llm-wrap / kn-body-in-log"
+        " + lesson 段 learn-side-effect-registry / learn-read-no-media-gen / learn-qa-outscope-write-guard"
+        " / learn-content-no-anim / learn-chat-anim-allowlist / learn-secret-no-prompt）"
     )
     return 0
 

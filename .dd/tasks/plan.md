@@ -74,14 +74,14 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | AC-005-1/2、AC-006-1/2 异常分支（标注按原文） | 03-knowledge-domain.md | T-036 知识域异常分支与单测 | ✅ |
 | domain-model knowledge 三表关系+外键 checklist_item_lp（非 plan_kp） | 03-knowledge-domain.md | T-037 知识域数据完整性约束 | ✅ |
 | constitution 门禁 | 03-knowledge-domain.md | T-038 知识域红线自检 | ✅ |
-| 契约 §5 GET /points/{lp_id}/lesson（五段契约响应+幂等副作用清单） | 04-learning-domain.md | T-041 lesson 查询与首访侧效应 | ⏳ |
-| 契约 §5 POST /points/{lp_id}/lesson/media {media_type} 202 + gen job | 04-learning-domain.md | T-042 媒体生成任务与进度 | ⏳ |
-| 契约 §5 媒体重试（gen_text 重试=media_type:"text"，#44） | 04-learning-domain.md | T-043 媒体重试与失败降级 | ⏳ |
-| 契约 §5 GET /points/{lp_id}/qa SSE（≤2000，OUT_OF_KB_SCOPE，#48） | 04-learning-domain.md | T-044 答疑 SSE（决策点答疑） | ⏳ |
-| frontend §4 SSEChat+AsyncPlaceholder 组件 | 04-learning-domain.md | T-045 通用对话/占位组件 | ⏳ |
-| frontend §3.5 学习页（路由 /learn/:lpId；last_lp_id 持久化=D5） | 04-learning-domain.md | T-046 学习页前端 | ⏳ |
-| AC-007-1/2、AC-008-1/2、AC-001-2 离线降级（8 码列全） | 04-learning-domain.md | T-047 学域异常分支与单测 | ⏳ |
-| constitution 门禁 | 04-learning-domain.md | T-048 学域红线自检 | ⏳ |
+| 契约 §5 GET /points/{lp_id}/lesson（五段契约响应+幂等副作用清单） | 04-learning-domain.md | T-041 lesson 查询与首访侧效应 | ✅ |
+| 契约 §5 POST /points/{lp_id}/lesson/media {media_type} 202 + gen job | 04-learning-domain.md | T-042 媒体生成任务与进度 | ✅ |
+| 契约 §5 媒体重试（gen_text 重试=media_type:"text"，#44） | 04-learning-domain.md | T-043 媒体重试与失败降级 | ✅ |
+| 契约 §5 GET /points/{lp_id}/qa SSE（≤2000，OUT_OF_KB_SCOPE，#48） | 04-learning-domain.md | T-044 答疑 SSE（决策点答疑） | ✅ |
+| frontend §4 SSEChat+AsyncPlaceholder 组件 | 04-learning-domain.md | T-045 通用对话/占位组件 | ✅ |
+| frontend §3.5 学习页（路由 /learn/:lpId；last_lp_id 持久化=D5） | 04-learning-domain.md | T-046 学习页前端 | ✅ |
+| AC-007-1/2、AC-008-1/2、AC-001-2 离线降级（8 码列全） | 04-learning-domain.md | T-047 学域异常分支与单测 | ✅ |
+| constitution 门禁 | 04-learning-domain.md | T-048 学域红线自检 | ✅ |
 | 契约 §6 POST /points/{lp_id}/checks（单 lp；mode 可切=B21） | 05-checking-domain.md | T-051 开检与模式选用（决策点⑤） | ⏳ |
 | 契约 §6 turns SSE（body content；done 帧 signals；#49） | 05-checking-domain.md | T-052 对话检 turns | ⏳ |
 | 契约 §6 answers（{qid, answer_index}→201 四字段） | 05-checking-domain.md | T-053 客观题/游戏作答通道 | ⏳ |

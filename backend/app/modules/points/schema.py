@@ -1,4 +1,4 @@
-"""points 契约模型（T-026；interaction-spec §5 points/complete 行）。"""
+"""points 契约模型（T-026 complete / T-041 lesson / T-042 lesson/media；interaction-spec §5）。"""
 from __future__ import annotations
 
 from typing import Literal, Optional
@@ -19,3 +19,16 @@ class CompleteIn(BaseModel):
 class CompleteOut(BaseModel):
     lp_id: int
     status: Literal["待检"]
+
+
+class LessonMediaIn(BaseModel):
+    """契约 §5 体形：键名 media_type（非 type——B17.8），含 text 分支。"""
+
+    media_type: Literal["video", "animation", "text"]
+
+
+class LessonMediaOut(BaseModel):
+    """202 响应：text 时 media_id 省略；video/animation 必带（含行 reset 重渲亩）。"""
+
+    media_id: Optional[int] = None
+    job_id: int

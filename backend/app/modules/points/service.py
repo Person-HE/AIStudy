@@ -32,12 +32,14 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.jobs import queue
+from app.modules.files.service import media_url
 from app.core.status_machine import update_lp_status
 
 
@@ -73,6 +75,10 @@ async def complete(lp_id: int, study_seconds: int | None) -> dict[str, Any]:
 _TEXT_JOB_TYPE = "gen_text"
 _MEDIA_JOB_TYPES = {"video": "gen_video", "animation": "gen_animation"}
 _TEXT_FAILED_CODE = "TEXT_GENERATION_FAILED"  # #44（T-043 rule 2：gen_text 失败语义码）
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 async def _enqueue_if_absent(job_type: str, payload: dict[str, Any]) -> int:
@@ -157,7 +163,7 @@ async def get_lesson(lp_id: int, part: Optional[str] = None) -> Any:
                     "media_id": row["id"],
                     "status": "ready",
                     "progress": 1.0,
-                    "file_url": row["file_path"],
+                    "file_url": media_url(row["file_path"]),  # T-042：/api/v1/files 下载通道
                 }
             elif row["status"] == "failed":
                 media_states[mt] = {
@@ -197,4 +203,53 @@ async def get_lesson(lp_id: int, part: Optional[str] = None) -> Any:
     return lesson
 
 
-__all__ = ["complete", "on_lp_completed", "get_lesson"]
+async def request_media(lp_id: int, media_type: str) -> dict[str, Any]:
+    """POST /points/{lp_id}/lesson/media（契约 §5；T-042 规则 1 + 用户裁定渲染口径）。
+
+    - text：gen_text 重试入口（#44 语义；先清半截 content——T-043 rule 2 同落）。
+    - video/animation：
+      * 无行/无活跃 job → enqueue（行由任务体 running 时建立，GET/POST 两入口一致）；
+      * 同 media_type 已有 pending/running job → 202 幂等复用同 job_id（防抖，验收 1）；
+      * 行 ready/failed → 同行 reset（status=queued、清 file_path/progress/error_code）
+        + 新 enqueue（done job 不被复用；**不产生重复 lesson_media 行**——T-043 验收 3）。
+    - 202 响应 {media_id?, job_id}：text 或行未建时 media_id 省略（契约 Optional）。
+    """
+    async with db.tx():
+        row = await db.q_one(
+            "SELECT id FROM learning_point "
+            "WHERE id = :lp AND user_id = :user_id AND deleted_at IS NULL",
+            {"lp": lp_id},
+        )
+        if row is None:
+            raise AppError(ErrorCode.LP_NOT_FOUND, details={"lp_id": lp_id})
+        if media_type == "text":
+            await db.execute(
+                "UPDATE learning_point SET content = NULL, updated_at = :now "
+                "WHERE id = :lp AND user_id = :user_id",
+                {"now": _utc_now(), "lp": lp_id},
+            )
+            job_id = await _enqueue_if_absent(_TEXT_JOB_TYPE, {"lp_id": lp_id})
+            return {"job_id": job_id}
+        job_type = _MEDIA_JOB_TYPES[media_type]
+        payload = {"lp_id": lp_id, "media_type": media_type}
+        row = await db.q_one(
+            "SELECT id, status, progress, file_path, error_code FROM lesson_media "
+            "WHERE lp_id = :lp AND media_type = :mt AND user_id = :user_id "
+            "AND deleted_at IS NULL",
+            {"lp": lp_id, "mt": media_type},
+        )
+        job_id = await _enqueue_if_absent(job_type, payload)
+        if row is not None and row["status"] not in ("queued", "running"):
+            # ready/failed → 同行 reset 重渲（唯一行判定：同 lp+media_type 软删除外全查）
+            await db.execute(
+                "UPDATE lesson_media SET status = 'queued', progress = NULL, "
+                "file_path = NULL, error_code = NULL, updated_at = :now "
+                "WHERE id = :mid AND user_id = :user_id",
+                {"now": _utc_now(), "mid": row["id"]},
+            )
+        if row is not None and row["status"] in ("queued", "running"):
+            return {"media_id": row["id"], "job_id": job_id}
+        return {"job_id": job_id}
+
+
+__all__ = ["complete", "on_lp_completed", "get_lesson", "request_media"]

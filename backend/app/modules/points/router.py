@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, Response
 from fastapi.responses import PlainTextResponse
 
 from app.modules.points import service
-from app.modules.points.schema import CompleteIn, CompleteOut
+from app.modules.points.schema import CompleteIn, CompleteOut, LessonMediaIn, LessonMediaOut
 
 router = APIRouter(tags=["points"])
 
@@ -32,3 +32,11 @@ async def get_lesson(
         text = await service.get_lesson(lp_id, part="original")
         return PlainTextResponse(text, media_type="text/plain")
     return await service.get_lesson(lp_id, part=None)
+
+
+@router.post(
+    "/points/{lp_id}/lesson/media", status_code=202, response_model=LessonMediaOut
+)
+async def request_lesson_media(lp_id: int, body: LessonMediaIn) -> dict:
+    """重试/触发生成（契约 §5；text=gen_text 重试 #44 语义；防抖 202 同 job_id）。"""
+    return await service.request_media(lp_id, body.media_type)

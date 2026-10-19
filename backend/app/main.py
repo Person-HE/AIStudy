@@ -67,10 +67,12 @@ from app.modules.goals.router import router as goals_router  # noqa: E402  # T-0
 from app.modules.plans.router import router as plans_router  # noqa: E402  # T-025：today/plans/checklist
 from app.modules.points.router import router as points_router  # noqa: E402  # T-026：points/complete
 from app.modules.kbs.router import router as kbs_router  # noqa: E402  # T-031：知识库 CRUD
+from app.modules.files.router import router as files_router  # noqa: E402  # T-042：媒体文件下载（契约外 +1=55 登记）
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 import app.jobs.tasks.parse_doc  # noqa: E402,F401  # T-032：parse_doc 任务体，导入即 register
 import app.jobs.tasks.expand_doc  # noqa: E402,F401  # T-033：expand_doc 任务体，导入即 register
+import app.jobs.tasks.gen_media  # noqa: E402,F401  # T-042：gen_text/gen_video/gen_animation 任务体，导入即 register
 
 api_router.include_router(users_router)
 api_router.include_router(jobs_router)
@@ -80,6 +82,7 @@ api_router.include_router(goals_router)
 api_router.include_router(plans_router)
 api_router.include_router(points_router)
 api_router.include_router(kbs_router)
+api_router.include_router(files_router)
 
 
 @asynccontextmanager

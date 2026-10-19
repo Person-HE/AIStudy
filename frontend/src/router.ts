@@ -5,10 +5,11 @@
 // 裁定登记：/learn /check 参数设可选（:lpId?）——仅为骨架可预览；各域任务实现空态。
 import { createRouter, createWebHistory, type RouteRecordRaw, type RouterHistory } from "vue-router";
 import PlaceholderPage from "./pages/PlaceholderPage.vue";
+import Diagnose from "./pages/Diagnose.vue"; // T-027：诊断页接入（§2 路由表 /diagnose）
 
 export const routes: RouteRecordRaw[] = [
   { path: "/", name: "home", component: PlaceholderPage, meta: { title: "首页", nav: false } },
-  { path: "/diagnose", name: "diagnose", component: PlaceholderPage, meta: { title: "诊断", nav: true } },
+  { path: "/diagnose", name: "diagnose", component: Diagnose, meta: { title: "诊断", nav: true } },
   { path: "/plan", name: "plan", component: PlaceholderPage, meta: { title: "计划", nav: true } },
   { path: "/knowledge", name: "knowledge", component: PlaceholderPage, meta: { title: "知识库", nav: true } },
   {

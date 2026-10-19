@@ -2,7 +2,16 @@
 // 服务端 SPAStaticFiles 另兜直访首屏）。
 import { expect, it } from "vitest";
 import { createMemoryHistory } from "vue-router";
-import { NAV_ITEMS, makeRouter, routes } from "./router";
+
+// T-027 起 router.ts 即时导入 Diagnose 页→api/store 链在模块期读 window/navigator/localStorage；
+// node 环境先显式桩全局再动态 import（与 T-010 各测试同口径）。
+globalThis.window = { location: { origin: "http://127.0.0.1:8787" } } as never;
+Object.defineProperty(globalThis, "navigator", {
+  value: { get onLine() { return true; } },
+  configurable: true,
+});
+globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} } as never;
+const { NAV_ITEMS, makeRouter, routes } = await import("./router");
 
 const CASES: [string, string][] = [
   ["/", "home"],

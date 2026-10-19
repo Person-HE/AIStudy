@@ -280,22 +280,27 @@ async def handle(job_id: int, payload: Any) -> None:
     )
 
 
+async def enqueue_within_tx(goal_id: int) -> int:
+    """防重内核（须在既有事务内调用，db.tx 禁嵌套）：先查同 goal pending/running → 复用，否则新增。"""
+    rows = await db.q(
+        "SELECT id, payload FROM job_task "
+        "WHERE type=:t AND status IN ('pending','running') AND user_id=:user_id",
+        {"t": JobType.DECOMPOSE.value},
+    )
+    for r in rows:
+        try:
+            p = json.loads(r["payload"]) if r["payload"] else {}
+        except json.JSONDecodeError:
+            continue
+        if int(p.get("goal_id", -1)) == int(goal_id):
+            return r["id"]
+    return await queue.enqueue(JobType.DECOMPOSE.value, {"goal_id": goal_id})
+
+
 async def enqueue_decompose(goal_id: int) -> int:
     """规则 4 防重：同 goal 已有 pending/running decompose job → 复用原 job_id（事务内先查后写）。"""
     async with db.tx():
-        rows = await db.q(
-            "SELECT id, payload FROM job_task "
-            "WHERE type=:t AND status IN ('pending','running') AND user_id=:user_id",
-            {"t": JobType.DECOMPOSE.value},
-        )
-        for r in rows:
-            try:
-                p = json.loads(r["payload"]) if r["payload"] else {}
-            except json.JSONDecodeError:
-                continue
-            if int(p.get("goal_id", -1)) == int(goal_id):
-                return r["id"]
-        return await queue.enqueue(JobType.DECOMPOSE.value, {"goal_id": goal_id})
+        return await enqueue_within_tx(goal_id)
 
 
 register(JobType.DECOMPOSE.value, handle)
@@ -307,6 +312,7 @@ __all__ = [
     "LpItem",
     "handle",
     "enqueue_decompose",
+    "enqueue_within_tx",
     "EST_DEFAULT",
     "EST_MAX",
 ]

@@ -63,6 +63,7 @@ from app.modules.users.router import router as users_router  # noqa: E402
 from app.modules.jobs.router import router as jobs_router  # noqa: E402
 from app.modules.push.router import router as push_router  # noqa: E402  # T-013：VAPID 公钥下发
 from app.modules.diagnostics.router import router as diagnostics_router  # noqa: E402  # T-021：定域诊断
+from app.modules.goals.router import router as goals_router  # noqa: E402  # T-024：goals API
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 
@@ -70,6 +71,7 @@ api_router.include_router(users_router)
 api_router.include_router(jobs_router)
 api_router.include_router(push_router)
 api_router.include_router(diagnostics_router)
+api_router.include_router(goals_router)
 
 
 @asynccontextmanager

@@ -64,6 +64,68 @@ DING_API_FILE_SUFFIX = re.compile(r"(router|schema)\.py$")
 # 注释/文档自述行豁免前缀（ding 段沿用基础段口径）
 _SKIP_PREFIX = ("#", "//", "*", "<!--")
 
+# --------------------------------------------------------------------------- #
+# 定域规则段（T-038）：知识域（03-knowledge-domain.md，constitution 一.4/一.11、二.5/二.7）
+# --------------------------------------------------------------------------- #
+KN_SERVICE = REPO_ROOT / "backend" / "app" / "modules" / "kbs" / "service.py"
+KN_FILESTORE = REPO_ROOT / "backend" / "app" / "core" / "filestore.py"
+KN_LLM = REPO_ROOT / "backend" / "app" / "ai_core" / "llm.py"
+KN_LOG_SCAN_FILES = (
+    KN_SERVICE,
+    REPO_ROOT / "backend" / "app" / "core" / "filestore.py",
+    REPO_ROOT / "backend" / "app" / "jobs" / "tasks" / "parse_doc.py",
+    REPO_ROOT / "backend" / "app" / "jobs" / "tasks" / "expand_doc.py",
+)
+KN_BODY_LOG_RE = re.compile(r"\b(print|logger|logging)\b.*\b(content|full_text|body)\b", re.IGNORECASE)
+KN_USER_PATH_RE = re.compile(r"def\s+save_upload\s*\([^)]*\b(filename|title|original[_a-z]*)\b", re.IGNORECASE)
+
+
+def scan_knowledge() -> list[str]:
+    """knowledge 段（T-038）：4 条定域红线探测器（T-036 行为面测试配合）。"""
+    hits: list[str] = []
+
+    def _read(p: Path) -> str:
+        return p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+
+    # kn-pdf-doublecheck：扩展名白名单+魔数双检（白名单不可被内容嗅探替代/不可绕过）
+    svc = _read(KN_SERVICE)
+    if KN_SERVICE.exists():
+        has_ext = re.search(r'endswith\(["\']\.pdf["\']\)', svc) is not None
+        has_magic = re.search(r'startswith\(b["\']%PDF-["\']\)', svc) is not None
+        if not (has_ext and has_magic):
+            hits.append("kn-pdf-doublecheck: kbs/service.py: PDF 双检缺失（ext 白名单+magic 需并存）")
+
+    # kn-uuid-upload：上传文件名必须 uuid 化；save_upload 禁收用户可控文件名参数；
+    # resolve 必须拒绝 `..`（路径穿越防线）
+    fs = _read(KN_FILESTORE)
+    if KN_FILESTORE.exists():
+        if "uuid.uuid4()" not in fs:
+            hits.append("kn-uuid-upload: core/filestore.py: save_upload 必须 uuid 化落盘")
+        if KN_USER_PATH_RE.search(fs):
+            hits.append("kn-user-path: core/filestore.py: save_upload 签名携带用户可控文件名")
+        if re.search(r'def\s+resolve\s*\([^)]*\)[^"\'`]*["\']\.\.["\']', fs) is None and '..' not in fs:
+            hits.append("kn-traversal-guard: core/filestore.py: resolve 未拒绝 `..` 穿越段")
+
+    # kn-llm-wrap：AI 用户输入必须经 wrap_user_data 包裹（llm build 统一层，security §6）
+    llm_text = _read(KN_LLM)
+    if KN_LLM.exists():
+        if "wrap_user_data(" not in llm_text:
+            hits.append("kn-llm-wrap: ai_core/llm.py: 用户输入未过 wrap_user_data 包裹层")
+
+    # kn-body-in-log：正文/全文不得进日志（无密钥/正文入日志红线）
+    for f in KN_LOG_SCAN_FILES:
+        if not f.exists():
+            continue
+        text = _read(f)
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if KN_BODY_LOG_RE.search(stripped):
+                rel = f.relative_to(REPO_ROOT).as_posix()
+                hits.append(f"kn-body-in-log: {rel}:{i}: {stripped[:100]}")
+    return hits
+
 
 def is_exempt(path: Path) -> bool:
     parts = {p.lower() for p in path.parts}
@@ -176,14 +238,17 @@ def scan_ding() -> list[str]:
 def main() -> int:
     hits = scan()
     ding_hits = scan_ding()
-    if hits or ding_hits:
-        print(f"红线扫描命中 {len(hits) + len(ding_hits)} 处：")
-        for h in hits + ding_hits:
+    kn_hits = scan_knowledge()
+    total = hits + ding_hits + kn_hits
+    if total:
+        print(f"红线扫描命中 {len(total)} 处：")
+        for h in total:
             print("  " + h)
         return 1
     print(
         "红线扫描 0 命中（wildcard-bind / hardcoded-secret / console-log-token"
-        " + 定域段 ding-llm-no-schema / ding-admin / ding-api-userid / ding-db-secret / ding-error-naming）"
+        " + 定域段 ding-llm-no-schema / ding-admin / ding-api-userid / ding-db-secret / ding-error-naming"
+        " + knowledge 段 kn-pdf-doublecheck / kn-uuid-upload / kn-user-path / kn-traversal-guard / kn-llm-wrap / kn-body-in-log）"
     )
     return 0
 

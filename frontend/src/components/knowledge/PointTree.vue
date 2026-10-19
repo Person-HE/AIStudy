@@ -1,0 +1,76 @@
+<script setup lang="ts">
+// 知识点树组件（T-035 规则 2/5）：kp 列表 → 展开 lp chips（/learn/{lpId}）+ expand 按钮。
+import { ref } from "vue";
+import type { KpDetail, PointRow } from "../../services/kbs";
+import { ERROR_CODES } from "../../services/errors";
+
+defineProps<{
+  points: PointRow[];
+  expandedKp: number | null;
+  kpDetail: KpDetail | null;
+  expandError: string;
+  expandBusy: boolean;
+  online: boolean;
+}>();
+const emit = defineEmits<{
+  (e: "expand", kpId: number): void;
+  (e: "toggle", kpId: number): void;
+}>();
+
+const STATUS_CLASS: Record<string, string> = {
+  未学: "not-started",
+  学习中: "in-progress",
+  学习完成: "done",
+  继续: "done",
+  先跳过: "skipped",
+  需复习: "review",
+};
+void STATUS_CLASS;
+
+const open = ref<Set<number>>(new Set());
+
+function isOpen(kpId: number, fallback: number | null): boolean {
+  return open.value.has(kpId) || fallback === kpId;
+}
+
+function toggle(kpId: number) {
+  if (open.value.has(kpId)) open.value.delete(kpId);
+  else open.value.add(kpId);
+  emit("toggle", kpId);
+}
+</script>
+
+<template>
+  <div class="point-tree">
+    <div class="tree-head">
+      <span class="muted">知识点 · {{ points.length }}</span>
+      <button type="button" :disabled="expandBusy || !online" data-testid="expand-btn" @click="emit('expand', points.length ? points[0]?.kp_id ?? 0 : 0)">
+        {{ expandBusy ? "生成中…" : "AI 扩写补体系" }}
+      </button>
+    </div>
+    <p v-if="expandError" class="expand-error" role="alert">{{ expandError }}</p>
+
+    <div v-for="kp in points" :key="kp.kp_id" class="kp-node k-card">
+      <button type="button" class="kp-head" @click="toggle(kp.kp_id)">
+        <span class="kp-title">{{ kp.title }}</span>
+        <span class="muted">{{ kp.summary }}</span>
+        <span class="chip">{{ kp.lp_count }} 小点</span>
+      </button>
+      <div v-if="isOpen(kp.kp_id, expandedKp ?? -1)" class="lp-list">
+        <template v-if="kpDetail && kpDetail.kp_id === kp.kp_id">
+          <a
+            v-for="lp in kpDetail.points"
+            :key="lp.lp_id"
+            class="lp-chip"
+            :href="`/learn/${lp.lp_id}`"
+          >
+            <span>{{ lp.title }}</span>
+            <span class="muted">{{ lp.est_minutes }}min</span>
+            <span class="chip status">{{ lp.status }}</span>
+          </a>
+        </template>
+        <p v-else class="skeleton lp-skeleton">小点加载中…</p>
+      </div>
+    </div>
+  </div>
+</template>

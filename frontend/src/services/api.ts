@@ -10,6 +10,8 @@ export interface RequestOptions {
   body?: unknown;
   // 自定义请求头（如 SSE 流不需要，但保留扩展位）
   headers?: Record<string, string>;
+  // T-035：multipart 上传体（设置 form 时禁用 JSON 化，浏览器自带 boundary）
+  form?: FormData;
 }
 
 function buildUrl(path: string, params?: RequestOptions["params"]): string {
@@ -28,7 +30,12 @@ async function request<T>(method: string, path: string, opts: RequestOptions = {
     credentials: "same-origin", // 同源 cookie（签名身份）
     headers: { "Content-Type": "application/json", ...(opts.headers ?? {}) },
   };
-  if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
+  if (opts.form) {
+    init.body = opts.form;
+    delete (init.headers as Record<string, string>)["Content-Type"];
+  } else if (opts.body !== undefined) {
+    init.body = JSON.stringify(opts.body);
+  }
 
   let resp: Response;
   try {
@@ -81,6 +88,11 @@ export function apiPatch<T>(path: string, body?: unknown, params?: RequestOption
   return request<T>("PATCH", path, { body, params });
 }
 
-export function apiDelete<T>(path: string, params?: RequestOptions["params"]): Promise<T> {
-  return request<T>("DELETE", path, { params });
+export function apiDelete<T>(path: string, body?: unknown, params?: RequestOptions["params"]): Promise<T> {
+  return request<T>("DELETE", path, { body, params });
+}
+
+export function apiPostForm<T>(path: string, form: FormData): Promise<T> {
+  // multipart 上传（T-032 三源 docs 契约）：Content-Type 由浏览器携带 boundary。
+  return request<T>("POST", path, { form });
 }

@@ -20,6 +20,6 @@ export default defineConfig({
   },
   test: {
     environment: "node", // T-010 单测用显式全局桩（window/navigator/fetch），不引 jsdom
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.spec.ts"], // lesson.spec.ts 为任务命名离线态单测
   },
 });

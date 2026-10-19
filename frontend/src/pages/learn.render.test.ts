@@ -1,0 +1,106 @@
+// 学习页渲染单测（T-046 验收 1/2 + T-047 离线态前端面）：
+// ContentBlock 四模式全渲染（formula/example/code 块）、MediaCard/AsyncPlaceholder/B19 无动画类、
+// LearnDoneBar chip 即时更新（待检）与离线禁用文案；节点注入 fake deps（不出网）。
+import { beforeAll, expect, it } from "vitest";
+import { createSSRApp, defineComponent, h } from "vue";
+import { renderToString } from "vue/server-renderer";
+
+beforeAll(() => {
+  globalThis.window = { location: { origin: "http://127.0.0.1:8787" } } as never;
+});
+
+async function render(comp: object, props: Record<string, unknown> = {}): Promise<string> {
+  const html = await renderToString(
+    createSSRApp(defineComponent({ render: () => h(comp, props) })),
+  );
+  return html.replace(/<!--[^>]*-->/g, "");
+}
+
+const CONTENT = {
+  title: "SELECT 语句精讲",
+  overview: "这一小点把 SELECT…",
+  points: [
+    { heading: "基本形态", body: "正文一", formula: "SELECT a FROM t", example: "查教室名单" },
+    { heading: "过滤", body: "正文二", formula: null, example: null },
+  ],
+  summary: "小结文字",
+};
+
+it("ContentBlock：四模式字段全渲染（title/overview/points×heading/body/formula(code)/example/summary）", async () => {
+  const block = (await import("../components/lesson/ContentBlock.vue")).default;
+  const html = await render(block, { content: CONTENT, plain: "", status: "ready" });
+  expect(html).toContain("SELECT 语句精讲");
+  expect(html).toContain("这一小点把 SELECT…");
+  expect(html).toContain("1. 基本形态");
+  expect(html).toContain("2. 过滤");
+  expect(html).toContain("正文一");
+  expect(html).toMatch(/<code[^>]*>SELECT a FROM t<\/code>/); // formula → code 块
+  expect(html).toContain("例：查教室名单");
+  expect(html).toContain("小结");
+  expect(html).toContain("小结文字");
+  expect(html).toContain('class="content k-card"'); // 知识区白底
+});
+
+it("ContentBlock：非四模式 JSON 回退 plain 文本段落", async () => {
+  const block = (await import("../components/lesson/ContentBlock.vue")).default;
+  const html = await render(block, { content: null, plain: "历史纯文本课件", status: "ready" });
+  expect(html).toContain("历史纯文本课件");
+  expect(html).not.toContain("k-card content");
+});
+
+it("MediaCard：ready 渲染原生 video（file_url）+ 不满意反馈位；failed 码表文案+重试", async () => {
+  const card = (await import("../components/lesson/MediaCard.vue")).default;
+  const ready = await render(card, {
+    mediaType: "video",
+    block: { status: "ready", media_id: 3, file_url: "/api/v1/files/u1/a.webm" },
+  });
+  expect(ready).toContain("<video");
+  expect(ready).toContain('src="/api/v1/files/u1/a.webm"');
+  expect(ready).toContain("不满意?");
+  const failed = await render(card, {
+    mediaType: "animation",
+    block: { status: "failed", media_id: 4, error_code: "ANIMATION_GENERATION_FAILED" },
+  });
+  expect(failed).toContain("动画生成失败，可重试");
+  expect(failed).toContain(">重试</button>");
+});
+
+it("LearnDoneBar：chip 即时更新；学习中可点；离线禁用带文案", async () => {
+  const bar = (await import("../components/lesson/LearnDoneBar.vue")).default;
+  const done = await render(bar, {
+    lpStatus: "学习中",
+    completing: false,
+    studySeconds: 75,
+    estMinutes: 5,
+    offline: false,
+  });
+  expect(done).toContain("已学习 1 分钟（含视频采样）");
+  expect(done).toMatch(/学完了\s*<button|学完了\s*<\/button>/);
+  expect(done).not.toMatch(/disabled/);
+  // 学完回执后（chip 待检）：按钮禁用防重（complete 非幂等——B3）
+  const afterDone = await render(bar, {
+    lpStatus: "待检",
+    completing: false,
+    studySeconds: 75,
+    estMinutes: 5,
+    offline: false,
+  });
+  expect(afterDone).toContain("待检"); // chip 即时更新（验收 2 服务层置位回传）
+  expect(afterDone).toMatch(/disabled/);
+  const offline = await render(bar, {
+    lpStatus: "学习中",
+    completing: false,
+    studySeconds: 0,
+    estMinutes: 5,
+    offline: true,
+  });
+  expect(offline).toContain("离线中：标记学完需联网");
+  expect(offline).toMatch(/disabled/);
+  expect(offline).toContain("已学习 5 分钟"); // 无采样 → est_minutes 兜底展示
+});
+
+it("Learn 红线：课件区无动画类（B19 正文不落地 localStorage 的代码面在 learn.ts 断言）", async () => {
+  const block = (await import("../components/lesson/ContentBlock.vue")).default;
+  const html = await render(block, { content: CONTENT, plain: "", status: "ready" });
+  expect(html).not.toMatch(/class="[^"]*\banim(ate|ated)[^"]*"/);
+});

@@ -1,0 +1,49 @@
+<script setup lang="ts">
+// MiniGame（T-057 rule 1）：game/match 模式微游戏外壳——game_type 按开检 content.game_type
+// 分派实现（quiz_fruit→QuizFruit / match→MatchPair）；组件自身不发网，
+// 作答事件逐层上抛（GameMode→check flow→POST answers）。监测复用件（T-086 同协议）。
+import QuizFruit from "./QuizFruit.vue";
+import MatchPair from "./MatchPair.vue";
+
+export interface GameQuestion {
+  qid: string;
+  stem: string;
+  options: string[];
+}
+export interface GameAnswer {
+  index: number;
+  correct: boolean;
+}
+
+const props = defineProps<{
+  gameType?: string;
+  questions: GameQuestion[];
+  answers?: Record<string, GameAnswer>;
+}>();
+
+const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: number }): void }>();
+</script>
+
+<template>
+  <QuizFruit
+    v-if="props.gameType === 'quiz_fruit'"
+    :questions="props.questions"
+    :answers="props.answers"
+    @answer="emit('answer', $event)"
+  />
+  <MatchPair
+    v-else-if="props.gameType === 'match'"
+    :questions="props.questions"
+    :answers="props.answers"
+    @answer="emit('answer', $event)"
+  />
+  <p v-else class="bad-type" role="alert">游戏模式未被识别</p>
+</template>
+
+<style scoped>
+.bad-type {
+  margin: 0;
+  font-size: 13px;
+  color: #a8071a;
+}
+</style>

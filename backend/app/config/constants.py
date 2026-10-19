@@ -49,6 +49,7 @@ EVENT_BATCH_MAX: Final[int] = 200                  # 单批事件上限 200 条/
 FRONT_FLUSH_INTERVAL_MS: Final[int] = 5_000        # 前端 5s 一发
 FRONT_FLUSH_SIZE: Final[int] = 20                  # 或 20 条一发
 PDF_MAX_BYTES: Final[int] = 20 * 1024 * 1024       # PDF ≤20MB（error #15 FILE_TOO_LARGE）
+DOC_CONTENT_MAX_CHARS: Final[int] = 50_000         # 解析文本截断（flows §4：content 截 50k 字）
 GOAL_ACTIVE_QUOTA: Final[int] = 50                  # active 目标配额（error #45 GOAL_LIMIT，error-handling §2）
 KB_ACTIVE_QUOTA: Final[int] = 20                    # 未软删知识库配额（error #46 KB_LIMIT，error-handling §2）
 UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PDF/笔记/链接（error #14 UNSUPPORTED_FILE_TYPE）

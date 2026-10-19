@@ -1,11 +1,13 @@
-"""kbs 域 schema（T-031；契约 §4 体形逐字）。
+"""kbs 域 schema（T-031/T-032；契约 §4 体形逐字）。
 
 POST /kbs 仅 name/description 两字段（无 goal_id——B14 类口径，目标库归 T-023）；
-DELETE 体 {confirm:true}（缺失→按 False 走 #39，路由层 Optional body 保 204 形态）。
+DELETE 体 {confirm:true}（缺失→按 False 走 #39，路由层 Optional body 保 204 形态）；
+POST docs 三源：multipart file（PDF）/ {type:"note",content} / {type:"link",url}
+（type 非法→#15 #14 由路由/service 判定，此处仅字面 schema）。
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -17,6 +19,33 @@ class KbCreateIn(BaseModel):
 
 class KbDeleteIn(BaseModel):
     confirm: bool = False
+
+
+class NoteDocIn(BaseModel):
+    type: Literal["note"]
+    content: str = Field(min_length=1)
+
+
+class LinkDocIn(BaseModel):
+    type: Literal["link"]
+    url: str = Field(min_length=1)
+
+
+class DocCreateOut(BaseModel):
+    doc_id: int
+    job_id: int
+
+
+class DocItem(BaseModel):
+    doc_id: int
+    type: Literal["pdf", "note", "link", "ai_generated"]
+    title: str
+    status: Literal["parsing", "ready", "failed"]
+    error_code: Optional[str] = None
+
+
+class DocsOut(BaseModel):
+    items: list[DocItem]
 
 
 class KbCreateOut(BaseModel):
@@ -38,9 +67,14 @@ class KbsOut(BaseModel):
 
 
 __all__ = [
+    "DocCreateOut",
+    "DocItem",
+    "DocsOut",
     "KbCreateIn",
     "KbCreateOut",
     "KbDeleteIn",
     "KbItem",
     "KbsOut",
+    "LinkDocIn",
+    "NoteDocIn",
 ]

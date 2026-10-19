@@ -168,12 +168,57 @@ async def list_docs(kb_id: int) -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+# --------------------------------------------------------------------------- #
+# T-034：知识点与小点查询（B17.1 limit/offset 默认 50；AC-005-1 多库隔离）
+# --------------------------------------------------------------------------- #
+async def list_points(kb_id: int, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+    """kp 列表：order_index 排序、软删过滤、lp_count 纵向子查询（软删 LP 不计）。"""
+    await _kb_or_404(kb_id)
+    rows = await db.q(
+        "SELECT kp.id AS kp_id, kp.title, kp.summary, kp.order_index, "
+        "(SELECT COUNT(*) FROM learning_point lp "
+        " WHERE lp.kp_id = kp.id AND lp.deleted_at IS NULL) AS lp_count "
+        "FROM knowledge_point kp "
+        "WHERE kp.kb_id = :kid AND kp.user_id = :user_id AND kp.deleted_at IS NULL "
+        "ORDER BY kp.order_index, kp.id LIMIT :lim OFFSET :off",
+        {"kid": kb_id, "lim": limit, "off": offset},
+    )
+    return [dict(r) for r in rows]
+
+
+async def get_kp_detail(kb_id: int, kp_id: int) -> dict[str, Any]:
+    """kp 详情 + lp 摘要列表；kp 不存在/跨库 → #2（契约无 KP 专用码，通用资源码口径）。"""
+    await _kb_or_404(kb_id)
+    kp = await db.q_one(
+        "SELECT id, title, summary FROM knowledge_point "
+        "WHERE id = :kid AND kb_id = :kbid AND user_id = :user_id AND deleted_at IS NULL",
+        {"kid": kp_id, "kbid": kb_id},
+    )
+    if kp is None:
+        raise AppError(ErrorCode.RESOURCE_NOT_FOUND, details={"kp_id": kp_id, "kb_id": kb_id})
+    lps = await db.q(
+        "SELECT id AS lp_id, title, est_minutes, status, mastery FROM learning_point "
+        "WHERE kp_id = :kid AND user_id = :user_id AND deleted_at IS NULL "
+        "ORDER BY order_index, id",
+        {"kid": kp_id},
+    )
+    return {
+        "kp_id": kp["id"],
+        "title": kp["title"],
+        "summary": kp["summary"],
+        "points": [dict(r) for r in lps],
+    }
+
+
 __all__ = [
+    "assert_kb_readable",
     "create_kb",
     "create_link_doc",
     "create_note_doc",
     "create_pdf_doc",
     "delete_kb",
+    "get_kp_detail",
     "list_docs",
     "list_kbs",
+    "list_points",
 ]

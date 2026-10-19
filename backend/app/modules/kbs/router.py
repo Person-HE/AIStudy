@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 
 import app.jobs.tasks.expand_doc as expand_task  # noqa: F401  # 导入即注册任务体
 
@@ -27,8 +27,11 @@ from app.modules.kbs.schema import (
     KbDeleteIn,
     KbItem,
     KbsOut,
+    KpDetailOut,
     LinkDocIn,
     NoteDocIn,
+    PointItem,
+    PointsOut,
 )
 
 _Unsupported = ErrorCode.UNSUPPORTED_FILE_TYPE
@@ -93,3 +96,17 @@ async def expand_kb(kb_id: int, body: ExpandIn) -> dict:
     if existed:
         raise AppError(ErrorCode.EXPAND_IN_PROGRESS, details={"kb_id": kb_id, "job_id": job_id})
     return {"job_id": job_id}
+
+
+@router.get("/kbs/{kb_id}/points", response_model=PointsOut)
+async def list_points(
+    kb_id: int, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)
+) -> dict:
+    """知识点列表（T-034；B17.1 limit 默认 50；软删过滤+order_index 排序）。"""
+    return {"items": await service.list_points(kb_id, limit, offset)}
+
+
+@router.get("/kbs/{kb_id}/points/{kp_id}", response_model=KpDetailOut)
+async def get_kp_detail(kb_id: int, kp_id: int) -> dict:
+    """kp 详情 + lp 摘要（T-034 规则 2；跨库/软删 → 404 #2）。"""
+    return await service.get_kp_detail(kb_id, kp_id)

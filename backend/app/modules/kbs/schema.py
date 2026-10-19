@@ -55,6 +55,37 @@ class DocsOut(BaseModel):
     items: list[DocItem]
 
 
+class PointItem(BaseModel):
+    """GET /kbs/{kb_id}/points 列表项（契约 §4：lp_count 纵向计数）。"""
+
+    kp_id: int
+    title: str
+    summary: str
+    order_index: int
+    lp_count: int
+
+
+class PointsOut(BaseModel):
+    items: list[PointItem]
+
+
+class LpBrief(BaseModel):
+    """kp 详情内小点摘要（契约 §4 status/mastery 直读）。"""
+
+    lp_id: int
+    title: str
+    est_minutes: int
+    status: str
+    mastery: float
+
+
+class KpDetailOut(BaseModel):
+    kp_id: int
+    title: str
+    summary: str
+    points: list[LpBrief]
+
+
 class KbCreateOut(BaseModel):
     kb_id: int
     name: str
@@ -87,6 +118,10 @@ __all__ = [
     "KbDeleteIn",
     "KbItem",
     "KbsOut",
+    "KpDetailOut",
+    "LpBrief",
     "LinkDocIn",
     "NoteDocIn",
+    "PointItem",
+    "PointsOut",
 ]

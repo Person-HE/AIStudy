@@ -1,4 +1,4 @@
-"""points 服务（T-026 complete / T-041 lesson；契约 §5、flows §5、constitution 一.16、B3/B6 口径）。
+﻿"""points 服务（T-026 complete / T-041 lesson；契约 §5、flows §5、constitution 一.16、B3/B6 口径）。
 
 映射表（02-ding-domain.md T-026 + 04-learning-domain.md T-041 业务规则→实现位置）：
 - T-026 规则 1 POST /points/{lp_id}/complete body {study_seconds:int?} → complete()：
@@ -81,13 +81,10 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-async def _enqueue_if_absent(job_type: str, payload: dict[str, Any]) -> int:
-    """幂等入队：同 type+payload 已 pending/running → 复用其 job_id（先查后写，防抖内核）。"""
-    rows = await db.q(
-        "SELECT id, payload FROM job_task WHERE type = :t AND status IN ('pending', 'running') "
-        "AND user_id = :user_id",
-        {"t": job_type},
-    )
+async def _find_job(job_type: str, payload: dict[str, Any], statuses: tuple[str, ...]) -> Optional[int]:
+    """同 type+payload 精确匹配最近一条处于 statuses 的 job（DESC 扫描取首个命中）。"""
+    q = f"SELECT id, payload FROM job_task WHERE type = :t AND status IN {str(tuple(statuses))} "
+    rows = await db.q(q + "AND user_id = :user_id ORDER BY id DESC", {"t": job_type})
     for r in rows:
         try:
             p = json.loads(r["payload"]) if r["payload"] else {}
@@ -95,6 +92,30 @@ async def _enqueue_if_absent(job_type: str, payload: dict[str, Any]) -> int:
             continue
         if p == payload:
             return int(r["id"])
+    return None
+
+
+async def _enqueue_if_absent(job_type: str, payload: dict[str, Any]) -> int:
+    """幂等入队（GET lesson 自动入队唯一内核；**不触碰 failed/done 终态**——
+    T-041 口径：failed 不自动重排，重试走 POST lesson/media）。"""
+    active = await _find_job(job_type, payload, ("pending", "running"))
+    if active is not None:
+        return active
+    return await queue.enqueue(job_type, payload)
+
+
+async def _enqueue_or_reset(job_type: str, payload: dict[str, Any]) -> int:
+    """POST lesson/media 人工重试入队（T-043 rule 2/3）：
+    active 复用 → failed/done 复位 runs=0（queue.reset_runs，同 id 复用）→ 兜底新建。"""
+    active = await _find_job(job_type, payload, ("pending", "running"))
+    if active is not None:
+        return active
+    stale = await _find_job(job_type, payload, ("failed", "done"))
+    if stale is not None:
+        try:
+            return await queue.reset_runs(stale, payload)
+        except ValueError:  # 并发窗口（行消失）——回落新建
+            pass
     return await queue.enqueue(job_type, payload)
 
 
@@ -204,14 +225,15 @@ async def get_lesson(lp_id: int, part: Optional[str] = None) -> Any:
 
 
 async def request_media(lp_id: int, media_type: str) -> dict[str, Any]:
-    """POST /points/{lp_id}/lesson/media（契约 §5；T-042 规则 1 + 用户裁定渲染口径）。
+    """POST /points/{lp_id}/lesson/media（契约 §5；T-042 rule 1 + T-043 rule 2/3 收口）。
 
-    - text：gen_text 重试入口（#44 语义；先清半截 content——T-043 rule 2 同落）。
+    - text：gen_text 重试入口（#44 语义；先清半截 content——rule 2）；
+      job 按 _enqueue_or_reset（active 复用 / failed-done 复位 runs=0 / 新建）。
     - video/animation：
-      * 无行/无活跃 job → enqueue（行由任务体 running 时建立，GET/POST 两入口一致）；
       * 同 media_type 已有 pending/running job → 202 幂等复用同 job_id（防抖，验收 1）；
       * 行 ready/failed → 同行 reset（status=queued、清 file_path/progress/error_code）
-        + 新 enqueue（done job 不被复用；**不产生重复 lesson_media 行**——T-043 验收 3）。
+        + _enqueue_or_reset 复位同 id job（**不产生重复 lesson_media 行**——验收 3）；
+      * 无行 → 兜底 enqueue（行由任务体 running 时建立）。
     - 202 响应 {media_id?, job_id}：text 或行未建时 media_id 省略（契约 Optional）。
     """
     async with db.tx():
@@ -228,7 +250,7 @@ async def request_media(lp_id: int, media_type: str) -> dict[str, Any]:
                 "WHERE id = :lp AND user_id = :user_id",
                 {"now": _utc_now(), "lp": lp_id},
             )
-            job_id = await _enqueue_if_absent(_TEXT_JOB_TYPE, {"lp_id": lp_id})
+            job_id = await _enqueue_or_reset(_TEXT_JOB_TYPE, {"lp_id": lp_id})
             return {"job_id": job_id}
         job_type = _MEDIA_JOB_TYPES[media_type]
         payload = {"lp_id": lp_id, "media_type": media_type}
@@ -238,17 +260,19 @@ async def request_media(lp_id: int, media_type: str) -> dict[str, Any]:
             "AND deleted_at IS NULL",
             {"lp": lp_id, "mt": media_type},
         )
-        job_id = await _enqueue_if_absent(job_type, payload)
-        if row is not None and row["status"] not in ("queued", "running"):
-            # ready/failed → 同行 reset 重渲（唯一行判定：同 lp+media_type 软删除外全查）
-            await db.execute(
-                "UPDATE lesson_media SET status = 'queued', progress = NULL, "
-                "file_path = NULL, error_code = NULL, updated_at = :now "
-                "WHERE id = :mid AND user_id = :user_id",
-                {"now": _utc_now(), "mid": row["id"]},
-            )
-        if row is not None and row["status"] in ("queued", "running"):
-            return {"media_id": row["id"], "job_id": job_id}
+        job_id = await _enqueue_or_reset(job_type, payload)
+        if row is not None:
+            if row["status"] not in ("queued", "running"):
+                # ready/failed → 同行 reset 重渲（唯一行判定：同 lp+media_type 软删除外全查）；
+                # job 侧由 _enqueue_or_reset 复位同 id（runs 归零——T-043 rule 3）
+                await db.execute(
+                    "UPDATE lesson_media SET status = 'queued', progress = NULL, "
+                    "file_path = NULL, error_code = NULL, updated_at = :now "
+                    "WHERE id = :mid AND user_id = :user_id",
+                    {"now": _utc_now(), "mid": row["id"]},
+                )
+                row["status"] = "queued"  # 响应面同步（media_id 复用复位后的行）
+            return {"media_id": int(row["id"]), "job_id": job_id}
         return {"job_id": job_id}
 
 

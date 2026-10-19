@@ -48,4 +48,24 @@ async def claim(limit: int = 2) -> list[dict]:
     return [dict(r) for r in await cur.fetchall()]
 
 
-__all__ = ["enqueue", "claim"]
+async def reset_runs(job_id: int, payload: object = None) -> int:
+    """人工重试复位（T-043 rule 3）：job 三败终态 failed 后，人工重试复用同一 job 行——
+    status=pending、runs=0、next_run_at=now、last_error=NULL，payload 可刷新（默认原样）。
+
+    行不存在 → ValueError（调用方回落 enqueue 新 job）；返回该 job_id（复用同 id）。
+    """
+    now = _utc_now()
+    sets = "status='pending', runs=0, next_run_at=:now, last_error=NULL"
+    params: dict[str, object] = {"now": now, "jid": job_id}
+    if payload is not None:
+        sets += ", payload=:p"
+        params["p"] = json.dumps(payload, ensure_ascii=False)
+    cur = await db.execute(
+        f"UPDATE job_task SET {sets} WHERE id = :jid AND user_id = :user_id", params  # noqa: S608
+    )
+    if cur.rowcount != 1:
+        raise ValueError(f"job 不存在或非本位用户: {job_id}")
+    return job_id
+
+
+__all__ = ["enqueue", "claim", "reset_runs"]

@@ -54,6 +54,9 @@ GOAL_ACTIVE_QUOTA: Final[int] = 50                  # active 目标配额（erro
 KB_ACTIVE_QUOTA: Final[int] = 20                    # 未软删知识库配额（error #46 KB_LIMIT，error-handling §2）
 UPLOAD_ALLOWED_KINDS: Final[tuple[str, ...]] = ("pdf", "note", "link")  # 仅 PDF/笔记/链接（error #14 UNSUPPORTED_FILE_TYPE）
 
+# ---------- 媒体失败降级文案（T-043 rule 4，前后端唯一定值来源） ----------
+MEDIA_DEGRADE_NOTICE: Final[str] = "内容生成失败，可重试；不影响其他学习"
+
 # ---------- 养成常量（flows §7.1，唯一权威，实现期不得自行发明） ----------
 EXP_PER_POINT: Final[int] = 10      # 每掌握 1 个小点 +10
 EXP_PER_KEEP: Final[int] = 2        # 复习 kept +2；decayed 不扣

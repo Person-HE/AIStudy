@@ -61,10 +61,12 @@ api_router = APIRouter(prefix="/api/v1")
 # 业务路由由各域任务挂载；scaffold 期含 users（T-005）与 jobs 状态查询（T-008）。
 from app.modules.users.router import router as users_router  # noqa: E402
 from app.modules.jobs.router import router as jobs_router  # noqa: E402
+from app.modules.push.router import router as push_router  # noqa: E402  # T-013：VAPID 公钥下发
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 
 api_router.include_router(users_router)
 api_router.include_router(jobs_router)
+api_router.include_router(push_router)
 
 
 @asynccontextmanager
@@ -74,8 +76,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app_logging.purge_old_logs()  # T-009：清理 14 天前日志
     from app.core import db
     from app.core.migrate import run_migrations
+    from app.core.vapid import ensure_vapid_keys
     from app.modules.users.service import ensure_local_user
 
+    ensure_vapid_keys()  # T-013：首运行生成 VAPID 密钥对写 .env，重启不变（ops §7）
     run_migrations(DB_PATH)  # T-003：启动自动跑迁移（幂等）
     await db.open_db(DB_PATH)  # T-004：data 层单连接
     await ensure_local_user()  # T-005：首访建号 + LOCAL_USER_ID 绑定（security §2）

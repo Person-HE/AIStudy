@@ -65,6 +65,7 @@ from app.modules.push.router import router as push_router  # noqa: E402  # T-013
 from app.modules.diagnostics.router import router as diagnostics_router  # noqa: E402  # T-021：定域诊断
 from app.modules.goals.router import router as goals_router  # noqa: E402  # T-024：goals API
 from app.modules.plans.router import router as plans_router  # noqa: E402  # T-025：today/plans/checklist
+from app.modules.points.router import router as points_router  # noqa: E402  # T-026：points/complete
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 
@@ -74,6 +75,7 @@ api_router.include_router(push_router)
 api_router.include_router(diagnostics_router)
 api_router.include_router(goals_router)
 api_router.include_router(plans_router)
+api_router.include_router(points_router)
 
 
 @asynccontextmanager

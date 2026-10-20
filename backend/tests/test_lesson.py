@@ -208,7 +208,11 @@ async def _last_rel(lp: int) -> str:
 async def test_complete_reports_minutes_hook(db_conn, monkeypatch: pytest.MonkeyPatch):
     lp = await make_lp("学习中")
     calls: list[int] = []
-    monkeypatch.setattr(points_service, "on_lp_completed", lambda lp_, minutes: calls.append(minutes))
+
+    async def fake_hook(lp_: int, minutes: int) -> None:
+        calls.append(minutes)
+
+    monkeypatch.setattr(points_service, "on_lp_completed", fake_hook)
     await points_service.complete(lp, 125)  # round(125/60)=2 分钟（用户实测体况）
     assert calls == [2]
     calls.clear()

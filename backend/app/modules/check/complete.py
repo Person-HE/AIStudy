@@ -34,7 +34,7 @@ from app.ai_core.schemas import Purpose
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
-from app.core.hooks import emit_check_mastered
+from app.core.hooks import emit_check_complete, emit_check_mastered
 from app.core.status_machine import update_lp_status
 from app.modules.check.schema import JudgeResult, JudgeSignals
 
@@ -191,6 +191,9 @@ async def complete_check(check_id: int, final_answer: Optional[str]) -> dict[str
             if again["status"] == "finished":  # 规则 4 幂等面
                 return _finished_body(again)
             raise AppError(ErrorCode.CHECK_ABORTED, details={"check_id": check_id})  # #27
+        await emit_check_complete(
+            {"check_id": check_id, "lp_id": row["lp_id"], "result": judge.result}
+        )  # T-061 checks_done 账（同事务；mastered 同检随后再发判过钩子）
         if judge.result == "mastered":
             await update_lp_status(row["lp_id"], "已掌握")  # 状态机边 ⑥
             await emit_check_mastered(

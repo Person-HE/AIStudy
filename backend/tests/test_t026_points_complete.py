@@ -27,10 +27,10 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture()
 def hook_calls(monkeypatch: pytest.MonkeyPatch):
-    """替换 on_lp_completed 为空记录（T-061 前本任务不真汇总）。"""
+    """替换 on_lp_completed 为空记录（T-061 起为 hooks 转发、屏蔽真实落账）。"""
     calls: list[tuple[int, int]] = []
 
-    def spy(lp_id: int, minutes: int) -> None:
+    async def spy(lp_id: int, minutes: int) -> None:
         calls.append((lp_id, minutes))
 
     monkeypatch.setattr(points_service, "on_lp_completed", spy)

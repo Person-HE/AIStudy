@@ -35,7 +35,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from app.core import db
+from app.core import db, hooks
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.jobs import queue
@@ -43,9 +43,9 @@ from app.modules.files.service import media_url
 from app.core.status_machine import update_lp_status
 
 
-def on_lp_completed(lp_id: int, minutes: int) -> None:
-    """学完时长汇总钩子（T-061 填充 learning_record upsert；本任务空实现占位）。"""
-    return None
+def on_lp_completed(lp_id: int, minutes: int) -> Any:
+    """学完时长汇总钩子（T-061 填充）：转发 hooks 订阅（学习 tx 内参与落账）。"""
+    return hooks.emit_lp_completed({"lp_id": lp_id, "minutes": minutes})
 
 
 async def complete(lp_id: int, study_seconds: int | None) -> dict[str, Any]:
@@ -65,7 +65,7 @@ async def complete(lp_id: int, study_seconds: int | None) -> dict[str, Any]:
             )
         seconds = study_seconds if study_seconds is not None else row["est_minutes"] * 60  # 规则 3 缺省
         await update_lp_status(lp_id, "待检")  # 规则 1：白名单边②，唯一入口
-        on_lp_completed(lp_id, round(seconds / 60))
+        await on_lp_completed(lp_id, round(seconds / 60))
     return {"lp_id": lp_id, "status": "待检"}
 
 

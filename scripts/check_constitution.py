@@ -424,6 +424,112 @@ def scan_check() -> list[str]:
     return hits
 
 
+# --------------------------------------------------------------------------- #
+# 记录/养成域规则段（T-066）：06-records-domain.md（constitution 一.7、二.9）
+# 经济系统自检：扭蛋/抽奖/货币化 0 命中、exp 故障隔离有测试、常量表 R8 不可 env 覆盖、
+# 单人本地无对战场面（对战/排名字符串 0 出现于域源）。
+# --------------------------------------------------------------------------- #
+REC_BACKEND_DIRS = (
+    REPO_ROOT / "backend" / "app" / "modules" / "records",
+    REPO_ROOT / "backend" / "app" / "modules" / "achievement",
+)
+REC_CONSTANTS_FILE = REPO_ROOT / "backend" / "app" / "config" / "constants.py"
+REC_EXP_ISOLATION_TEST = REPO_ROOT / "backend" / "tests" / "test_achievement.py"
+REC_FRONT_FILES = (
+    REPO_ROOT / "frontend" / "src" / "services" / "records.ts",
+    REPO_ROOT / "frontend" / "src" / "pages" / "Records.vue",
+    REPO_ROOT / "frontend" / "src" / "pages" / "Achieve.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "records" / "MetricCard.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "records" / "TrendLine.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "achievement" / "LevelRing.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "achievement" / "BadgeWall.vue",
+)
+REC_MONETIZE_RE = re.compile(
+    r"扭蛋|抽奖|付费|充值|打赏|红包|商城|lottery|gacha|casino|gambl|paywall|purchase|checkout",
+    re.IGNORECASE,
+)
+REC_PVP_RE = re.compile(
+    r"对战|排名|排位|排行|超越|第一名|冠军|leaderboard|\b(?:pvp|versus|rank(?:ed|s|ing)?)\b",
+    re.IGNORECASE,
+)
+# flows §7.1 唯一权威常量（缺失或出现 env 覆盖面任一即亮灯）
+REC_GAMIFY_CONSTANTS = (
+    "EXP_PER_POINT",
+    "EXP_PER_KEEP",
+    "LEVEL_THRESHOLDS",
+    "MEMORY_PER_POINT",
+    "LOGIC_PER_QUIZ",
+    "FOCUS_PER_DAY",
+    "ATTRIBUTE_MAX",
+    "BADGE_RULES",
+)
+
+
+def _rec_scan_files() -> list[tuple[Path, str]]:
+    files: list[tuple[Path, str]] = []
+    for d in REC_BACKEND_DIRS:
+        if not d.exists():
+            continue
+        for py in sorted(d.rglob("*.py")):
+            if is_exempt(py):
+                continue
+            files.append((py, _read_source(py)))
+    for f in REC_FRONT_FILES:
+        if f.exists():
+            files.append((f, _read_source(f)))
+    return files
+
+
+def scan_records() -> list[str]:
+    """记录/养成段（T-066）：无扭蛋/抽奖/货币化、无 PvP 文案、exp 隔离有测试、
+    养成常量表 R8 不可 env 覆盖（flows §7.1 常量改值走代码+台账路径）。"""
+    hits: list[str] = []
+
+    # 1) rec-no-gacha-monetize / 2) rec-no-pvp-words：域源文本扫描（注释自述豁免）
+    for f, text in _rec_scan_files():
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if REC_MONETIZE_RE.search(stripped):
+                hits.append(f"rec-no-gacha-monetize: {_rel(f)}:{i}: {stripped[:100]}")
+            if REC_PVP_RE.search(stripped):
+                hits.append(f"rec-no-pvp-words: {_rel(f)}:{i}: {stripped[:100]}")
+    for d in REC_BACKEND_DIRS:
+        if not d.exists():
+            hits.append(f"rec-no-gacha-monetize: {_rel(d)}: 模块目录缺失")
+
+    # 3) rec-exp-isolation-tested：exp 故障隔离断言（学习/记录账不连坐）必须有测试
+    if not REC_EXP_ISOLATION_TEST.exists():
+        hits.append(f"rec-exp-isolation-tested: {_rel(REC_EXP_ISOLATION_TEST)}: 隔离测试文件缺失")
+    else:
+        iso_text = _read_source(REC_EXP_ISOLATION_TEST)
+        if "def test_exp_failure" not in iso_text:
+            hits.append(
+                f"rec-exp-isolation-tested: {_rel(REC_EXP_ISOLATION_TEST)}: 缺 test_exp_failure* 用例"
+            )
+        if "rec_rows" not in iso_text:
+            hits.append(
+                f"rec-exp-isolation-tested: {_rel(REC_EXP_ISOLATION_TEST)}: 缺记录账不受影响的断言"
+            )
+
+    # 4) rec-const-cannot-env：养成常量表在位（flows §7.1 权威）且不可 env 覆盖
+    if not REC_CONSTANTS_FILE.exists():
+        hits.append(f"rec-const-cannot-env: {_rel(REC_CONSTANTS_FILE)}: 常量表文件缺失")
+    else:
+        const_text = _read_source(REC_CONSTANTS_FILE)
+        for name in REC_GAMIFY_CONSTANTS:
+            if not re.search(rf"^{name}\b", const_text, re.MULTILINE):
+                hits.append(f"rec-const-cannot-env: {_rel(REC_CONSTANTS_FILE)}: 常量缺失 {name}")
+        for i, line in enumerate(const_text.splitlines(), start=1):
+            stripped = line.strip()
+            if stripped.startswith("#") or not stripped:
+                continue
+            if re.search(r"os\.(getenv|environ)|load_dotenv|settings\.[a-z_]+", stripped):
+                hits.append(f"rec-const-cannot-env: {_rel(REC_CONSTANTS_FILE)}:{i}: {stripped[:100]}")
+    return hits
+
+
 def is_exempt(path: Path) -> bool:
     parts = {p.lower() for p in path.parts}
     if "node_modules" in parts or "dist" in parts or "__pycache__" in parts:
@@ -549,7 +655,8 @@ def main() -> int:
     kn_hits = scan_knowledge()
     lesson_hits = scan_lesson()
     check_hits = scan_check()
-    total = hits + ding_hits + kn_hits + lesson_hits + check_hits
+    rec_hits = scan_records()
+    total = hits + ding_hits + kn_hits + lesson_hits + check_hits + rec_hits
     if total:
         print(f"红线扫描命中 {len(total)} 处：")
         for h in total:
@@ -562,7 +669,9 @@ def main() -> int:
         " + lesson 段 learn-side-effect-registry / learn-read-no-media-gen / learn-qa-outscope-write-guard"
         " / learn-content-no-anim / learn-chat-anim-allowlist / learn-secret-no-prompt"
         " + check 段 chk-judge-schema / chk-migrate-whitelist / chk-signals-triple"
-        " / chk-no-gamification / chk-hint-cooldown-const）"
+        " / chk-no-gamification / chk-hint-cooldown-const"
+        " + records 段 rec-no-gacha-monetize / rec-no-pvp-words / rec-exp-isolation-tested"
+        " / rec-const-cannot-env）"
     )
     return 0
 

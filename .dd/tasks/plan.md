@@ -82,15 +82,15 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | frontend §3.5 学习页（路由 /learn/:lpId；last_lp_id 持久化=D5） | 04-learning-domain.md | T-046 学习页前端 | ✅ |
 | AC-007-1/2、AC-008-1/2、AC-001-2 离线降级（8 码列全） | 04-learning-domain.md | T-047 学域异常分支与单测 | ✅ |
 | constitution 门禁 | 04-learning-domain.md | T-048 学域红线自检 | ✅ |
-| 契约 §6 POST /points/{lp_id}/checks（单 lp；mode 可切=B21） | 05-checking-domain.md | T-051 开检与模式选用（决策点⑤） | ⏳ |
-| 契约 §6 turns SSE（body content；done 帧 signals；#49） | 05-checking-domain.md | T-052 对话检 turns | ⏳ |
-| 契约 §6 answers（{qid, answer_index}→201 四字段） | 05-checking-domain.md | T-053 客观题/游戏作答通道 | ⏳ |
-| 契约 §6 complete（judge_signals 四字段+judge_summary+#28）+ GET /checks/{id} | 05-checking-domain.md | T-054 判定与状态迁移事务（决策点⑥） | ⏳ |
-| 契约 §6 abort（同事务 lp 检中→待检；#26/#50） | 05-checking-domain.md | T-055 中止与恢复 | ⏳ |
-| frontend §3.6 检页四模式壳（mode chip 可切） | 05-checking-domain.md | T-056 检页壳与模式组件 | ⏳ |
-| frontend §4 MiniGame quiz_fruit/match（game_type 由 content 下发） | 05-checking-domain.md | T-057 知识化微游戏组件 | ⏳ |
-| AC-009-1/2、AC-010-1/2 异常分支 + R2 禁无依据（#28） | 05-checking-domain.md | T-058 检域异常分支与单测 | ⏳ |
-| constitution 门禁（含判定依据红线） | 05-checking-domain.md | T-059 检域红线自检 | ⏳ |
+| 契约 §6 POST /points/{lp_id}/checks（单 lp；mode 可切=B21） | 05-checking-domain.md | T-051 开检与模式选用（决策点⑤） | ✅ |
+| 契约 §6 turns SSE（body content；done 帧 signals；#49） | 05-checking-domain.md | T-052 对话检 turns | ✅ |
+| 契约 §6 answers（{qid, answer_index}→201 四字段） | 05-checking-domain.md | T-053 客观题/游戏作答通道 | ✅ |
+| 契约 §6 complete（judge_signals 四字段+judge_summary+#28）+ GET /checks/{id} | 05-checking-domain.md | T-054 判定与状态迁移事务（决策点⑥） | ✅ |
+| 契约 §6 abort（同事务 lp 检中→待检；#26/#50） | 05-checking-domain.md | T-055 中止与恢复 | ✅ |
+| frontend §3.6 检页四模式壳（mode chip 可切） | 05-checking-domain.md | T-056 检页壳与模式组件 | ✅ |
+| frontend §4 MiniGame quiz_fruit/match（game_type 由 content 下发） | 05-checking-domain.md | T-057 知识化微游戏组件 | ✅ |
+| AC-009-1/2、AC-010-1/2 异常分支 + R2 禁无依据（#28） | 05-checking-domain.md | T-058 检域异常分支与单测 | ✅ |
+| constitution 门禁（含判定依据红线） | 05-checking-domain.md | T-059 检域红线自检 | ✅ |
 | 契约 §7 records（day/week/month/year；#31 唯一码）+ domain learning_record 五字段 | 06-records-domain.md | T-061 记录 upsert 与查询 API | ⏳ |
 | 契约 §7 achievement（progress+badges 数组）+ flows §7.1（exp 两源/三属性/8 徽章/D2 阈值表） | 06-records-domain.md | T-062 成就成长 | ⏳ |
 | frontend §3.7 记录页/成就页（/achieve 路由；AC-011-2 隔离） | 06-records-domain.md | T-063 记录+成就页前端 | ⏳ |

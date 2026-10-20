@@ -14,6 +14,7 @@ learning_point.kp_id → knowledge_point.kb_id 间接链，非横向 kb_id/paren
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timedelta, timezone
 
 import aiosqlite
 import pytest
@@ -21,6 +22,12 @@ import pytest
 from app.core import db
 from app.core.cascade import cascade_soft_delete_kb
 from tests.conftest import NOW
+
+
+def _monday() -> str:
+    """NOW 所在周的周一（CHECK：plan.week_start 必为周一——直接用 NOW 在非周一会炸）。"""
+    base = datetime.strptime(NOW[:10], "%Y-%m-%d")
+    return (base - timedelta(days=base.weekday())).strftime("%Y-%m-%d")
 
 
 async def _mk_kb() -> int:
@@ -76,7 +83,7 @@ async def _mk_checklist_link(lp: int) -> None:
         await db.execute(
             "INSERT INTO plan (user_id, path_id, week_start, created_at) "
             "VALUES (:user_id, :pid, :wk, :now)",
-            {"pid": path_id, "wk": NOW[:10], "now": NOW},
+            {"pid": path_id, "wk": _monday(), "now": NOW},
         )
         plan_id = await db.scalar("SELECT id FROM plan WHERE user_id = :user_id ORDER BY id DESC", {})
     else:

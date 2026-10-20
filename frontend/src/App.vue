@@ -2,26 +2,44 @@
 // 应用壳（T-010）：左侧导航（8 主入口）+ 通知铃铛位 + <router-view>。
 // T-012：全局反馈件挂载——OfflineBanner/ErrorBanner（顶部细条）、EmptyState（各页空态）、
 // ToastHost（右上 3s 同码去重）。反馈逻辑在组件/services 内，壳层不再自持。
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import ErrorBanner from "./components/common/ErrorBanner.vue";
 import OfflineBanner from "./components/common/OfflineBanner.vue";
 import ToastHost from "./components/common/ToastHost.vue";
+import FocusToast from "./components/monitoring/FocusToast.vue";
+import FocusOverlay from "./components/monitoring/FocusOverlay.vue";
 import { NAV_ITEMS } from "./router";
 import { useNoticeStore } from "./stores/notice";
 import { useSessionStore } from "./stores/session";
+import { reportFocusOverlayDismiss } from "./services/watchdog";
 
 const notice = useNoticeStore();
 const session = useSessionStore();
 
+// T-085：介入 overlay 的「玩个小游戏」挂载位（T-086 RecallPanel 消费 overlay.game）
+const overlayPlaying = ref(false);
+
 onMounted(() => {
   session.loadMe();
+  session.ensureMonitoring(); // T-083：status 一次缓存（watchdog 据此注册 idle 阈值）
 });
 
+function onOverlayDismiss() {
+  // ×/「回到学习」→ §9 intervention 回执（intervention 事件入队→服务端 resolved=1）+清 UI 态
+  reportFocusOverlayDismiss(session as never);
+  overlayPlaying.value = false;
+}
+
+function onOverlayPlay() {
+  // 「玩个小游戏」→ 打开 T-086 拉回面板（消费响应 game 字段）；面板接线在该任务承接
+  overlayPlaying.value = true;
+}
+
 function goNotice() {
-  // 通知铃铛位（T-010 规则 1）：站内通知流由通知域 T-091/T-095 接入（非独立路由，B4 口径）。
+  // 通知铃铛占位（T-010 规则 1），站内通知中心由通知域 T-091/T-095 接入（不做路由，B4 已梳理）
   window.dispatchEvent(
-    new CustomEvent("app:toast", { detail: { type: "info", message: "通知功能待通知域接入" } }),
+    new CustomEvent("app:toast", { detail: { type: "info", message: "通知中心待接入（通知域）" } }),
   );
 }
 </script>
@@ -51,6 +69,20 @@ function goNotice() {
       <ErrorBanner />
       <RouterView />
     </main>
+
+    <!-- T-085：失焦介入全局 UI（monitoring store 驱动、不占路由） -->
+    <FocusToast
+      v-if="session.focusToastText !== null"
+      :text="session.focusToastText"
+      @close="session.clearFocusToast()"
+    />
+    <FocusOverlay
+      v-if="session.focusOverlay !== null"
+      :overlay="session.focusOverlay"
+      :playing="overlayPlaying"
+      @dismiss="onOverlayDismiss"
+      @play="onOverlayPlay"
+    />
 
     <ToastHost />
   </div>

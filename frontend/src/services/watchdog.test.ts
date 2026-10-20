@@ -1,4 +1,5 @@
-// watchdog 壳单测（T-011 验收：idle 重置/阈值一次触发/可见性回调；扫描项：无键盘监听注册）。
+// watchdog 壳单测（T-011 验收：idle 重置/阈值一次触发/可见性回调）。
+// T-085 追加：keydown 纳入活动重置（只记时间戳，不触碰内容字段——红线）。
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWatchdog } from "./watchdog";
 
@@ -35,13 +36,34 @@ function advance(seconds: number) {
   clock.now += seconds * 1000;
 }
 
-it("注册的活动监听仅指针/滚动类，绝无键盘类", () => {
+it("注册的活动监听=click/pointerdown/scroll/keydown（键盘仅时间戳重置）", () => {
   const w = createWatchdog(() => clock.now);
   w.start();
   for (const evt of windowEvents.keys()) {
-    expect(["click", "pointerdown", "scroll"]).toContain(evt);
+    expect(["click", "pointerdown", "scroll", "keydown"]).toContain(evt);
   }
-  expect([...windowEvents.keys()]).not.toContain("keydown");
+  expect([...windowEvents.keys()].sort()).toEqual(["click", "keydown", "pointerdown", "scroll"]);
+  // keydown 只触发 markActivity（空事件对象可驱动——handler 不读任何内容字段）
+  expect(() => windowEvents.get("keydown")!({ type: "keydown" } as Event)).not.toThrow();
+  w.stop();
+});
+
+it("keydown 与指针交互同样重置 idle（时间戳口径）", () => {
+  const w = createWatchdog(() => clock.now);
+  vi.useFakeTimers();
+  w.start();
+  const cb = vi.fn();
+  w.onIdle(3, cb);
+  advance(4);
+  vi.advanceTimersByTime(1000);
+  expect(cb).toHaveBeenCalledTimes(1);
+  windowEvents.get("keydown")!({ type: "keydown" } as Event);
+  advance(1);
+  vi.advanceTimersByTime(1000);
+  expect(cb).toHaveBeenCalledTimes(1); // keydown 重置后距阈值尚远
+  advance(3);
+  vi.advanceTimersByTime(1000);
+  expect(cb).toHaveBeenCalledTimes(2);
   w.stop();
 });
 

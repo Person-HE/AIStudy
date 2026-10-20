@@ -91,12 +91,12 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | frontend §4 MiniGame quiz_fruit/match（game_type 由 content 下发） | 05-checking-domain.md | T-057 知识化微游戏组件 | ✅ |
 | AC-009-1/2、AC-010-1/2 异常分支 + R2 禁无依据（#28） | 05-checking-domain.md | T-058 检域异常分支与单测 | ✅ |
 | constitution 门禁（含判定依据红线） | 05-checking-domain.md | T-059 检域红线自检 | ✅ |
-| 契约 §7 records（day/week/month/year；#31 唯一码）+ domain learning_record 五字段 | 06-records-domain.md | T-061 记录 upsert 与查询 API | ⏳ |
-| 契约 §7 achievement（progress+badges 数组）+ flows §7.1（exp 两源/三属性/8 徽章/D2 阈值表） | 06-records-domain.md | T-062 成就成长 | ⏳ |
-| frontend §3.7 记录页/成就页（/achieve 路由；AC-011-2 隔离） | 06-records-domain.md | T-063 记录+成就页前端 | ⏳ |
-| AC-015-1/2、AC-011-1/2 异常分支 | 06-records-domain.md | T-064 记录域异常分支与单测 | ⏳ |
-| 契约 §7 /records/range（{period,from,to}→items+total） | 06-records-domain.md | T-065 趋势查询 | ⏳ |
-| constitution 门禁 | 06-records-domain.md | T-066 记录域红线自检 | ⏳ |
+| 契约 §7 records（day/week/month/year；#31 唯一码）+ domain learning_record 五字段 | 06-records-domain.md | T-061 记录 upsert 与查询 API | ✅ |
+| 契约 §7 achievement（progress+badges 数组）+ flows §7.1（exp 两源/三属性/8 徽章/D2 阈值表） | 06-records-domain.md | T-062 成就成长 | ✅ |
+| frontend §3.7 记录页/成就页（/achieve 路由；AC-011-2 隔离） | 06-records-domain.md | T-063 记录+成就页前端 | ✅ |
+| AC-015-1/2、AC-011-1/2 异常分支 | 06-records-domain.md | T-064 记录域异常分支与单测 | ✅ |
+| 契约 §7 /records/range（{period,from,to}→items+total） | 06-records-domain.md | T-065 趋势查询 | ✅ |
+| constitution 门禁 | 06-records-domain.md | T-066 记录域红线自检 | ✅ |
 | flows §8 九档基线 5m→30d + domain review_task 列集 | 07-review-domain.md | T-071 复习任务生成 | ⏳ |
 | ops §3 review_dispatch job（5min 扫描 lp→需复习+通知） | 07-review-domain.md | T-072 到期派发 job | ⏳ |
 | 契约 §8 complete（self_report；AI 判 kept/decayed；ai_adjust 0.5~2.0） | 07-review-domain.md | T-073 复习完成与微调（决策点⑦'） | ⏳ |

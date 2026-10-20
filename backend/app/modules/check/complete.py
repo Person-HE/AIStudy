@@ -35,6 +35,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.hooks import emit_check_complete, emit_check_mastered
+from app.modules.achievement.service import grant_mastered_exp
 from app.core.status_machine import update_lp_status
 from app.modules.check.schema import JudgeResult, JudgeSignals
 
@@ -203,6 +204,11 @@ async def complete_check(check_id: int, final_answer: Optional[str]) -> dict[str
         else:
             await update_lp_status(row["lp_id"], "未学")  # 边 ④（AC-009-2 回流）
             lp_status = "未学"
+
+    # T-062 rule 4：exp 成长账——学习 tx 已提交后补（学习/成长 tx 分离；
+    # exp 失败仅记日志不连坐 mastered 状态，grant_mastered_exp 内部托底）。
+    if lp_status == "已掌握":
+        await grant_mastered_exp({"lp_id": row["lp_id"]})
 
     return {
         "check_id": check_id,

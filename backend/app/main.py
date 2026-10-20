@@ -68,6 +68,7 @@ from app.modules.plans.router import router as plans_router  # noqa: E402  # T-0
 from app.modules.points.router import router as points_router  # noqa: E402  # T-026：points/complete
 from app.modules.check.router import router as check_router  # noqa: E402  # T-051：检域开检
 from app.modules.records.router import router as records_router  # noqa: E402  # T-061：记录聚合
+from app.modules.achievement.router import router as achievement_router  # noqa: E402  # T-062：成就
 from app.modules.kbs.router import router as kbs_router  # noqa: E402  # T-031：知识库 CRUD
 from app.modules.files.router import router as files_router  # noqa: E402  # T-042：媒体文件下载（契约外 +1=55 登记）
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
@@ -85,6 +86,7 @@ api_router.include_router(plans_router)
 api_router.include_router(points_router)
 api_router.include_router(check_router)
 api_router.include_router(records_router)
+api_router.include_router(achievement_router)
 api_router.include_router(kbs_router)
 api_router.include_router(files_router)
 

@@ -1,0 +1,14 @@
+{
+  "_doc": "security-design §3.1 采集白名单（唯一允许进入 meta 的键，按 event_type 分键）+ §3.2 禁键（大小写不敏感匹配）。backend/app/modules/events 与 frontend/src/services/tracker 双端共享同一份（T-081/T-084），改值走台账路径。",
+  "forbidden_keys": ["value", "text", "input", "keystroke", "clipboard", "password", "content"],
+  "allowed": {
+    "click": ["x", "y", "target_tag"],
+    "dwell": ["duration_ms"],
+    "scroll": ["scroll_ratio"],
+    "page_view": ["from"],
+    "focus_loss": ["duration_ms", "trigger"],
+    "focus_gain": ["duration_ms", "trigger"],
+    "idle_tick": ["duration_ms", "trigger"],
+    "intervention": ["intervention_id", "correct", "game_type"]
+  }
+}

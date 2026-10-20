@@ -61,6 +61,9 @@ NOTIFY_DAILY_TOTAL_MAX: Final[int] = 4             # 每日站内+Push 合计 �
 
 # ---------- 事件批次与上传（ops §2） ----------
 EVENT_BATCH_MAX: Final[int] = 200                  # 单批事件上限 200 条/批
+EVENT_TS_WINDOW_S: Final[int] = 3600               # T-081 rule 2c：ts 超出 now±1h → 丢弃计 dropped
+EVENT_META_VALUE_MAX: Final[int] = 500             # T-081 rule 2d：meta 值长度 ≤500 字符
+EVENT_DEDUP_WINDOW_S: Final[int] = 24 * 3600       # T-081 rule 4：batch_id 幂等窗口（契约 §13）
 FRONT_FLUSH_INTERVAL_MS: Final[int] = 5_000        # 前端 5s 一发
 FRONT_FLUSH_SIZE: Final[int] = 20                  # 或 20 条一发
 PDF_MAX_BYTES: Final[int] = 20 * 1024 * 1024       # PDF ≤20MB（error #15 FILE_TOO_LARGE）

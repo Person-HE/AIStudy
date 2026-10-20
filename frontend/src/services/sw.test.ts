@@ -62,6 +62,20 @@ it("push：title/body/biz_ref 从 payload → showNotification(data.biz_ref)", a
   });
 });
 
+it("push：T-093 载荷 url 键优先（遗留 biz_ref 兼容）", async () => {
+  const push = handlers.get("push")!;
+  const p: Promise<unknown>[] = [];
+  push({
+    data: { json: () => ({ title: "讲解视频就绪", body: "打开学习页可播放", url: "/learn/33" }) },
+    waitUntil: (pr: Promise<unknown>) => p.push(pr),
+  } as never);
+  await Promise.all(p);
+  expect(showNotification).toHaveBeenCalledWith("讲解视频就绪", {
+    body: "打开学习页可播放",
+    data: { biz_ref: "/learn/33" },
+  });
+});
+
 it("push：坏 JSON payload 回落 text，标题用默认「AI 全程伴学」", async () => {
   const push = handlers.get("push")!;
   const p: Promise<unknown>[] = [];

@@ -19,7 +19,8 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// push 事件 → notification：title/body 从 payload（契约 §10 通知体），biz_ref 挂 data 供点击导航
+// push 事件 → notification：title/body 从 payload（契约 §10 通知体 = {title, body, url}，T-093），
+// url=biz_ref 路由映射；遗留载荷 biz_ref 键继续兼容，坏 JSON 回落 text+默认标题。
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
@@ -27,9 +28,10 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { title: DEFAULT_TITLE, body: event.data ? event.data.text() : "" };
   }
-  const { title = DEFAULT_TITLE, body = "", biz_ref = "/" } = payload;
+  const { title = DEFAULT_TITLE, body = "" } = payload;
+  const target = payload.url || payload.biz_ref || "/";
   event.waitUntil(
-    self.registration.showNotification(title, { body, data: { biz_ref } }),
+    self.registration.showNotification(title, { body, data: { biz_ref: target } }),
   );
 });
 

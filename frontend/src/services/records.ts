@@ -95,20 +95,26 @@ export interface RecordsState {
   period: PeriodType;
   record: RecordBody | null;
   loading: boolean;
+  errorCode: string; // 查询失败码（AC-015-2 空数据走 record=null 由页面 EmptyState 承担）
 }
 
 export function createRecordsBoard(inject: RecordsDeps = defaultDeps, base: Date = new Date()) {
   const deps = inject;
-  const state = reactive<RecordsState>({ period: "day", record: null, loading: false });
+  const state = reactive<RecordsState>({ period: "day", record: null, loading: false, errorCode: "" });
 
   async function selectPeriod(period: PeriodType, at: Date = base): Promise<void> {
     state.period = period;
     state.loading = true;
+    state.errorCode = "";
     try {
       state.record = (await deps.get("/api/v1/records", {
         period,
         value: periodValue(period, at),
       })) as RecordBody;
+    } catch (e) {
+      const err = e as { code?: string };
+      state.errorCode = err.code || "NETWORK_OFFLINE";
+      state.record = null; // 零假数据：失败期不留旧期数据
     } finally {
       state.loading = false;
     }

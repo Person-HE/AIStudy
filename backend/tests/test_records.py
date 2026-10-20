@@ -109,6 +109,48 @@ def test_records_endpoint_invalid_and_empty(client):
 # --------------------------------------------------------------------------- #
 
 
+async def test_ac015_1_accumulate_visible(db_conn, monkeypatch: pytest.MonkeyPatch):
+    """AC-015-1：正常累计可见——bump 后从查询面（get_record）读出累计五指标。"""
+    monkeypatch.setattr(records_service, "_cst_now", _cst_fixed)
+    async with db.tx():
+        await records_service.on_check_complete({})
+    async with db.tx():
+        await records_service.on_check_complete({})
+    async with db.tx():
+        await records_service.on_check_mastered({"lp_id": 1, "lp_title": "demo"})
+    async with db.tx():
+        await records_service.on_lp_completed({"lp_id": 1, "minutes": 9})
+
+    expected = _expected_periods()
+    for period, value in expected.items():
+        out = await records_service.get_record(period, value)
+        assert out["period_value"] == value
+        assert out["points_mastered"] == 1
+        assert out["checks_done"] == 2
+        assert out["study_minutes"] == 9
+        assert out["check_pass_rate"] == pytest.approx(1 / 2)
+        assert out["status_snapshot"] == {
+            "points_mastered": 1,
+            "checks_done": 2,
+            "study_minutes": 9,
+            "recent_mastered": [{"lp_id": 1, "title": "demo"}],
+        }
+
+
+async def test_domain_400_code_only_period_invalid():
+    """AC-015/B27④：记录域唯一 400 码=#31——服务源内 AppError 扫描（码集断言）。"""
+    import re
+    from pathlib import Path
+
+    base = Path(records_service.__file__).parent
+    codes: set[str] = set()
+    for src_file in (base / "service.py", base / "router.py"):
+        text = src_file.read_text(encoding="utf-8")
+        codes.update(re.findall(r"AppError\(\s*ErrorCode\.([A-Z_]+)", text))
+        codes.update(re.findall(r'AppError\(\s*"([A-Z_]+)"', text))
+    assert codes == {"RECORD_PERIOD_INVALID"}
+
+
 async def test_bump_upsert_merges_and_rate(db_conn, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(records_service, "_cst_now", _cst_fixed)
 

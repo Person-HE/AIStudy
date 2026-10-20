@@ -269,6 +269,24 @@ export function reportFocusOverlayDismiss(
   store.clearFocusOverlay();
 }
 
+/** 游戏完成态回执（T-086 rule 2/3）：intervention 事件 {intervention_id, correct, game_type}
+ * → 服务端 resolved=1；correct=null（60s 超局）时缺省 correct 键；不加经验/徽章。
+ * store 态仍锁定同一 intervention 时才回传（幂等——×/CTA 抢先 dismiss 后不再重复报）。 */
+export function reportFocusGameDone(
+  store: FocusStoreLike,
+  overlay: { interventionId: number; game?: { game_type: "quiz_fruit" | "match"; payload: unknown } },
+  correct: boolean | null,
+  report: (eventType: string, meta: Record<string, unknown>) => void = track,
+): void {
+  const current = store.focusOverlay;
+  if (current === null || current.interventionId !== overlay.interventionId) return; // 幂等守卫
+  const meta: Record<string, unknown> = { intervention_id: overlay.interventionId };
+  if (correct !== null) meta.correct = correct;
+  if (overlay.game !== undefined) meta.game_type = overlay.game.game_type;
+  report("intervention", meta); // §9 回执（meta 白名单键 correct/game_type）→ 服务端 resolved=1
+  store.clearFocusOverlay();
+}
+
 // —— App 启动挂载的单例（T-011 规则 3）；agent 挂载于 mountWatchdog ——
 // session store 经动态导入（api.ts 模块期读 window；本文件要求可在无窗环境纯逻辑可测）
 const defaultWatchdog = createWatchdog();

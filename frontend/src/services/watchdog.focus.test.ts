@@ -5,6 +5,7 @@ import {
   createFocusAgent,
   FOCUS_LOCAL_HINT_TEXT,
   postFocus,
+  reportFocusGameDone,
   reportFocusOverlayDismiss,
   type FocusResp,
   type FocusStoreLike,
@@ -280,4 +281,62 @@ it("postFocus（生产实现）：ok 原样返回；!ok 与网络失败均返回
   } finally {
     globalThis.fetch = orig as never;
   }
+});
+
+// —— T-086 游戏完成态回执 ——
+it("game done：作答正确→intervention 回执 {intervention_id, correct, game_type} + 清 overlay 态", () => {
+  const h = makeHarness();
+  h.store.showFocusOverlay({
+    kind: "minigame",
+    text: "t",
+    interventionId: 5,
+    game: {
+      game_type: "quiz_fruit",
+      payload: { question: "q", options: ["a", "b"], answer_index: 1 },
+    },
+  });
+  reportFocusGameDone(h.store, h.store.focusOverlay!, true, (eventType, meta) => {
+    h.trackCalls.push({ eventType, meta });
+  });
+  expect(h.trackCalls).toEqual([
+    {
+      eventType: "intervention",
+      meta: { intervention_id: 5, correct: true, game_type: "quiz_fruit" },
+    },
+  ]);
+  expect(h.store.focusOverlay).toBeNull(); // 玩完自动 dismiss（回执即 intervention 事件）
+});
+
+it("game done：correct=null（60s 超局）→回执缺省 correct 键（服务端仍 resolved=1）", () => {
+  const h = makeHarness();
+  h.store.showFocusOverlay({
+    kind: "match",
+    text: "t",
+    interventionId: 6,
+    game: { game_type: "match", payload: { question: "q", options: ["a"], answer_index: 0 } },
+  });
+  reportFocusGameDone(h.store, h.store.focusOverlay!, null, (eventType, meta) => {
+    h.trackCalls.push({ eventType, meta });
+  });
+  expect(h.trackCalls).toEqual([
+    { eventType: "intervention", meta: { intervention_id: 6, game_type: "match" } },
+  ]);
+  expect(h.store.focusOverlay).toBeNull();
+});
+
+it("game done：popup 无 game→无 game_type 键；overlay 已清/错位→不重复回执（幂等）", () => {
+  const h = makeHarness();
+  h.store.showFocusOverlay({ kind: "popup", text: "t", interventionId: 7 });
+  reportFocusGameDone(h.store, h.store.focusOverlay!, false, (eventType, meta) => {
+    h.trackCalls.push({ eventType, meta });
+  });
+  expect(h.trackCalls).toEqual([
+    { eventType: "intervention", meta: { intervention_id: 7, correct: false } },
+  ]);
+  expect(h.store.focusOverlay).toBeNull();
+  // 幂等守卫：第二次（overlay 已清）不产事件
+  reportFocusGameDone(h.store, { interventionId: 7 }, false, (eventType, meta) => {
+    h.trackCalls.push({ eventType, meta });
+  });
+  expect(h.trackCalls).toHaveLength(1);
 });

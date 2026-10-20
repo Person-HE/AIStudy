@@ -14,7 +14,7 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
 
 <template>
   <div class="focus-overlay" role="dialog" aria-modal="true">
-    <div class="overlay-card">
+    <div v-if="!playing" class="overlay-card">
       <button class="overlay-close" type="button" aria-label="关闭并回执" @click="emit('dismiss')">
         ×
       </button>
@@ -28,7 +28,9 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
         <button class="cta-play" type="button" @click="emit('play')">玩个小游戏</button>
       </div>
     </div>
-    <p v-if="playing" class="overlay-playing">游戏面板加载中…</p>
+    <div v-else class="overlay-panel">
+      <slot name="panel" />
+    </div>
   </div>
 </template>
 
@@ -94,8 +96,11 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
   padding: 8px 14px;
   cursor: pointer;
 }
-.overlay-playing {
-  position: fixed;
-  color: #fff;
+.overlay-panel {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 460px;
 }
 </style>

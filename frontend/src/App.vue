@@ -9,6 +9,7 @@ import OfflineBanner from "./components/common/OfflineBanner.vue";
 import ToastHost from "./components/common/ToastHost.vue";
 import FocusToast from "./components/monitoring/FocusToast.vue";
 import FocusOverlay from "./components/monitoring/FocusOverlay.vue";
+import RecallPanel from "./components/monitoring/RecallPanel.vue";
 import { NAV_ITEMS } from "./router";
 import { useNoticeStore } from "./stores/notice";
 import { useSessionStore } from "./stores/session";
@@ -17,7 +18,7 @@ import { reportFocusOverlayDismiss } from "./services/watchdog";
 const notice = useNoticeStore();
 const session = useSessionStore();
 
-// T-085：介入 overlay 的「玩个小游戏」挂载位（T-086 RecallPanel 消费 overlay.game）
+// T-085/T-086：介入 overlay 的「玩个小游戏」→ RecallPanel（消费 focus 响应 game 字段）
 const overlayPlaying = ref(false);
 
 onMounted(() => {
@@ -32,8 +33,12 @@ function onOverlayDismiss() {
 }
 
 function onOverlayPlay() {
-  // 「玩个小游戏」→ 打开 T-086 拉回面板（消费响应 game 字段）；面板接线在该任务承接
+  // 「玩个小游戏」→ 打开 T-086 拉回面板（RecallPanel 内部完成作答回执与自动 dismiss）
   overlayPlaying.value = true;
+}
+
+function onRecallDone() {
+  overlayPlaying.value = false; // 60s 超局 或 作答反馈后自动收（回执由 reportFocusGameDone 承接）
 }
 
 function goNotice() {
@@ -82,7 +87,11 @@ function goNotice() {
       :playing="overlayPlaying"
       @dismiss="onOverlayDismiss"
       @play="onOverlayPlay"
-    />
+    >
+      <template #panel>
+        <RecallPanel v-if="overlayPlaying" :overlay="session.focusOverlay" @done="onRecallDone" />
+      </template>
+    </FocusOverlay>
 
     <ToastHost />
   </div>

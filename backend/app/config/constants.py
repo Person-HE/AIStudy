@@ -25,6 +25,18 @@ FORGET_BASELINE_SECONDS: Final[tuple[int, ...]] = (
     30 * 86400,       # 30d（封顶）
 )
 FORGET_CAP_SECONDS: Final[int] = 30 * 86400  # 封顶循环 30d
+# T-071：档位标签与 FORGET_BASELINE_SECONDS 逐位 1:1 对齐（review_task.baseline_interval 列）。
+FORGET_BASELINE_LABELS: Final[tuple[str, ...]] = (
+    "5m",
+    "30m",
+    "12h",
+    "1d",
+    "2d",
+    "4d",
+    "7d",
+    "15d",
+    "30d",
+)
 
 # AI 微调系数输出域（PRD §5.4，由 ai_core 决定；契约层校验用）
 AI_ADJUST_MIN: Final[float] = 0.5

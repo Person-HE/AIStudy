@@ -103,14 +103,14 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §8 reviews?due= + upcoming {items} | 07-review-domain.md | T-074 复习查询 API | ✅ |
 | frontend §3.8 复习页 | 07-review-domain.md | T-075 复习页前端 | ✅ |
 | AC-014-1/2 + constitution 门禁 | 07-review-domain.md | T-076 复习域异常分支+红线自检 | ✅ |
-| 契约 §9 events/batch（8 类事件/白名单/202 dropped/batch_id 去重） | 08-monitoring-domain.md | T-081 事件上报 API 与校验 | ⏳ |
-| 契约 §9 POST /monitoring/focus（action 四值+intervention_id=D4+game payload） | 08-monitoring-domain.md | T-082 失焦决策 API（决策点⑧） | ⏳ |
-| 契约 §9 GET /monitoring/status 只读下发 | 08-monitoring-domain.md | T-083 监测参数只读下发 | ⏳ |
-| frontend §6 tracker 全量（8 类事件） | 08-monitoring-domain.md | T-084 tracker 全量实现 | ⏳ |
-| frontend §6 watchdog（3min/5min/切走）+ FocusToast/Overlay（intervention_id 消费） | 08-monitoring-domain.md | T-085 watchdog 与介入 UI | ⏳ |
-| 契约 §9 game payload 复用为拉回（回执 meta.correct） | 08-monitoring-domain.md | T-086 知识化微游戏拉回 | ⏳ |
-| AC-013-1/2 异常分支（#34/#35/#36） | 08-monitoring-domain.md | T-087 监测域异常分支与单测 | ⏳ |
-| constitution 门禁（采集/参数红线） | 08-monitoring-domain.md | T-088 监测域红线自检 | ⏳ |
+| 契约 §9 events/batch（8 类事件/白名单/202 dropped/batch_id 去重） | 08-monitoring-domain.md | T-081 事件上报 API 与校验 | ✅ |
+| 契约 §9 POST /monitoring/focus（action 四值+intervention_id=D4+game payload） | 08-monitoring-domain.md | T-082 失焦决策 API（决策点⑧） | ✅ |
+| 契约 §9 GET /monitoring/status 只读下发 | 08-monitoring-domain.md | T-083 监测参数只读下发 | ✅ |
+| frontend §6 tracker 全量（8 类事件） | 08-monitoring-domain.md | T-084 tracker 全量实现 | ✅ |
+| frontend §6 watchdog（3min/5min/切走）+ FocusToast/Overlay（intervention_id 消费） | 08-monitoring-domain.md | T-085 watchdog 与介入 UI | ✅ |
+| 契约 §9 game payload 复用为拉回（回执 meta.correct） | 08-monitoring-domain.md | T-086 知识化微游戏拉回 | ✅ |
+| AC-013-1/2 异常分支（#34/#35/#36） | 08-monitoring-domain.md | T-087 监测域异常分支与单测 | ✅ |
+| constitution 门禁（采集/参数红线） | 08-monitoring-domain.md | T-088 监测域红线自检 | ✅ |
 | 契约 §10 notifications（status 过滤；无 read-all） | 09-notifications-domain.md | T-091 站内通知 API | ⏳ |
 | ops §3 notice_dispatch（每分钟 tick；D3：10:00/20:00 督学 ≤4 条） | 09-notifications-domain.md | T-092 提醒派发 job | ⏳ |
 | 契约 §10 push 订阅/DELETE 退订/POST test（#37/#38） | 09-notifications-domain.md | T-093 Web Push 全链路 | ⏳ |

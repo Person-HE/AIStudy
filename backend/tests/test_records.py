@@ -137,8 +137,9 @@ async def test_ac015_1_accumulate_visible(db_conn, monkeypatch: pytest.MonkeyPat
         }
 
 
-async def test_domain_400_code_only_period_invalid():
-    """AC-015/B27④：记录域唯一 400 码=#31——服务源内 AppError 扫描（码集断言）。"""
+async def test_domain_error_code_surface():
+    """AC-015/B27④：记录域 AppError 码收口——#31(RECORD_PERIOD_INVALID)=唯一 400；
+    range 面新增 #1(VALIDATION_ERROR)=422（T-065）；码表静态映射逐值断言。"""
     import re
     from pathlib import Path
 
@@ -148,7 +149,92 @@ async def test_domain_400_code_only_period_invalid():
         text = src_file.read_text(encoding="utf-8")
         codes.update(re.findall(r"AppError\(\s*ErrorCode\.([A-Z_]+)", text))
         codes.update(re.findall(r'AppError\(\s*"([A-Z_]+)"', text))
-    assert codes == {"RECORD_PERIOD_INVALID"}
+    assert codes == {"RECORD_PERIOD_INVALID", "VALIDATION_ERROR"}
+    assert ErrorCode.RECORD_PERIOD_INVALID.value[:2] == (31, 400)  # #31 唯一 400 码
+    assert ErrorCode.VALIDATION_ERROR.value[:2] == (1, 422)  # #1
+
+
+
+# --------------------------------------------------------------------------- #
+# T-065：range 趋势查询（契约 §7；缺期补 0 行；判定口径含端点）
+# --------------------------------------------------------------------------- #
+
+
+async def test_range_45_days_zero_fill_and_items_total(db_conn, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(records_service, "_cst_now", _cst_fixed)
+    async with db.tx():
+        await records_service.on_check_mastered({"lp_id": 1, "lp_title": "demo"})
+
+    out = await records_service.get_range("day", "2026-09-05", "2026-10-19")
+    assert set(out.keys()) == {"items", "total"}  # 验收：响应含 items/total 两键
+    items = out["items"]
+    assert len(items) == 45  # 验收：45 天跨度返回 45 items
+    assert items[0]["period_value"] == "2026-09-05"
+    assert items[-1]["period_value"] == "2026-10-19"
+    hit = items[-1]
+    assert hit["points_mastered"] == 1
+    assert hit["status_snapshot"]["recent_mastered"] == [{"lp_id": 1, "title": "demo"}]
+    assert hit["updated_at"] is not None
+    for r in items[:-1]:  # 缺期补 0 行（含端点）
+        assert r["points_mastered"] == 0
+        assert r["checks_done"] == 0
+        assert r["status_snapshot"] == {}
+        assert r["updated_at"] is None
+    total = out["total"]
+    assert total["period_value"] == "2026-09-05~2026-10-19"
+    assert total["points_mastered"] == 1 and total["checks_done"] == 0
+    assert total["check_pass_rate"] == 0
+    assert total["study_minutes"] == 0
+
+
+async def test_range_x_response_shape_on_empty(db_conn):
+    out = await records_service.get_range("week", "2026-W30", "2026-W33")
+    assert set(out.keys()) == {"items", "total"}
+    assert [r["period_value"] for r in out["items"]] == [
+        "2026-W30",
+        "2026-W31",
+        "2026-W32",
+        "2026-W33",
+    ]
+    assert out["total"]["points_mastered"] == 0
+    assert out["total"]["check_pass_rate"] == 0
+
+
+@pytest.mark.parametrize(
+    "period,from_v,to_v,span",
+    [
+        ("day", "2026-09-01", "2026-12-02", 93),  # >92 点（验收 93 点）
+        ("day", "2026-10-19", "2026-09-01", None),  # from > to
+        ("day", "2026-09", "2026-10-02", None),  # from 格式非法
+        ("week", "2026-W10", "2027-W53", None),  # to=不存在 ISO 周（2027 非跨年周）
+        ("month", "2020-01", "2027-09", 93),  # 93 个月 >92
+        ("year", "1000", "9999", 9000),  # 9000 年 >92
+    ],
+)
+async def test_range_invalid_422_1(db_conn, period, from_v, to_v, span):
+    with pytest.raises(AppError) as ei:
+        await records_service.get_range(period, from_v, to_v)
+    assert ei.value.code == ErrorCode.VALIDATION_ERROR  # #1（RANGE_TOO_LARGE 收编）
+    assert ei.value.http_status == 422
+
+
+def test_range_endpoint_shape_and_invalid(client):
+    r = client.get(
+        "/api/v1/records/range",
+        params={"period": "day", "from": "2026-10-05", "to": "2026-10-08"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body.keys()) == {"items", "total"}
+    assert len(body["items"]) == 4
+    assert body["total"]["period_value"] == "2026-10-05~2026-10-08"
+
+    r2 = client.get(
+        "/api/v1/records/range",
+        params={"period": "day", "from": "2026-10-08", "to": "2026-10-05"},
+    )
+    assert r2.status_code == 422  # from>to（rule 3）
+    assert r2.json()["code"] == "VALIDATION_ERROR"
 
 
 async def test_bump_upsert_merges_and_rate(db_conn, monkeypatch: pytest.MonkeyPatch):

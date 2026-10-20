@@ -18,9 +18,10 @@ type RecordsMod = {
   periodValue: (period: string, d: Date) => string;
   PERIOD_TABS: { key: string; label: string }[];
   createRecordsBoard: (inject?: unknown, base?: Date) => {
-    state: { period: string; record: unknown; loading: boolean };
+    state: { period: string; record: unknown; loading: boolean; errorCode: string; trend: unknown[] };
     selectPeriod: (period: string, at?: Date) => Promise<void>;
-    loadRange: (from: Date, to: Date) => Promise<unknown>;
+    loadRange: (period: string, from: Date, to: Date) => Promise<unknown>;
+    loadTrend: (at?: Date) => Promise<void>;
   };
   createAchievement: (inject?: unknown) => {
     state: {
@@ -103,7 +104,7 @@ it("tab 切换：周=base 2026-10-19 → value=2026-W43", async () => {
   expect(calls[0]?.params).toEqual({ period: "week", value: "2026-W43" });
 });
 
-it("loadRange：GET /records/range?period=day&from&to（接线由 T-065 调用）", async () => {
+it("loadRange：GET /records/range?period&from&to（T-065 契约）", async () => {
   const { createRecordsBoard } = await load();
   const calls: { path: string; params?: Record<string, string | number> }[] = [];
   const board = createRecordsBoard({
@@ -112,9 +113,32 @@ it("loadRange：GET /records/range?period=day&from&to（接线由 T-065 调用�
       return { items: [], total: null };
     },
   });
-  await board.loadRange(new Date(2026, 8, 19), new Date(2026, 9, 19));
+  await board.loadRange("day", new Date(2026, 8, 19), new Date(2026, 9, 19));
   expect(calls[0]?.path).toBe("/api/v1/records/range");
   expect(calls[0]?.params).toEqual({ period: "day", from: "2026-09-19", to: "2026-10-19" });
+});
+
+it("loadTrend：最近 14 天 day 粒度序列（月跨补零行，缺期=0）", async () => {
+  const { createRecordsBoard } = await load();
+  const calls: { path: string; params?: Record<string, string | number> }[] = [];
+  const board = createRecordsBoard(
+    {
+      get: async (path: string, params?: Record<string, string | number>) => {
+        calls.push({ path, params });
+        const from = String(params?.from ?? "");
+        const to = String(params?.to ?? "");
+        // 从 from..to 逐日生成 items（仅端点带数据，其余 0——后端合同为缺期补 0）
+        return {
+          items: [{ period_value: from, study_minutes: 12 }, { period_value: to, study_minutes: 25 }],
+          total: { points_mastered: 0 },
+        };
+      },
+    },
+    new Date(2026, 9, 19),
+  );
+  await board.loadTrend();
+  expect(calls[0]?.params).toEqual({ period: "day", from: "2026-10-06", to: "2026-10-19" });
+  expect(board.state.trend).toEqual([{ label: "10/06", value: 12 }, { label: "10/19", value: 25 }]);
 });
 
 it("achievement load：字段全映射（level/exp/attributes/badges/progress）", async () => {

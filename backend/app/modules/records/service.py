@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Final, Mapping
 
 from zoneinfo import ZoneInfo
@@ -200,3 +200,129 @@ async def get_record(period: str, value: str) -> dict[str, Any]:
         "status_snapshot": snapshot,
         "updated_at": row["updated_at"],
     }
+
+
+# --------------------------------------------------------------------------- #
+# range 趋势查询（T-065，契约 §7）：GET /records/range?period&from&to
+# - from/to 格式随 period（同 #31 正则），非法或 from>to → 422 #1（VALIDATION_ERROR）
+# - 带 period_type=week 的不存在 ISO 周（如 2027-W53）→ 422 #1（格式非法）
+# - 跨度（含端点期数）>92 → 422 #1（RANGE_TOO_LARGE 复用 B13#18 收编为 details.range_too_large）
+# - 缺期补 0 行（含端点）；total=跨度内合计（rate 重算），响应恒含 items/total 两键
+# --------------------------------------------------------------------------- #
+
+_RANGE_MAX_SPAN: Final[int] = 92
+
+
+def _invalid_range(field: str, **details: Any) -> AppError:
+    return AppError(
+        ErrorCode.VALIDATION_ERROR, details={"field": field, "part": "range", **details}
+    )
+
+
+def _parse_range_label(period: str, value: str) -> tuple[int, ...] | None:
+    """from/to 标签解析；正则外形态或不存在 ISO 周 → None（422 #1）。"""
+    if not _PERIOD_VALUE_RES[period].match(value):
+        return None
+    if period == "day":
+        return tuple(map(int, value.split("-")))
+    if period == "week":
+        y, w = value.split("-W")
+        year, week = int(y), int(w)
+        try:
+            date.fromisocalendar(year, week, 1)  # 不存在的 ISO 周 → ValueError
+        except ValueError:
+            return None
+        return (year, week)
+    if period == "month":
+        y, m = value.split("-")
+        return (int(y), int(m))
+    return (int(value),)
+
+
+def _enumerate_range(period: str, from_value: str, to_value: str) -> list[str]:
+    """含端点期值序列（升序）；from>to / 跨度>92 / 非法标签 → 422 #1。"""
+    mf = _parse_range_label(period, from_value)
+    mt = _parse_range_label(period, to_value)
+    if mf is None or mt is None:
+        raise _invalid_range("from" if mf is None else "to")
+    if mf > mt:
+        raise _invalid_range("range", reason="from_greater_than_to")
+    if period == "day":
+        d0 = date(mf[0], mf[1], mf[2])
+        d1 = date(mt[0], mt[1], mt[2])
+        span = (d1 - d0).days + 1
+        if span > _RANGE_MAX_SPAN:
+            raise _invalid_range("range", span=span, max_span=_RANGE_MAX_SPAN)
+        return [
+            (d0 + timedelta(days=i)).isoformat() for i in range(span)
+        ]
+    if period == "week":
+        w0 = date.fromisocalendar(mf[0], mf[1], 1)
+        w1 = date.fromisocalendar(mt[0], mt[1], 1)
+        span = (w1 - w0).days // 7 + 1
+        if span > _RANGE_MAX_SPAN:
+            raise _invalid_range("range", span=span, max_span=_RANGE_MAX_SPAN)
+        out = []
+        for i in range(span):
+            iso = (w0 + timedelta(days=7 * i)).isocalendar()
+            out.append(f"{iso.year}-W{iso.week:02d}")
+        return out
+    if period == "month":
+        idx0, idx1 = mf[0] * 12 + mf[1], mt[0] * 12 + mt[1]
+        span = idx1 - idx0 + 1
+        if span > _RANGE_MAX_SPAN:
+            raise _invalid_range("range", span=span, max_span=_RANGE_MAX_SPAN)
+        return [f"{(idx0 + i) // 12}-{(idx0 + i) % 12:02d}" for i in range(span)]
+    span = mt[0] - mf[0] + 1
+    if span > _RANGE_MAX_SPAN:
+        raise _invalid_range("range", span=span, max_span=_RANGE_MAX_SPAN)
+    return [str(y) for y in range(mf[0], mt[0] + 1)]
+
+
+async def get_range(period: str, from_value: str, to_value: str) -> dict[str, Any]:
+    """GET /records/range（契约 §7）：{items:[单期结构…], total:{…}}；缺期补 0 行。"""
+    labels = _enumerate_range(period, from_value, to_value)
+    placeholders = ", ".join(f":v{i}" for i in range(len(labels)))
+    params: dict[str, Any] = {"pt": period, **{f"v{i}": v for i, v in enumerate(labels)}}
+    rows = await db.q(
+        f"SELECT period_value, points_mastered, checks_done, check_pass_rate, "
+        f"study_minutes, status_snapshot, updated_at FROM learning_record "
+        f"WHERE user_id = :user_id AND period_type = :pt AND period_value IN ({placeholders}) "
+        f"AND deleted_at IS NULL",
+        params,
+    )
+    by_value = {r["period_value"]: r for r in rows}
+    items: list[dict[str, Any]] = []
+    pm_total = cd_total = sm_total = 0
+    for label in labels:
+        row = by_value.get(label)
+        snapshot = _parse_snapshot(row["status_snapshot"]) if row else {}
+        pm = int(row["points_mastered"]) if row else 0
+        cd = int(row["checks_done"]) if row else 0
+        sm = int(row["study_minutes"]) if row else 0
+        pm_total += pm
+        cd_total += cd
+        sm_total += sm
+        items.append(
+            {
+                "period_type": period,
+                "period_value": label,
+                "points_mastered": pm,
+                "checks_done": cd,
+                "check_pass_rate": float(row["check_pass_rate"]) if row else 0.0,
+                "study_minutes": sm,
+                "status_snapshot": snapshot,
+                "updated_at": row["updated_at"] if row else None,
+            }
+        )
+    total = {
+        "period_type": period,
+        "period_value": f"{from_value}~{to_value}",
+        "points_mastered": pm_total,
+        "checks_done": cd_total,
+        "check_pass_rate": round(pm_total / cd_total, 4) if cd_total > 0 else 0.0,
+        "study_minutes": sm_total,
+        "status_snapshot": {},
+        "updated_at": None,
+    }
+    return {"items": items, "total": total}

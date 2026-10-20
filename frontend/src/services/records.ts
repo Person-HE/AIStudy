@@ -1,10 +1,11 @@
-// 记录/成就看板状态机（T-063；frontend-design §3.7、interaction-spec §7）。
+// 学习记录看板状态机（T-063/T-065；frontend-design §3.7、interaction-spec §7）。
 // 覆盖：周期 tab（日/周/月/年，无学期）→GET /records?period&value（上海口径值本地生成：
-// day ISO 日期 / week ISO 年-w（isocalendar 对齐后端））；四指标卡 + 趋势折线（range 数据
-// 由 T-065 range API 接入，本文件先留 loadRange 钩）+ 状态摘要卡（snapshot.recent_mastered
-// 跳 /learn/{lpId}）+ 空期 EmptyState（AC-015-2 全 0 不报错）。
+// day ISO 日期 / week ISO 年-w（isocalendar 对齐后端））；四指标卡 + 趋势折线：loadTrend
+// 取最近 14 天 day 粒度序列（range 契约缺期补 0行，跨度≤92）→ TrendLine 点集；
+// 状态摘要卡（snapshot.recent_mastered 跳 /learn/{lpId}）+ 空期 EmptyState
+// （AC-015-2 全 0 不报错）。
 // 成就侧：GET /achievement 形（level/exp/attributes/badges 字符串数组/progress）；
-// 新徽章/升级 toast=两次 load 差集（apply_exp 服务端发生，前端以返回差量监听触发）。
+// 新徽章/升级 toast=两次 load 差集（apply_exp 服务端发生，前端以后返回差量监听触发）。
 // 反焦虑红线：页面/文案不得出现「排名/超越/第一」类 PvP 词汇（T-063 验收 2 文本扫描）。
 import { reactive } from "vue";
 import { apiGet } from "./api";
@@ -96,11 +97,18 @@ export interface RecordsState {
   record: RecordBody | null;
   loading: boolean;
   errorCode: string; // 查询失败码（AC-015-2 空数据走 record=null 由页面 EmptyState 承担）
+  trend: { label: string; value: number }[]; // 趋势点集（loadTrend 填充，默认 day 粒度 14 天）
 }
 
 export function createRecordsBoard(inject: RecordsDeps = defaultDeps, base: Date = new Date()) {
   const deps = inject;
-  const state = reactive<RecordsState>({ period: "day", record: null, loading: false, errorCode: "" });
+  const state = reactive<RecordsState>({
+    period: "day",
+    record: null,
+    loading: false,
+    errorCode: "",
+    trend: [],
+  });
 
   async function selectPeriod(period: PeriodType, at: Date = base): Promise<void> {
     state.period = period;
@@ -120,15 +128,25 @@ export function createRecordsBoard(inject: RecordsDeps = defaultDeps, base: Date
     }
   }
 
-  async function loadRange(from: Date, to: Date): Promise<RangeBody> {
+  async function loadRange(period: PeriodType, from: Date, to: Date): Promise<RangeBody> {
     return (await deps.get("/api/v1/records/range", {
-      period: "day",
-      from: periodValue("day", from),
-      to: periodValue("day", to),
+      period,
+      from: periodValue(period, from),
+      to: periodValue(period, to),
     })) as RangeBody;
   }
 
-  return { state, selectPeriod, loadRange };
+  /** 趋势=最近 14 天 day 粒度序列（契约 §7 range 体；缺期补 0 行直接入图，零假数据）。 */
+  async function loadTrend(at: Date = base): Promise<void> {
+    const from = new Date(at.getFullYear(), at.getMonth(), at.getDate() - 13);
+    const range = await loadRange("day", from, at);
+    state.trend = range.items.map((it) => ({
+      label: it.period_value.slice(5).replace("-", "/"), // MM/DD
+      value: it.study_minutes,
+    }));
+  }
+
+  return { state, selectPeriod, loadRange, loadTrend };
 }
 
 // --------------------------------------------------------------------------- //

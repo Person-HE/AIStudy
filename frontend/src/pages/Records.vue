@@ -37,6 +37,7 @@ function passRate(): string {
 
 onMounted(() => {
   board.selectPeriod(state.period);
+  board.loadTrend(); // 趋势=最近 14 天 day 粒度序列（T-065 range 契约，缺口补 0 行）
 });
 
 function onTab(key: PeriodType): void {
@@ -74,7 +75,7 @@ function onTab(key: PeriodType): void {
 
     <section class="trend-card k-card" data-testid="trend-card">
       <h2>趋势</h2>
-      <TrendLine :points="[]" />
+      <TrendLine :points="state.trend" />
     </section>
 
     <section

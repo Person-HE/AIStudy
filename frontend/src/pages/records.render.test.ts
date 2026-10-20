@@ -19,9 +19,12 @@ const boardSpy = {
     period: "day",
     record: null as Record<string, unknown> | null,
     loading: false,
+    errorCode: "",
+    trend: [] as { label: string; value: number }[],
   }),
   selectPeriod: vi.fn(async () => {}),
   loadRange: vi.fn(async () => ({ items: [], total: null })),
+  loadTrend: vi.fn(async () => {}),
 };
 
 vi.mock("../services/records", () => {
@@ -122,10 +125,23 @@ it("空期：全 0 + 无 recent → EmptyState「还没有学习记录 / 今天�
   expect(html).toContain("今天从一个知识点开始");
 });
 
-it("趋势卡空态占位（range 数据接线留 T-065）", async () => {
+it("趋势卡：loadTrend 点集渲染（study_minutes 序列，T-065 接线）", async () => {
   setRecord(FULL);
+  boardSpy.state.trend = [
+    { label: "10/15", value: 12 },
+    { label: "10/16", value: 0 },
+    { label: "10/17", value: 25 },
+  ];
   const html = await renderPage();
-  expect(html).toContain("趋势");
+  expect(html).toContain("10/15");
+  expect(html).toContain("10/17");
+  expect((html.match(/<polyline/g) ?? []).length).toBe(1); // 纯 SVG 折线一笔
+});
+
+it("趋势空态：无点集显示「暂无趋势数据」（零假数据）", async () => {
+  setRecord(FULL);
+  boardSpy.state.trend = [];
+  const html = await renderPage();
   expect(html).toContain("暂无趋势数据");
 });
 

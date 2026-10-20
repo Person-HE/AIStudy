@@ -14,6 +14,7 @@ from typing import Any, Awaitable, Callable
 
 from app.core import db
 from app.core.errors import AppError
+from app.core.notify import NOTIFY_JOB_DONE_TYPES, NOTIFY_JOB_FAIL_TYPES, notify_job_outcome
 from app.jobs import queue
 
 # 任务类型 → 处理函数（签名为 async def handler(job_id: int, payload: Any | None)）
@@ -42,7 +43,8 @@ async def _mark_done(job_id: int) -> None:
     )
 
 
-async def _mark_failed(job_id: int, exc: Exception) -> None:
+async def _mark_failed(job_id: int, exc: Exception) -> bool:
+    """落失败延迟或终态；返回 True=已置终态 failed（T-091 rule 4b 在此接线通知）。"""
     row = await db.q_one(
         "SELECT runs FROM job_task WHERE id=:jid AND user_id=:user_id", {"jid": job_id}
     )
@@ -58,7 +60,7 @@ async def _mark_failed(job_id: int, exc: Exception) -> None:
             "UPDATE job_task SET status='failed', last_error=:err WHERE id=:jid AND user_id=:user_id",
             {"err": err, "jid": job_id},
         )
-        return
+        return True
     delay = _BACKOFF_MIN.get(runs, 15)
     next_at = (datetime.now(timezone.utc) + timedelta(minutes=delay)).strftime(_ISO)
     await db.execute(
@@ -66,6 +68,7 @@ async def _mark_failed(job_id: int, exc: Exception) -> None:
         "WHERE id=:jid AND user_id=:user_id",
         {"nt": next_at, "err": err, "jid": job_id},
     )
+    return False
 
 
 async def _run_one(job: dict) -> None:
@@ -79,9 +82,13 @@ async def _run_one(job: dict) -> None:
             raise RuntimeError(f"未注册任务类型: {jtype}")
         await handler(job_id, payload)
     except Exception as exc:  # noqa: BLE001 — 任务失败需落库并重试/标记 failed
-        await _mark_failed(job_id, exc)
+        terminal = await _mark_failed(job_id, exc)
+        if terminal and jtype in NOTIFY_JOB_FAIL_TYPES:
+            await notify_job_outcome(jtype, payload, failed=True)  # T-091 rule 4b
     else:
         await _mark_done(job_id)
+        if jtype in NOTIFY_JOB_DONE_TYPES:
+            await notify_job_outcome(jtype, payload, failed=False)  # T-091 rule 4b
 
 
 async def run_worker(

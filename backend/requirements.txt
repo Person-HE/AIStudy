@@ -8,3 +8,5 @@ cryptography>=42,<44
 pypdf>=4,<7
 python-multipart>=0.0.9,<1
 tzdata>=2024.1
+pywebpush>=1.14,<2
+py-vapid>=1.8,<1.9

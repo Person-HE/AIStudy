@@ -17,6 +17,17 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime(_ISO)
 
 
+def _after_minutes(minutes: int) -> str:
+    from datetime import timedelta
+
+    return (datetime.now(timezone.utc) + timedelta(minutes=minutes)).strftime(_ISO)
+
+
+async def enqueue_scheduled_next(job_type: str, minutes: int, payload: object = None) -> int:
+    """调度类任务自续便捷（T-072 rule 1）：执行完再排自己 next_run_at=now+minutes。"""
+    return await enqueue(job_type, payload, next_run_at=_after_minutes(minutes))
+
+
 async def enqueue(job_type: str, payload: object = None, *, next_run_at: str | None = None) -> int:
     """入队一个任务，返回 job_id。payload 可为 dict（序列化为 JSON）或 None。"""
     payload_json = json.dumps(payload, ensure_ascii=False) if payload is not None else None
@@ -68,4 +79,4 @@ async def reset_runs(job_id: int, payload: object = None) -> int:
     return job_id
 
 
-__all__ = ["enqueue", "claim", "reset_runs"]
+__all__ = ["enqueue", "claim", "reset_runs", "enqueue_scheduled_next"]

@@ -127,7 +127,17 @@ async def _seed_pending_job(goal_id: int) -> int:
 
 
 def _count(client: TestClient, table: str) -> int:
-    rows = client.portal.call(db.admin_q, f"SELECT COUNT(*) AS n FROM {table} WHERE user_id = 1", ())
+    where = "user_id = 1"
+    params: tuple = ()
+    if table == "job_task":
+        # T-072 起调度类任务（review_dispatch/notice_dispatch/backup/purge）由
+        # lifespan 自续常驻基线——计数账只对业务加塞负责，剔除调度基线行。
+        from app.jobs.types import SCHEDULED_TYPES
+
+        names = tuple(sorted(t.value for t in SCHEDULED_TYPES))
+        where += f" AND type NOT IN ({','.join('?' * len(names))})"
+        params = names
+    rows = client.portal.call(db.admin_q, f"SELECT COUNT(*) AS n FROM {table} WHERE {where}", params)
     return rows[0]["n"]
 
 

@@ -77,6 +77,7 @@ import app.jobs.tasks.parse_doc  # noqa: E402,F401  # T-032：parse_doc 任务�
 import app.jobs.tasks.expand_doc  # noqa: E402,F401  # T-033：expand_doc 任务体，导入即 register
 import app.jobs.tasks.gen_media  # noqa: E402,F401  # T-042：gen_text/gen_video/gen_animation 任务体，导入即 register
 import app.jobs.tasks.review_schedule  # noqa: E402,F401  # T-071：复习排期钩子，导入即 register
+import app.jobs.tasks.review_dispatch  # noqa: E402,F401  # T-072：到期扫描自续任务体，导入即 register
 
 api_router.include_router(users_router)
 api_router.include_router(jobs_router)
@@ -106,6 +107,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     run_migrations(DB_PATH)  # T-003：启动自动跑迁移（幂等）
     await db.open_db(DB_PATH)  # T-004：data 层单连接
     await ensure_local_user()  # T-005：首访建号 + LOCAL_USER_ID 绑定（security §2）
+    from app.jobs.tasks.review_dispatch import ensure_schedule as ensure_dispatch
+
+    await ensure_dispatch()  # T-072：无 in-flight 则补一期（重启不重复）
     worker_stop = asyncio.Event()
     worker_task = asyncio.create_task(run_worker(stop_event=worker_stop))  # T-008：启动后台 worker
     yield

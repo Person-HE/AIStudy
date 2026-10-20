@@ -42,6 +42,9 @@ FORGET_BASELINE_LABELS: Final[tuple[str, ...]] = (
 AI_ADJUST_MIN: Final[float] = 0.5
 AI_ADJUST_MAX: Final[float] = 2.0
 
+# ---------- 调度间隔（ops §3 定时任务） ----------
+REVIEW_DISPATCH_INTERVAL_MIN: Final[int] = 5  # review_dispatch 自续扫描间隔
+
 # ---------- 监测参数（ops §2，D1 定值） ----------
 IDLE_MS: Final[int] = 180_000            # 弱失焦：3 分钟零操作 → L1 小提示
 STRONG_MS: Final[int] = 300_000          # 强失焦：5 分钟零操作 → L2 强介入

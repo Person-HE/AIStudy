@@ -97,12 +97,12 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | AC-015-1/2、AC-011-1/2 异常分支 | 06-records-domain.md | T-064 记录域异常分支与单测 | ✅ |
 | 契约 §7 /records/range（{period,from,to}→items+total） | 06-records-domain.md | T-065 趋势查询 | ✅ |
 | constitution 门禁 | 06-records-domain.md | T-066 记录域红线自检 | ✅ |
-| flows §8 九档基线 5m→30d + domain review_task 列集 | 07-review-domain.md | T-071 复习任务生成 | ⏳ |
-| ops §3 review_dispatch job（5min 扫描 lp→需复习+通知） | 07-review-domain.md | T-072 到期派发 job | ⏳ |
-| 契约 §8 complete（self_report；AI 判 kept/decayed；ai_adjust 0.5~2.0） | 07-review-domain.md | T-073 复习完成与微调（决策点⑦'） | ⏳ |
-| 契约 §8 reviews?due= + upcoming {items} | 07-review-domain.md | T-074 复习查询 API | ⏳ |
-| frontend §3.8 复习页 | 07-review-domain.md | T-075 复习页前端 | ⏳ |
-| AC-014-1/2 + constitution 门禁 | 07-review-domain.md | T-076 复习域异常分支+红线自检 | ⏳ |
+| flows §8 九档基线 5m→30d + domain review_task 列集 | 07-review-domain.md | T-071 复习任务生成 | ✅ |
+| ops §3 review_dispatch job（5min 扫描 lp→需复习+通知） | 07-review-domain.md | T-072 到期派发 job | ✅ |
+| 契约 §8 complete（self_report；AI 判 kept/decayed；ai_adjust 0.5~2.0） | 07-review-domain.md | T-073 复习完成与微调（决策点⑦'） | ✅ |
+| 契约 §8 reviews?due= + upcoming {items} | 07-review-domain.md | T-074 复习查询 API | ✅ |
+| frontend §3.8 复习页 | 07-review-domain.md | T-075 复习页前端 | ✅ |
+| AC-014-1/2 + constitution 门禁 | 07-review-domain.md | T-076 复习域异常分支+红线自检 | ✅ |
 | 契约 §9 events/batch（8 类事件/白名单/202 dropped/batch_id 去重） | 08-monitoring-domain.md | T-081 事件上报 API 与校验 | ⏳ |
 | 契约 §9 POST /monitoring/focus（action 四值+intervention_id=D4+game payload） | 08-monitoring-domain.md | T-082 失焦决策 API（决策点⑧） | ⏳ |
 | 契约 §9 GET /monitoring/status 只读下发 | 08-monitoring-domain.md | T-083 监测参数只读下发 | ⏳ |

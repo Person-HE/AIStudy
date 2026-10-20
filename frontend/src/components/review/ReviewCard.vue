@@ -66,8 +66,9 @@ function overdue(): boolean {
   white-space: nowrap;
 }
 .due-chip.late {
+  /* 逾期红标（AC-014-2；用「待复习」非「落后/超期」焦虑词） */
   background: #fff1f0;
-  color: #ff4d4f; /* 逾期红标（AC-014-2；用「待复习」非「落后/超期」焦虑词） */
+  color: #ff4d4f;
   border: 1px solid #ffccc7;
 }
 .due-chip.ontime {

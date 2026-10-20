@@ -538,6 +538,139 @@ def is_exempt(path: Path) -> bool:
     return ".test." in name or name.startswith("test_")
 
 
+# --------------------------------------------------------------------------- #
+# 复习域规则段（T-076）：07-review-domain.md（constitution 一.15/一.17、二.9）
+# AC-014 异常面自检：每码断言（#32/#33/#21/#1）、ai_adjust clamp [0.5,2.0]、
+# 逾期任务仍可完成（不惩罚性删除）、迁移边 §4 矩阵比对、逾期焦虑词（「落后」）
+# 域源 0 命中（注释自述豁免，口径同 rec 段）。
+# --------------------------------------------------------------------------- #
+REVIEW_MODULE_DIR = REPO_ROOT / "backend" / "app" / "modules" / "review"
+REVIEW_JOB_FILES = (
+    REPO_ROOT / "backend" / "app" / "jobs" / "tasks" / "review_schedule.py",
+    REPO_ROOT / "backend" / "app" / "jobs" / "tasks" / "review_dispatch.py",
+)
+REVIEW_TEST_FILE = REPO_ROOT / "backend" / "tests" / "test_review.py"
+REVIEW_CONSTANTS_FILE = REPO_ROOT / "backend" / "app" / "config" / "constants.py"
+STATUS_MACHINE_FILE = REPO_ROOT / "backend" / "app" / "core" / "status_machine.py"
+REVIEW_FRONT_FILES = (
+    REPO_ROOT / "frontend" / "src" / "services" / "review.ts",
+    REPO_ROOT / "frontend" / "src" / "pages" / "Review.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "review" / "ReviewCard.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "review" / "SelfReport.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "review" / "UpcomingBar.vue",
+)
+REVIEW_SKIP_PREFIX = ("#", "//", "*", "/*", "<!--")
+# §4 矩阵（T-076 rule 3）：复习域只允许写这三个目标的迁移
+# （dispatch 已掌握→需复习 / kept 需复习→已掌握 / decayed 需复习→需复习 自环）
+REVIEW_MIGRATE_WHITELIST = ("已掌握", "需复习")
+REVIEW_MATRIX_EDGES = (("已掌握", "需复习"), ("需复习", "已掌握"), ("需复习", "需复习"))
+REV_ERROR_CODES = (
+    "REVIEW_TASK_NOT_FOUND",
+    "REVIEW_TASK_ALREADY_DONE",
+    "AI_UNAVAILABLE",
+    "VALIDATION_ERROR",
+)
+REV_ANXIETY_RE = re.compile(r"落后")  # 逾期焦虑词权威扫描面（T-076 rule 3）
+REV_LP_UPDATE_RE = re.compile(r"\bupdate_lp_status\s*\(")
+REV_LP_LITERAL_RE = re.compile(r"\bupdate_lp_status\s*\(\s*.*?,\s*[\"']([^\"']+)[\"']")
+REV_STATUS_UPDATE_RE = re.compile(
+    r"UPDATE\s+learning_point\b[^\"']*\bSET\s+status\b", re.IGNORECASE
+)
+
+
+def _review_backend_files() -> list[tuple[Path, str]]:
+    files: list[tuple[Path, str]] = []
+    if REVIEW_MODULE_DIR.exists():
+        for py in sorted(REVIEW_MODULE_DIR.rglob("*.py")):
+            if is_exempt(py):
+                continue
+            files.append((py, _read_source(py)))
+    for f in REVIEW_JOB_FILES:
+        if f.exists() and not is_exempt(f):
+            files.append((f, _read_source(f)))
+    return files
+
+
+def _review_files() -> list[tuple[Path, str]]:
+    files = _review_backend_files()
+    for f in REVIEW_FRONT_FILES:
+        if f.exists() and not is_exempt(f):
+            files.append((f, _read_source(f)))
+    return files
+
+
+def scan_reviews() -> list[str]:
+    """复习域段（T-076）：每码断言齐备、clamp 有测有常量、逾期仍可完成、
+    迁移单点白名单+目标字面量 ∈ §4 矩阵+矩阵边在位、逾期焦虑词 0 命中。"""
+    hits: list[str] = []
+
+    # 1) rev-error-codes-listed：AC-014 异常面每码断言（test_review.py 四码齐）
+    if not REVIEW_TEST_FILE.exists():
+        hits.append(f"rev-error-codes-listed: {_rel(REVIEW_TEST_FILE)}: 异常面测试文件缺失")
+    else:
+        t = _read_source(REVIEW_TEST_FILE)
+        for code in REV_ERROR_CODES:
+            if code not in t:
+                hits.append(f"rev-error-codes-listed: {_rel(REVIEW_TEST_FILE)}: 缺断言 {code}")
+
+    # 2) rev-clamp-tested：ai_adjust clamp [0.5,2.0]——常量在位（不可改值）+ 测试对照在位
+    if not REVIEW_CONSTANTS_FILE.exists():
+        hits.append(f"rev-clamp-tested: {_rel(REVIEW_CONSTANTS_FILE)}: 常量表缺失")
+    else:
+        c = _read_source(REVIEW_CONSTANTS_FILE)
+        if not re.search(r"^AI_ADJUST_MIN\b[^#\n]*=\s*0\.5\b", c, re.MULTILINE):
+            hits.append(f"rev-clamp-tested: {_rel(REVIEW_CONSTANTS_FILE)}: AI_ADJUST_MIN=0.5 缺失/被改")
+        if not re.search(r"^AI_ADJUST_MAX\b[^#\n]*=\s*2\.0\b", c, re.MULTILINE):
+            hits.append(f"rev-clamp-tested: {_rel(REVIEW_CONSTANTS_FILE)}: AI_ADJUST_MAX=2.0 缺失/被改")
+    if REVIEW_TEST_FILE.exists():
+        t = _read_source(REVIEW_TEST_FILE)
+        if "AI_ADJUST_MIN" not in t or "AI_ADJUST_MAX" not in t:
+            hits.append(f"rev-clamp-tested: {_rel(REVIEW_TEST_FILE)}: 缺 clamp 常量对照断言")
+
+    # 3) rev-overdue-completable：逾期任务仍可 complete（AC-014-2 不惩罚性删除）
+    if REVIEW_TEST_FILE.exists():
+        t = _read_source(REVIEW_TEST_FILE)
+        if "overdue" not in t or "complete" not in t:
+            hits.append(f"rev-overdue-completable: {_rel(REVIEW_TEST_FILE)}: 缺逾期仍完成断言")
+
+    # 4) rev-no-anxiety-words：逾期焦虑词域源 0 命中（注释/文档自述豁免）
+    for f, text in _review_files():
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(REVIEW_SKIP_PREFIX):
+                continue
+            if REV_ANXIETY_RE.search(stripped):
+                hits.append(f"rev-no-anxiety-words: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 5) rev-migrate-matrix：迁移单点白名单 + 目标字面量白名单 + §4 矩阵边在位
+    for f, text in _review_backend_files():
+        calls = len(REV_LP_UPDATE_RE.findall(text))
+        literals = REV_LP_LITERAL_RE.findall(text)
+        for lit in sorted(set(literals)):
+            if lit not in REVIEW_MIGRATE_WHITELIST:
+                hits.append(
+                    f"rev-migrate-matrix: {_rel(f)}: update_lp_status 目标「{lit}」不在 §4 矩阵白名单"
+                )
+        if calls != len(literals):
+            hits.append(
+                f"rev-migrate-matrix: {_rel(f)}: update_lp_status 存在非字面量目标调用（绕矩阵白名单）"
+            )
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if REV_STATUS_UPDATE_RE.search(stripped):
+                hits.append(f"rev-migrate-matrix: {_rel(f)}:{i}: 绕过 status_machine 直改 lp status")
+    if not STATUS_MACHINE_FILE.exists():
+        hits.append(f"rev-migrate-matrix: {_rel(STATUS_MACHINE_FILE)}: 状态机文件缺失")
+    else:
+        sm = _read_source(STATUS_MACHINE_FILE)
+        for a, b in REVIEW_MATRIX_EDGES:
+            if not re.search(rf"[\"']{a}[\"']\s*,\s*[\"']{b}[\"']", sm):
+                hits.append(f"rev-migrate-matrix: {_rel(STATUS_MACHINE_FILE)}: §4 矩阵边 ({a},{b}) 缺失")
+    return hits
+
+
 def scan() -> list[str]:
     hits: list[str] = []
     for root in SCAN_DIRS:
@@ -656,7 +789,8 @@ def main() -> int:
     lesson_hits = scan_lesson()
     check_hits = scan_check()
     rec_hits = scan_records()
-    total = hits + ding_hits + kn_hits + lesson_hits + check_hits + rec_hits
+    review_hits = scan_reviews()
+    total = hits + ding_hits + kn_hits + lesson_hits + check_hits + rec_hits + review_hits
     if total:
         print(f"红线扫描命中 {len(total)} 处：")
         for h in total:
@@ -671,7 +805,9 @@ def main() -> int:
         " + check 段 chk-judge-schema / chk-migrate-whitelist / chk-signals-triple"
         " / chk-no-gamification / chk-hint-cooldown-const"
         " + records 段 rec-no-gacha-monetize / rec-no-pvp-words / rec-exp-isolation-tested"
-        " / rec-const-cannot-env）"
+        " / rec-const-cannot-env"
+        " + review 段 rev-error-codes-listed / rev-clamp-tested / rev-overdue-completable"
+        " / rev-no-anxiety-words / rev-migrate-matrix）"
     )
     return 0
 

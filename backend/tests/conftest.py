@@ -32,8 +32,15 @@ async def db_conn(tmp_path: Path):
 
 
 async def make_lp(db_status: str = "未学") -> int:
-    """构造 knowledge_base→point→learning_point 链，返回 lp_id（本位用户）。"""
-    await db.execute("INSERT INTO knowledge_base (user_id, name, created_at) VALUES (:user_id, 'kb-t', :now)", {"now": NOW})
+    """构造 knowledge_base→point→learning_point 链，返回 lp_id（本位用户）。
+
+    kb 名携带随机尾巴：UNIQUE(user_id, name) 下同测试多次建链（如复习域多项
+    并排用例）不塌；“kb-t” 前缀仍满足 test_t044_qa 的排除断言（!=判等不命中）。
+    """
+    import uuid
+
+    name = f"kb-t-{uuid.uuid4().hex[:12]}"
+    await db.execute("INSERT INTO knowledge_base (user_id, name, created_at) VALUES (:user_id, :name, :now)", {"name": name, "now": NOW})
     kb = await db.q("SELECT id FROM knowledge_base WHERE user_id = :user_id ORDER BY id DESC LIMIT 1", {})
     await db.execute(
         "INSERT INTO knowledge_point (user_id, kb_id, title, summary, order_index, created_at) VALUES (:user_id, :kb, 'p', 's', 1, :now)",

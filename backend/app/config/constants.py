@@ -53,6 +53,16 @@ HINT_COOLDOWN_MS: Final[int] = 600_000       # L1 提示冷却 10 分钟
 STRONG_COOLDOWN_MS: Final[int] = 1_800_000   # L2 强介入冷却 30 分钟
 STRONG_MAX_PER_DAY: Final[int] = 4          # 强介入同一日最多 4 次
 
+# ---------- 介入文案组（T-082 rule 3a / T-085 消费；唯一定值来源=本表，前端不得自造文案） ----------
+# L1 小提示（hint）文案轮换组——语气中性不贬义（T-088 词表基线）、不打断（toast 3s 消失）。
+HINT_TEXTS: Final[tuple[str, ...]] = (
+    "回来啦——给当前小点一分钟，先动手做第一步",
+    "专注小提示：呼吸一下，从刚才停下的地方继续",
+    "小步走起：把注意力放回正在学的内容，1 分钟就好",
+)
+# L2 降级文案（R1-B8：AI 失败→本地阈值执行 popup；reason 下发）
+STRONG_DEGRADE_REASON: Final[str] = "AI 暂不可用，先按常规策略弹窗拉回"
+
 # ---------- 提醒频率（ops §2，D3 锁死） ----------
 NOTIFY_REVIEW_DUE_IMMEDIATE: Final[int] = 1        # 到期复习：即时 1 条
 NOTIFY_SUPERVISE_TIMES: Final[tuple[str, ...]] = ("10:00", "20:00")

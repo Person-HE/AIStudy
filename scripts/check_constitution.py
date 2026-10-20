@@ -308,6 +308,122 @@ def scan_lesson() -> list[str]:
     return hits
 
 
+# --------------------------------------------------------------------------- #
+# 检域规则段（T-059）：05-checking-domain.md（constitution 一.7/一.15、二.11）
+# --------------------------------------------------------------------------- #
+CHECK_DIR = REPO_ROOT / "backend" / "app" / "modules" / "check"
+CHECK_COMPLETE_FILE = CHECK_DIR / "complete.py"
+CHECK_SCHEMA_FILE = CHECK_DIR / "schema.py"
+CHECK_TURNS_FILE = CHECK_DIR / "turns.py"
+CHECK_JUDGE_PROMPT = REPO_ROOT / "backend" / "app" / "ai_core" / "prompts" / "judge.txt"
+CHECK_FRONT_GAMBLE = (
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "ModeShell.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "QuizMode.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "SocraticMode.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "FeynmanMode.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "GameMode.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "check" / "ResultPanel.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "minigame" / "MiniGame.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "minigame" / "QuizFruit.vue",
+    REPO_ROOT / "frontend" / "src" / "components" / "minigame" / "MatchPair.vue",
+    REPO_ROOT / "frontend" / "src" / "pages" / "Check.vue",
+)
+JUDGE_SIGNALS_SENTENCE = "必须输出 judge_signals 四字段与 judge_summary"
+CHK_LP_UPDATE_RE = re.compile(r"UPDATE\s+learning_point\b", re.IGNORECASE)
+CHK_GAMBLE_RE = re.compile(r"积分|金币|银币|经验值|排行榜")
+CHK_HINT_SETTINGS_RE = re.compile(r"settings\.[^\s(]*hint|hint[^\s(]*settings\.", re.IGNORECASE)
+CHK_HINT_CONST_REDEF_RE = re.compile(r"^_?HINT_COOLDOWN_MS\s*=")
+
+
+def scan_check() -> list[str]:
+    """检域段（T-059）：判定必经 schema+judge_summary 可查、迁移单点白名单、
+    judge_signals 三重闸、四模式零数值激励、hint 冷却取常量表。"""
+    hits: list[str] = []
+
+    # 1) chk-judge-schema：判定必经结构化 schema + judge_summary 落库可查（二.3/二.11）
+    if not CHECK_COMPLETE_FILE.exists():
+        hits.append(f"chk-judge-schema: {_rel(CHECK_COMPLETE_FILE)}: 文件缺失")
+    else:
+        done = _read_source(CHECK_COMPLETE_FILE)
+        if "schema=JudgeResult" not in done:
+            hits.append(
+                "chk-judge-schema: backend/app/modules/check/complete.py: "
+                "judge 调用缺 schema=JudgeResult（判定必经结构化校验）"
+            )
+        summary_persisted = "judge_summary" in done and (
+            "UPDATE check_session" in done or "INSERT INTO" in done
+        )
+        if not summary_persisted:
+            hits.append(
+                "chk-judge-schema: backend/app/modules/check/complete.py: "
+                "judge_summary 未落库可查（结果页依据小字依赖）"
+            )
+
+    # 2) chk-migrate-whitelist：检域 LP 状态迁移必须经 status_machine.update_lp_status
+    #    （T-054 白名单单点；绕开即非法边无守卫）
+    for f in sorted(CHECK_DIR.glob("*.py")) if CHECK_DIR.exists() else []:
+        if is_exempt(f) or f == CHECK_SCHEMA_FILE:
+            continue
+        for i, line in enumerate(_read_source(f).splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if CHK_LP_UPDATE_RE.search(stripped):
+                hits.append(f"chk-migrate-whitelist: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 3) chk-signals-triple：四字段缺失不 mastered 的三重闸齐备
+    tripped: list[str] = []
+    if not CHECK_JUDGE_PROMPT.exists():
+        tripped.append(f"judge prompt 文件缺失 {_rel(CHECK_JUDGE_PROMPT)}")
+    elif JUDGE_SIGNALS_SENTENCE not in _read_source(CHECK_JUDGE_PROMPT):
+        tripped.append(f"judge prompt 缺断言句「{JUDGE_SIGNALS_SENTENCE}」")
+    if not CHECK_SCHEMA_FILE.exists():
+        tripped.append(f"schema 文件缺失 {_rel(CHECK_SCHEMA_FILE)}")
+    else:
+        sch = _read_source(CHECK_SCHEMA_FILE)
+        if "class JudgeSignalsOut" not in sch:
+            tripped.append("JudgeSignalsOut 定义缺失（consistency/recall_completeness 必须 Optional 前端可判缺口）")
+        else:
+            head = sch.split("class JudgeSignalsOut", 1)[1]
+            for field in ("consistency", "recall_completeness"):
+                if not re.search(rf"{field}\s*:\s*Optional", head):
+                    tripped.append(f"JudgeSignalsOut.{field} 非 Optional（缺信号重试/#28 闸需要 Optional 面）")
+    if not CHECK_COMPLETE_FILE.exists() or "JUDGE_SIGNAL_MISSING" not in _read_source(CHECK_COMPLETE_FILE):
+        tripped.append("complete 缺 #28 JUDGE_SIGNAL_MISSING 收口")
+    for t in tripped:
+        hits.append(f"chk-signals-triple: {t}")
+
+    # 4) chk-no-gamification：四模式组件/游戏零积分货币数值激励（红线一.7；仅对错反馈）
+    for f in CHECK_FRONT_GAMBLE:
+        if not f.exists():
+            hits.append(f"chk-no-gamification: {_rel(f)}: 文件缺失")
+            continue
+        for i, line in enumerate(_read_source(f).splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("//", "*", "<!--")):
+                continue
+            if CHK_GAMBLE_RE.search(stripped):
+                hits.append(f"chk-no-gamification: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 5) chk-hint-cooldown-const：hint 冷却取 ops §2 常量表（R8 不可配、不字面量重定义）
+    if not CHECK_TURNS_FILE.exists():
+        hits.append(f"chk-hint-cooldown-const: {_rel(CHECK_TURNS_FILE)}: 文件缺失")
+    else:
+        turns_src = _read_source(CHECK_TURNS_FILE)
+        if "HINT_COOLDOWN_MS" not in turns_src:
+            hits.append(
+                "chk-hint-cooldown-const: backend/app/modules/check/turns.py: "
+                "HINT_COOLDOWN_MS 未引自 core.constants（冷却不可配）"
+            )
+        for i, line in enumerate(turns_src.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if CHK_HINT_SETTINGS_RE.search(stripped) or CHK_HINT_CONST_REDEF_RE.match(stripped):
+                hits.append(f"chk-hint-cooldown-const: {_rel(CHECK_TURNS_FILE)}:{i}: {stripped[:100]}")
+    return hits
+
+
 def is_exempt(path: Path) -> bool:
     parts = {p.lower() for p in path.parts}
     if "node_modules" in parts or "dist" in parts or "__pycache__" in parts:
@@ -432,7 +548,8 @@ def main() -> int:
     ding_hits = scan_ding()
     kn_hits = scan_knowledge()
     lesson_hits = scan_lesson()
-    total = hits + ding_hits + kn_hits + lesson_hits
+    check_hits = scan_check()
+    total = hits + ding_hits + kn_hits + lesson_hits + check_hits
     if total:
         print(f"红线扫描命中 {len(total)} 处：")
         for h in total:
@@ -443,7 +560,9 @@ def main() -> int:
         " + 定域段 ding-llm-no-schema / ding-admin / ding-api-userid / ding-db-secret / ding-error-naming"
         " + knowledge 段 kn-pdf-doublecheck / kn-uuid-upload / kn-user-path / kn-traversal-guard / kn-llm-wrap / kn-body-in-log"
         " + lesson 段 learn-side-effect-registry / learn-read-no-media-gen / learn-qa-outscope-write-guard"
-        " / learn-content-no-anim / learn-chat-anim-allowlist / learn-secret-no-prompt）"
+        " / learn-content-no-anim / learn-chat-anim-allowlist / learn-secret-no-prompt"
+        " + check 段 chk-judge-schema / chk-migrate-whitelist / chk-signals-triple"
+        " / chk-no-gamification / chk-hint-cooldown-const）"
     )
     return 0
 

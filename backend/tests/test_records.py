@@ -117,7 +117,7 @@ async def test_bump_upsert_merges_and_rate(db_conn, monkeypatch: pytest.MonkeyPa
     async with db.tx():
         await records_service.on_check_complete({})
     async with db.tx():
-        await records_service.on_check_mastered({})
+        await records_service.on_check_mastered({"lp_id": 1, "lp_title": "demo"})
 
     expected = _expected_periods()
     rows = await db.admin_q("SELECT * FROM learning_record WHERE user_id = 1 ORDER BY id")
@@ -133,6 +133,7 @@ async def test_bump_upsert_merges_and_rate(db_conn, monkeypatch: pytest.MonkeyPa
             "points_mastered": 1,
             "checks_done": 2,
             "study_minutes": 0,
+            "recent_mastered": [{"lp_id": 1, "title": "demo"}],  # T-063 最近学会列表数据源
         }
 
 

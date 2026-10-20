@@ -75,51 +75,71 @@ def _validate_period(period: str, value: str) -> None:
         )
 
 
-# 单周期 upsert（规则 2：tx 内 ON CONFLICT DO UPDATE——部分唯一索引已建；
-# merge 列全部由 SQL 端展开，rate/快照按合计重算，见下方表达式）。
+# 单周期 upsert（规则 2：tx 内 INSERT...ON CONFLICT DO UPDATE——部分唯一索引已建；
+# merge 值先在 python 端读改算（BEGIN IMMEDIATE 串行保证），随后整列覆盖，
+# 快照保留 recent_mastered 列表（T-063 最近学会列表数据源）。
 _UPSERT = (
     "INSERT INTO learning_record (user_id, period_type, period_value, points_mastered, "
     "checks_done, check_pass_rate, study_minutes, status_snapshot, created_at, updated_at) "
     "VALUES (:user_id, :pt, :pv, :pm, :cd, :rate, :sm, :snap, :now, :now) "
     "ON CONFLICT(user_id, period_type, period_value) WHERE deleted_at IS NULL DO UPDATE SET "
-    "points_mastered = learning_record.points_mastered + excluded.points_mastered, "
-    "checks_done = learning_record.checks_done + excluded.checks_done, "
-    "study_minutes = learning_record.study_minutes + excluded.study_minutes, "
-    "check_pass_rate = CASE WHEN learning_record.checks_done + excluded.checks_done > 0 "
-    "THEN CAST(learning_record.points_mastered + excluded.points_mastered AS REAL) "
-    "/ (learning_record.checks_done + excluded.checks_done) ELSE 0 END, "
-    "status_snapshot = json_object("
-    "'points_mastered', learning_record.points_mastered + excluded.points_mastered, "
-    "'checks_done', learning_record.checks_done + excluded.checks_done, "
-    "'study_minutes', learning_record.study_minutes + excluded.study_minutes), "
+    "points_mastered = excluded.points_mastered, "
+    "checks_done = excluded.checks_done, "
+    "study_minutes = excluded.study_minutes, "
+    "check_pass_rate = excluded.check_pass_rate, "
+    "status_snapshot = excluded.status_snapshot, "
     "updated_at = :now"
 )
 
+_RECENT_LIST_MAX = 10
 
-async def _bump_all(*, pm_delta: int, cd_delta: int, sm_delta: int) -> None:
+
+def _merged_snapshot(
+    base: dict[str, Any], *, pm: int, cd: int, sm: int, entry: dict[str, Any] | None
+) -> dict[str, Any]:
+    """规则聚合快照（flows §7）：三指标合计 + recent_mastered 列表（新前旧后 cap10）。"""
+    old_list = [x for x in (base.get("recent_mastered") or []) if isinstance(x, dict)]
+    lst = ([entry] if entry else []) + old_list
+    return {
+        "points_mastered": pm,
+        "checks_done": cd,
+        "study_minutes": sm,
+        "recent_mastered": lst[:_RECENT_LIST_MAX],
+    }
+
+
+async def _bump_all(
+    *, pm_delta: int, cd_delta: int, sm_delta: int, entry: dict[str, Any] | None = None
+) -> None:
     """对 day/week/month/year 四行同事务 upsert（规则 1/2；复用调用方 tx）。"""
     now_cst = _cst_now()
     now = datetime.now(tz=_CST).strftime("%Y-%m-%dT%H:%M:%SZ")
-    rate_new = (pm_delta / cd_delta) if cd_delta > 0 else 0.0
-    snap_new = json.dumps(
-        {
-            "points_mastered": pm_delta,
-            "checks_done": cd_delta,
-            "study_minutes": sm_delta,
-        },
-        ensure_ascii=False,
-    )
-    params = {
-        "pm": pm_delta,
-        "cd": cd_delta,
-        "rate": rate_new,
-        "sm": sm_delta,
-        "snap": snap_new,
-        "now": now,
-    }
     for pt in _PERIOD_TYPES:
         pv = _period_value(pt, now_cst)
-        await db.execute(_UPSERT, {**params, "pt": pt, "pv": pv})
+        row = await db.q_one(
+            "SELECT points_mastered, checks_done, study_minutes, status_snapshot "
+            "FROM learning_record WHERE user_id = :user_id AND period_type = :pt "
+            "AND period_value = :pv AND deleted_at IS NULL",
+            {"pt": pt, "pv": pv},
+        )
+        pm = (int(row["points_mastered"]) if row else 0) + pm_delta
+        cd = (int(row["checks_done"]) if row else 0) + cd_delta
+        sm = (int(row["study_minutes"]) if row else 0) + sm_delta
+        base = _parse_snapshot(row["status_snapshot"]) if row else {}
+        snapshot = _merged_snapshot(base, pm=pm, cd=cd, sm=sm, entry=entry)
+        await db.execute(
+            _UPSERT,
+            {
+                "pt": pt,
+                "pv": pv,
+                "pm": pm,
+                "cd": cd,
+                "rate": round(pm / cd, 4) if cd > 0 else 0.0,
+                "sm": sm,
+                "snap": json.dumps(snapshot, ensure_ascii=False),
+                "now": now,
+            },
+        )
 
 
 async def on_check_complete(payload: dict[str, Any]) -> None:
@@ -128,8 +148,9 @@ async def on_check_complete(payload: dict[str, Any]) -> None:
 
 
 async def on_check_mastered(payload: dict[str, Any]) -> None:
-    """判过账（points_mastered+1；订阅同检 complete 后执行，rate 随之重算）。"""
-    await _bump_all(pm_delta=1, cd_delta=0, sm_delta=0)
+    """判过账：points_mastered+1 + 快照 recent_mastered 插队（recent 列表）。"""
+    entry = {"lp_id": int(payload.get("lp_id") or 0), "title": str(payload.get("lp_title") or "")}
+    await _bump_all(pm_delta=1, cd_delta=0, sm_delta=0, entry=entry)
 
 
 async def on_lp_completed(payload: dict[str, Any]) -> None:

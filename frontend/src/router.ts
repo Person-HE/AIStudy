@@ -11,6 +11,8 @@ import KbList from "./pages/KbList.vue"; // T-035：知识库列表页接入（�
 import KbDetail from "./pages/KbDetail.vue"; // T-035：库详情页接入（§2 路由表 /knowledge/:kbId）
 import Learn from "./pages/Learn.vue"; // T-046：学习页接入（§2 路由表 /learn/:lpId，B18 非 /lesson）
 import Check from "./pages/Check.vue"; // T-056：检验页接入（§2 路由表 /check/:lpId，business-flows §6.1）
+import Records from "./pages/Records.vue"; // T-063：记录页接入（§2 路由表 /records）
+import Achieve from "./pages/Achieve.vue"; // T-063：成就页接入（B18 /achieve 非 /achievements）
 
 export const routes: RouteRecordRaw[] = [
   { path: "/", name: "home", component: PlaceholderPage, meta: { title: "首页", nav: false } },
@@ -25,9 +27,9 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: "/learn/:lpId?", name: "learn", component: Learn, meta: { title: "学习", nav: true } },
   { path: "/check/:lpId?", name: "check", component: Check, meta: { title: "检验", nav: true } },
-  { path: "/records", name: "records", component: PlaceholderPage, meta: { title: "记录", nav: true } },
+  { path: "/records", name: "records", component: Records, meta: { title: "记录", nav: true } },
   { path: "/review", name: "review", component: PlaceholderPage, meta: { title: "复习", nav: true } },
-  { path: "/achieve", name: "achieve", component: PlaceholderPage, meta: { title: "成就", nav: true } },
+  { path: "/achieve", name: "achieve", component: Achieve, meta: { title: "成就", nav: true } },
   // 404 壳内跳转（T-010 验收 1）：未匹配路径回壳内首页；不计入 §2 十路由表（无名、无 meta.title）。
   { path: "/:pathMatch(.*)*", redirect: "/" },
 ];

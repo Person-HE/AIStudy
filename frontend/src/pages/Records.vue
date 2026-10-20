@@ -1,0 +1,180 @@
+<script setup lang="ts">
+// 记录页 /records（T-063 规则 1/2；frontend-design §3.7）。
+// 周期 tab（日/周/月/年——无学期）→ 四指标卡（掌握点/检次/通过率/分钟）+ 趋势折线
+// （range 数据 T-065 接入）+ 状态摘要卡(recent_mastered→跳 /learn/{lpId}——非 lesson)；
+// 空期 EmptyState（全 0 结构驱动，AC-015-2 零假数据）。
+// 红线：零数值激励；无排名/超越类文案。
+import { onMounted } from "vue";
+import EmptyState from "../components/common/EmptyState.vue";
+import MetricCard from "../components/records/MetricCard.vue";
+import TrendLine from "../components/records/TrendLine.vue";
+import { PERIOD_TABS, createRecordsBoard, type PeriodType, type RecentMastered } from "../services/records";
+
+const board = createRecordsBoard();
+const state = board.state;
+
+function recent(): RecentMastered[] {
+  const snap = state.record?.status_snapshot;
+  if (!snap) return [];
+  return Array.isArray(snap.recent_mastered) ? snap.recent_mastered : [];
+}
+
+function empty(): boolean {
+  const r = state.record;
+  if (!r) return false;
+  return (
+    r.points_mastered === 0 &&
+    r.checks_done === 0 &&
+    r.study_minutes === 0 &&
+    recent().length === 0
+  );
+}
+
+function passRate(): string {
+  const rate = state.record?.check_pass_rate ?? 0;
+  return `${Math.round(Math.min(1, Math.max(0, rate)) * 100)}%`;
+}
+
+onMounted(() => {
+  board.selectPeriod(state.period);
+});
+
+function onTab(key: PeriodType): void {
+  board.selectPeriod(key);
+}
+</script>
+
+<template>
+  <div class="records-page">
+    <header class="page-head">
+      <h1>学习记录</h1>
+    </header>
+
+    <div class="period-tabs" role="tablist" aria-label="记录周期">
+      <button
+        v-for="tab in PERIOD_TABS"
+        :key="tab.key"
+        type="button"
+        role="tab"
+        :aria-selected="state.period === tab.key"
+        :class="state.period === tab.key ? 'tab on' : 'tab'"
+        @click="onTab(tab.key)"
+      >
+        {{ tab.label }}
+      </button>
+      <p class="muted period-value">{{ state.record?.period_value }}</p>
+    </div>
+
+    <div v-if="state.record" class="metric-grid">
+      <MetricCard label="掌握点" :value="state.record.points_mastered" />
+      <MetricCard label="检次" :value="state.record.checks_done" />
+      <MetricCard label="通过率" :value="passRate()" />
+      <MetricCard label="分钟" :value="state.record.study_minutes" />
+    </div>
+
+    <section class="trend-card k-card" data-testid="trend-card">
+      <h2>趋势</h2>
+      <TrendLine :points="[]" />
+    </section>
+
+    <section
+      v-if="state.record && (state.record.points_mastered > 0 || recent().length > 0)"
+      class="snapshot-card k-card"
+      data-testid="snapshot-card"
+    >
+      <h2>状态摘要</h2>
+      <p class="muted">本周期掌握 {{ state.record.points_mastered }} 点 · 检 {{ state.record.checks_done }} 次 · 学 {{ state.record.study_minutes }} 分</p>
+      <ul v-if="recent().length > 0" class="recent-list">
+        <li v-for="(item, i) in recent()" :key="`${item.lp_id}-${i}`">
+          <RouterLink :to="`/learn/${item.lp_id}`">{{ item.title || `学习点 #${item.lp_id}` }}</RouterLink>
+        </li>
+      </ul>
+    </section>
+
+    <EmptyState
+      v-if="empty()"
+      title="还没有学习记录"
+      hint="今天从一个知识点开始"
+    />
+  </div>
+</template>
+
+<style scoped>
+.records-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 12px;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: 20px;
+}
+.period-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tab {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: 16px;
+  padding: 4px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text);
+}
+.tab.on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.period-value {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.trend-card,
+.snapshot-card {
+  margin-bottom: 12px;
+}
+.trend-card h2,
+.snapshot-card h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.snapshot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recent-list a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 13px;
+}
+.muted {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin: 0;
+}
+</style>

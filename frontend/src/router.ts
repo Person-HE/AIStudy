@@ -10,6 +10,7 @@ import Plan from "./pages/Plan.vue"; // T-028：计划页接入（§2 路由表 
 import KbList from "./pages/KbList.vue"; // T-035：知识库列表页接入（§2 路由表 /knowledge）
 import KbDetail from "./pages/KbDetail.vue"; // T-035：库详情页接入（§2 路由表 /knowledge/:kbId）
 import Learn from "./pages/Learn.vue"; // T-046：学习页接入（§2 路由表 /learn/:lpId，B18 非 /lesson）
+import Check from "./pages/Check.vue"; // T-056：检验页接入（§2 路由表 /check/:lpId，business-flows §6.1）
 
 export const routes: RouteRecordRaw[] = [
   { path: "/", name: "home", component: PlaceholderPage, meta: { title: "首页", nav: false } },
@@ -23,7 +24,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: "库详情", nav: false },
   },
   { path: "/learn/:lpId?", name: "learn", component: Learn, meta: { title: "学习", nav: true } },
-  { path: "/check/:lpId?", name: "check", component: PlaceholderPage, meta: { title: "检验", nav: true } },
+  { path: "/check/:lpId?", name: "check", component: Check, meta: { title: "检验", nav: true } },
   { path: "/records", name: "records", component: PlaceholderPage, meta: { title: "记录", nav: true } },
   { path: "/review", name: "review", component: PlaceholderPage, meta: { title: "复习", nav: true } },
   { path: "/achieve", name: "achieve", component: PlaceholderPage, meta: { title: "成就", nav: true } },

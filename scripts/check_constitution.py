@@ -699,6 +699,224 @@ def scan() -> list[str]:
     return hits
 
 
+# --------------------------------------------------------------------------- #
+# 监测域规则段（T-088）：08-monitoring-domain.md（constitution 一.4/一.7/一.9、二.5/二.7）
+# AC-013 采集面自检：keydown/clipboard 内容字样 0 命中、meta 禁键只认 shared 白名单、
+# status 只读常量表（R8 不可 settings/env）、分级逻辑唯一在 monitoring service
+# （前端零阈值分支/零字面量阈值）、介入文案零赌博语汇、intervention 回执零 exp 写法。
+# --------------------------------------------------------------------------- #
+MON_BACKEND_DIRS = (
+    REPO_ROOT / "backend" / "app" / "modules" / "monitoring",
+    REPO_ROOT / "backend" / "app" / "modules" / "events",
+)
+MON_FRONT_SERVICE_FILES = (
+    REPO_ROOT / "frontend" / "src" / "services" / "watchdog.ts",
+    REPO_ROOT / "frontend" / "src" / "services" / "tracker.ts",
+)
+MON_FRONT_COMPONENT_DIR = REPO_ROOT / "frontend" / "src" / "components" / "monitoring"
+MON_STATUS_FILE = REPO_ROOT / "backend" / "app" / "modules" / "monitoring" / "router.py"
+MON_CONSTANTS_FILE = REPO_ROOT / "backend" / "app" / "config" / "constants.py"
+MON_BACKEND_APP_DIR = REPO_ROOT / "backend" / "app"  # 5) 分级单点扫描根（测试可换 tmp 桩）
+MON_KEYDOWN_RE = re.compile(
+    r"(?i)keydown.*?\.(?:key|detail)\b|\.(?:key|detail)\b.*?keydown"
+)
+MON_CLIPBOARD_RE = re.compile(r"(?i)\bclipboard\b")
+MON_META_BADKEY_RE = re.compile(
+    r"[\"'](?:value|text|content|keystroke|input|password)[\"']\s*:", re.IGNORECASE
+)
+MON_ENV_FACE_RE = re.compile(r"os\.(?:getenv|environ)|load_dotenv|settings\.")
+MON_THRESHOLD_RE = re.compile(r"\bIDLE_MS\b|\bSTRONG_MS\b|\bSWITCH_TAB_IMMEDIATE\b")
+MON_FRONT_LITERAL_MS_RE = re.compile(r"\b(?:180[_ ]?000|300[_ ]?000|600[_ ]?000|1[_ ]800[_ ]?000)\b")
+MON_KEYDOWN_SCOPE_FILES = REPO_ROOT / "frontend" / "src"
+MON_GAMIFY_RE = re.compile(r"积分|金币|银币|经验值|排行榜|抽奖|扭蛋")
+MON_EXP_FACE_RE = re.compile(
+    r"\bapply_exp\b|\buser_skills\b|INSERT INTO (?:user_skills|achievement)|UPDATE (?:user_skills|achievement)",
+)
+MON_FRONT_EXP_CALL_RE = re.compile(r"/api/v1/(?:records|points|achievement|exp)\b")
+# 分级常量唯一权威（阈值/冷却/文案组全部在此定义；改值走代码+台账路径）
+MON_THRESHOLD_CONSTANTS = (
+    "IDLE_MS",
+    "STRONG_MS",
+    "SWITCH_TAB_IMMEDIATE",
+    "HINT_COOLDOWN_MS",
+    "STRONG_COOLDOWN_MS",
+    "STRONG_MAX_PER_DAY",
+    "HINT_TEXTS",
+    "STRONG_DEGRADE_REASON",
+)
+
+
+def _mon_backend_files() -> list[tuple[Path, str]]:
+    files: list[tuple[Path, str]] = []
+    for d in MON_BACKEND_DIRS:
+        if not d.exists():
+            continue
+        for py in sorted(d.rglob("*.py")):
+            if is_exempt(py):
+                continue
+            files.append((py, _read_source(py)))
+    return files
+
+
+def _mon_front_files() -> list[tuple[Path, str]]:
+    files: list[tuple[Path, str]] = []
+    for f in MON_FRONT_SERVICE_FILES:
+        if f.exists() and not is_exempt(f):
+            files.append((f, _read_source(f)))
+    if MON_FRONT_COMPONENT_DIR.exists():
+        for v in sorted(MON_FRONT_COMPONENT_DIR.rglob("*.vue")):
+            if is_exempt(v):
+                continue
+            files.append((v, _read_source(v)))
+    return files
+
+
+def _mon_front_src_files() -> list[tuple[Path, str]]:
+    """keydown/clipboard 采集红线扫描面：frontend/src 全部 ts/vue/js（测试豁免同口径）。"""
+    files: list[tuple[Path, str]] = []
+    for glob in ("*.ts", "*.vue", "*.js"):
+        for f in MON_KEYDOWN_SCOPE_FILES.rglob(glob):
+            if is_exempt(f):
+                continue
+            try:
+                files.append((f, f.read_text(encoding="utf-8", errors="ignore")))
+            except OSError:  # pragma: no cover
+                continue
+    return files
+
+
+def scan_monitoring() -> list[str]:
+    """监测域段（T-088）：采集红线（keydown 内容/clipboard/meta 禁键字段面）、
+    /monitoring/status 只读常量表（无 settings/env 面）、分级逻辑唯一实现点
+    （阈值常量只在 monitoring service 取用、前端无字面量阈值）、
+    介入文案零赌博语汇、intervention 回执零 exp 写法、阈值常量表冻结在位。"""
+    hits: list[str] = []
+
+    backend_files = _mon_backend_files()
+    front_files = _mon_front_files()
+
+    # 1) mon-keydown-content-face：keydown 处理取 .key/.detail 内容字样（只准时间戳）
+    # 2) mon-clipboard-face：clipboard 采集字样
+    for f, text in _mon_front_src_files():
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_KEYDOWN_RE.search(stripped):
+                hits.append(f"mon-keydown-content-face: {_rel(f)}:{i}: {stripped[:100]}")
+            if MON_CLIPBOARD_RE.search(stripped):
+                hits.append(f"mon-clipboard-face: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 3) mon-meta-whitelist-single：meta 键权限唯一来自 shared/meta_whitelist.json；
+    #    禁键字段面（value/text/content/keystroke/input/password 键字面量）双端 0 出现
+    svc = _read_source(MON_BACKEND_DIRS[1] / "service.py") if MON_BACKEND_DIRS[1].exists() else ""
+    if not MON_BACKEND_DIRS[1].exists():
+        hits.append("mon-meta-whitelist-single: modules/events: 模块目录缺失")
+    elif "meta_whitelist" not in svc:
+        hits.append(
+            "mon-meta-whitelist-single: modules/events/service.py: "
+            "未引用 shared/meta_whitelist.json（meta 键白名单单源）"
+        )
+    for f, text in backend_files + front_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if re.search(r"^(?:FORBIDDEN|ALLOWED)[A-Z_]*\s*=|forbidden_keys\s*[:=]\s*\[", stripped):
+                hits.append(f"mon-meta-whitelist-single: {_rel(f)}:{i}: {stripped[:100]}")
+            elif MON_META_BADKEY_RE.search(stripped) and not re.search(r'["\']role["\']', stripped):
+                # LLM 相邻的 {"role": ..., "content": ...} 是 prompt 消息体，非 behavior meta（豁免）
+                hits.append(f"mon-meta-whitelist-single: {_rel(f)}:{i}: 禁键字面量键 {stripped[:80]}")
+
+    # 4) mon-status-readonly-const：/monitoring/status 取常量表（R8 不可 settings/env/可配面）
+    if not MON_STATUS_FILE.exists():
+        hits.append(f"mon-status-readonly-const: {_rel(MON_STATUS_FILE)}: 端点文件缺失")
+    else:
+        router_src = _read_source(MON_STATUS_FILE)
+        if "thresholds" not in router_src or "C.IDLE_MS" not in router_src:
+            hits.append(
+                f"mon-status-readonly-const: {_rel(MON_STATUS_FILE)}: "
+                "阈值未逐值透传常量表（必须 thresholds{C.IDLE_MS,C.STRONG_MS}）"
+            )
+    for f, text in backend_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_ENV_FACE_RE.search(stripped):
+                hits.append(f"mon-status-readonly-const: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 5) mon-grade-single-source：分级阈值唯一实现点在 monitoring module——
+    #    backend 其他模块出现 IDLE_MS/STRONG_MS/SWITCH_TAB_IMMEDIATE 即越权判定；
+    #    frontend 域文件无字面量阈值（只消费 status 响应 thresholds.idle_ms）
+    for py in sorted(MON_BACKEND_APP_DIR.rglob("*.py")):
+        if is_exempt(py):
+            continue
+        # 分级单点豁免区（相对 MON_BACKEND_APP_DIR 判定，tmp 桩与真仓同口径）：
+        # 常量定义区 config/ 与唯一实现点 modules/monitoring/
+        try:
+            rel_inside = py.relative_to(MON_BACKEND_APP_DIR).as_posix()
+        except ValueError:  # pragma: no cover
+            rel_inside = str(py)
+        if rel_inside.startswith("config/") or "modules/monitoring/" in rel_inside:
+            continue
+        for i, line in enumerate(_read_source(py).splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if MON_THRESHOLD_RE.search(stripped):
+                hits.append(f"mon-grade-single-source: {_rel(py)}:{i}: {stripped[:100]}")
+    for f, text in front_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_FRONT_LITERAL_MS_RE.search(stripped):
+                hits.append(f"mon-front-no-threshold-literal: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 6) mon-no-gamify-copy：介入文案零赌博语汇（文案组唯一在后端常量表）
+    for f, text in backend_files + front_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_GAMIFY_RE.search(stripped):
+                hits.append(f"mon-no-gamify-copy: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 7) mon-receipt-no-exp：intervention 回执零经验/成就写法（exp 只有 exp_per_point/exp_per_keep 两源）
+    for f, text in backend_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_EXP_FACE_RE.search(stripped):
+                hits.append(f"mon-receipt-no-exp: {_rel(f)}:{i}: {stripped[:100]}")
+    for f, text in front_files:
+        for i, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith(_SKIP_PREFIX):
+                continue
+            if MON_FRONT_EXP_CALL_RE.search(stripped):
+                hits.append(f"mon-receipt-no-exp: {_rel(f)}:{i}: {stripped[:100]}")
+
+    # 8) mon-threshold-const-table：阈值/冷却/文案组常量表冻结在位
+    if not MON_CONSTANTS_FILE.exists():
+        hits.append(f"mon-threshold-const-table: {_rel(MON_CONSTANTS_FILE)}: 常量表文件缺失")
+    else:
+        consts = _read_source(MON_CONSTANTS_FILE)
+        for name in MON_THRESHOLD_CONSTANTS:
+            if not re.search(rf"^{name}\b", consts, re.MULTILINE):
+                hits.append(f"mon-threshold-const-table: {_rel(MON_CONSTANTS_FILE)}: 常量缺失 {name}")
+        for i, line in enumerate(consts.splitlines(), start=1):
+            stripped = line.strip()
+            if stripped.startswith("#") or not stripped:
+                continue
+            if MON_ENV_FACE_RE.search(stripped):
+                hits.append(f"mon-threshold-const-table: {_rel(MON_CONSTANTS_FILE)}:{i}: {stripped[:100]}")
+    return hits
+
+
+
 def _ding_files() -> list[tuple[Path, str]]:
     files: list[tuple[Path, str]] = []
     for root in DING_MODULES:
@@ -790,7 +1008,8 @@ def main() -> int:
     check_hits = scan_check()
     rec_hits = scan_records()
     review_hits = scan_reviews()
-    total = hits + ding_hits + kn_hits + lesson_hits + check_hits + rec_hits + review_hits
+    mon_hits = scan_monitoring()
+    total = hits + ding_hits + kn_hits + lesson_hits + check_hits + rec_hits + review_hits + mon_hits
     if total:
         print(f"红线扫描命中 {len(total)} 处：")
         for h in total:
@@ -807,7 +1026,10 @@ def main() -> int:
         " + records 段 rec-no-gacha-monetize / rec-no-pvp-words / rec-exp-isolation-tested"
         " / rec-const-cannot-env"
         " + review 段 rev-error-codes-listed / rev-clamp-tested / rev-overdue-completable"
-        " / rev-no-anxiety-words / rev-migrate-matrix）"
+        " / rev-no-anxiety-words / rev-migrate-matrix"
+        " + monitoring 段 mon-keydown-content-face / mon-clipboard-face / mon-meta-whitelist-single"
+        " / mon-status-readonly-const / mon-grade-single-source / mon-front-no-threshold-literal"
+        " / mon-no-gamify-copy / mon-receipt-no-exp / mon-threshold-const-table）"
     )
     return 0
 

@@ -1,5 +1,5 @@
-# 数据目录（本地优先，不入版本库）
-data/
+# 数据目录（本地优先，不入版本库；锚定仓库根——backend/app/modules/data 是代码）
+/data/
 
 # 环境与密钥（仅 .env.example 入库）
 .env

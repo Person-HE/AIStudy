@@ -75,6 +75,7 @@ from app.modules.achievement.router import router as achievement_router  # noqa:
 from app.modules.notifications.router import router as notifications_router  # noqa: E402  # T-091：站内通知（导入即注册 on_review_due 钩子）
 from app.modules.kbs.router import router as kbs_router  # noqa: E402  # T-031：知识库 CRUD
 from app.modules.files.router import router as files_router  # noqa: E402  # T-042：媒体文件下载（契约外 +1=55 登记）
+from app.modules.data.router import router as data_router  # noqa: E402  # T-101：数据导出（§11）
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 import app.jobs.tasks.parse_doc  # noqa: E402,F401  # T-032：parse_doc 任务体，导入即 register
@@ -100,6 +101,7 @@ api_router.include_router(achievement_router)
 api_router.include_router(notifications_router)
 api_router.include_router(kbs_router)
 api_router.include_router(files_router)
+api_router.include_router(data_router)
 
 
 @asynccontextmanager

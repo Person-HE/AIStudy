@@ -111,11 +111,11 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §9 game payload 复用为拉回（回执 meta.correct） | 08-monitoring-domain.md | T-086 知识化微游戏拉回 | ✅ |
 | AC-013-1/2 异常分支（#34/#35/#36） | 08-monitoring-domain.md | T-087 监测域异常分支与单测 | ✅ |
 | constitution 门禁（采集/参数红线） | 08-monitoring-domain.md | T-088 监测域红线自检 | ✅ |
-| 契约 §10 notifications（status 过滤；无 read-all） | 09-notifications-domain.md | T-091 站内通知 API | ⏳ |
-| ops §3 notice_dispatch（每分钟 tick；D3：10:00/20:00 督学 ≤4 条） | 09-notifications-domain.md | T-092 提醒派发 job | ⏳ |
-| 契约 §10 push 订阅/DELETE 退订/POST test（#37/#38） | 09-notifications-domain.md | T-093 Web Push 全链路 | ⏳ |
-| AC-012-1/2 异常分支（静默降级） | 09-notifications-domain.md | T-094 通知异常分支与单测 | ⏳ |
-| frontend 通知铃铛+铃铛 store（/learn 跳转） | 09-notifications-domain.md | T-095 通知前端 | ⏳ |
+| 契约 §10 notifications（status 过滤；无 read-all） | 09-notifications-domain.md | T-091 站内通知 API | ✅ |
+| ops §3 notice_dispatch（每分钟 tick；D3：10:00/20:00 督学 ≤4 条） | 09-notifications-domain.md | T-092 提醒派发 job | ✅ |
+| 契约 §10 push 订阅/DELETE 退订/POST test（#37/#38） | 09-notifications-domain.md | T-093 Web Push 全链路 | ✅ |
+| AC-012-1/2 异常分支（静默降级） | 09-notifications-domain.md | T-094 通知异常分支与单测 | ✅ |
+| frontend 通知铃铛+铃铛 store（/learn 跳转） | 09-notifications-domain.md | T-095 通知前端 | ✅ |
 | 契约 §11 export（{schema_version, exported_at, tables}） | 10-dataops-domain.md | T-101 数据导出 | ⏳ |
 | 契约 §11 clear-events（{confirm:true}→deleted_count；仅 behavior_event） | 10-dataops-domain.md | T-102 一键清除行为数据（B27② 定死） | ⏳ |
 | 契约 §11 restore（{target_id, table}；#40/#1）+ purge job | 10-dataops-domain.md | T-103 软删恢复与过期清理 | ⏳ |

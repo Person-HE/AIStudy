@@ -123,7 +123,7 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §12 admin/ai-stats（days 参数+契约响应体） | 10-dataops-domain.md | T-105 AI 运维统计端点 | ✅ |
 | 契约 §12 admin/health（warnings；D6 控制台 10min 定值打印） | 10-dataops-domain.md | T-106 本地监控三件套 | ✅ |
 | 契约 §11 DELETE /data/records（scope 三档+restore_until；security §5） | 10-dataops-domain.md | T-107 数据档案删除入口 | ✅ |
-| frontend §3.1 首页督学驾驶舱（today/achievement/records/reviews/last_lp_id） | 11-home-domain.md | T-111 首页督学驾驶舱（AC-002-1/2） | ⏳ |
+| frontend §3.1 首页督学驾驶舱（today/achievement/records/reviews/last_lp_id） | 11-home-domain.md | T-111 首页督学驾驶舱（AC-002-1/2） | ✅ |
 | 验收总则 + acceptance-criteria 16×2（32 条） | 99-hardening.md | T-901 AC 全量走查 | ⏳ |
 | constitution 18 不许+12 必须终检 | 99-hardening.md | T-902 红线终检 | ⏳ |
 | error-handling §2 错误码 **1~50** 对照实现 | 99-hardening.md | T-903 错误码覆盖核对 | ⏳ |

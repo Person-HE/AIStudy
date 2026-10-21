@@ -127,6 +127,30 @@ async def tx() -> AsyncIterator[aiosqlite.Connection]:
         await conn.commit()
 
 
+# ---------- 运维统计只读（契约 §12 admin/*：127.0.0.1 回环、无租户谓词豁免） ----------
+
+async def ops_q(
+    sql: str,
+    params: Optional[Mapping[str, Any]] = None,
+) -> list[dict[str, Any]]:
+    """全局聚合只读（T-105/T-106 运维视图专用）。
+
+    与 admin_* 测试口分离：admin_* 是构造跨用户数据的测试专用口（业务代码禁用）；
+    ops_* 是本地运维面板的正式读路径——聚合无单一用户维度（ops §4 成功率/成本
+    视角），R6 租户闸在此按回环部署口径豁免（调用点仅限 modules/admin）。
+    """
+    cur = await _conn().execute(sql, params if params is not None else {})
+    return [dict(row) for row in await cur.fetchall()]
+
+
+async def ops_q_one(
+    sql: str,
+    params: Optional[Mapping[str, Any]] = None,
+) -> Optional[dict[str, Any]]:
+    rows = await ops_q(sql, params)
+    return rows[0] if rows else None
+
+
 # ---------- 仅测试库使用（L1 红线扫描：业务代码出现 admin_ 调用即阻断） ----------
 
 async def admin_q(

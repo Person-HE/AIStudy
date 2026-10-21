@@ -62,6 +62,17 @@ it("200 成功返回裸 JSON 数据本体", async () => {
   expect(got.user_id).toBe(1);
 });
 
+it("PUT 走对应动词（T-095 push 开关 settings API）", async () => {
+  fetchImpl.mockResolvedValueOnce(jsonResponse(200, { key: "push_enabled", value: "1" }));
+  const api = await loadApi();
+  const got = await api.apiPut<{ key: string }>("/api/v1/settings/push_enabled", { value: "1" });
+  expect(got.key).toBe("push_enabled");
+  const calls = fetchImpl.mock.calls;
+  const init = calls[calls.length - 1][1] as RequestInit;
+  expect(init.method).toBe("PUT");
+  expect(init.body).toBe(JSON.stringify({ value: "1" }));
+});
+
 it("5xx → 抛 ApiError 且派发全局 toast（极简队列事件）", async () => {
   toastEvents = [];
   fetchImpl.mockResolvedValueOnce(jsonResponse(500, { code: "INTERNAL_ERROR", message: "出错了，请重试；已记录", details: {} }));

@@ -7,15 +7,14 @@ import { RouterLink, RouterView } from "vue-router";
 import ErrorBanner from "./components/common/ErrorBanner.vue";
 import OfflineBanner from "./components/common/OfflineBanner.vue";
 import ToastHost from "./components/common/ToastHost.vue";
+import BellButton from "./components/notification/BellButton.vue";
 import FocusToast from "./components/monitoring/FocusToast.vue";
 import FocusOverlay from "./components/monitoring/FocusOverlay.vue";
 import RecallPanel from "./components/monitoring/RecallPanel.vue";
 import { NAV_ITEMS } from "./router";
-import { useNoticeStore } from "./stores/notice";
 import { useSessionStore } from "./stores/session";
 import { reportFocusOverlayDismiss } from "./services/watchdog";
 
-const notice = useNoticeStore();
 const session = useSessionStore();
 
 // T-085/T-086：介入 overlay 的「玩个小游戏」→ RecallPanel（消费 focus 响应 game 字段）
@@ -40,13 +39,6 @@ function onOverlayPlay() {
 function onRecallDone() {
   overlayPlaying.value = false; // 60s 超局 或 作答反馈后自动收（回执由 reportFocusGameDone 承接）
 }
-
-function goNotice() {
-  // 通知铃铛占位（T-010 规则 1），站内通知中心由通知域 T-091/T-095 接入（不做路由，B4 已梳理）
-  window.dispatchEvent(
-    new CustomEvent("app:toast", { detail: { type: "info", message: "通知中心待接入（通知域）" } }),
-  );
-}
 </script>
 
 <template>
@@ -64,9 +56,7 @@ function goNotice() {
           {{ item.title }}
         </RouterLink>
       </nav>
-      <button class="notice-bell" @click="goNotice" title="通知">
-        通知<span v-if="notice.unreadCount > 0" class="badge">{{ notice.unreadCount }}</span>
-      </button>
+      <BellButton />
     </aside>
 
     <main class="content">
@@ -130,26 +120,6 @@ function goNotice() {
 .nav-item.active {
   background: var(--color-primary);
   color: #fff;
-}
-.notice-bell {
-  margin-top: auto;
-  position: relative;
-  border: 1px solid var(--color-accent);
-  background: #fff;
-  color: var(--color-accent);
-  border-radius: 6px;
-  padding: 8px;
-  cursor: pointer;
-}
-.badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  background: var(--color-badge);
-  color: #fff;
-  border-radius: 10px;
-  padding: 0 6px;
-  font-size: 12px;
 }
 .content {
   flex: 1;

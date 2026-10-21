@@ -2,6 +2,8 @@
 
 单机本地应用（FastAPI + Vue3 + SQLite），数据全在本机目录内，无账号体系——首次打开自动建本地身份。
 
+**版本 v1.0.0-rc1**（hardening 完成：AC 32/32 走查=docs/ac-walkthrough.md、红线 0 命中=docs/constitution-checklist.md、错误码 50/50=docs/error-code-coverage.md、性能达标=docs/perf-report.md、参数冻结=docs/param-freeze-check.md、发布演练=docs/release-runbook.md）。
+
 ## 三步跑起来
 
 1. 双击 `start.bat`（首次自动建 Python venv、装依赖、`npm install` 并构建前端）。
@@ -35,3 +37,13 @@ python scripts\check_constitution.py                             :: 红线扫描
 ```
 
 更多约束见 `.dd/design/constitution.md`（红线）与 `.dd/REGISTRY.md`（任务台账）。
+
+## 备份与恢复（CLI）
+
+```bat
+backend\.venv\Scripts\python.exe scripts\backup_now.py          :: 立即备份（tag=daily）
+backend\.venv\Scripts\python.exe scripts\backup_now.py dril     :: 演练期 tag 备份（dril-*.db 单独池）
+backend\.venv\Scripts\python.exe scripts\restore_backup.py data\backups\aistudy-YYYYMMDD.db
+```
+
+恢复语义=把备份整库 row-copy 回 `data/aistudy.db`（SQLite backup API + PRAGMA integrity_check），恢复前全空机器形态（或 --yes 覆盖、必须停服）。演练记录见 docs/release-runbook.md。

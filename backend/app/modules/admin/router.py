@@ -9,7 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from app.modules.admin import service
+from app.modules.admin import health, service
 
 router = APIRouter(tags=["admin"])
 
@@ -23,3 +23,13 @@ async def ai_stats(days: str | None = None) -> dict[str, Any]:
     """
     parsed = service.parse_days(days)
     return await service.ai_stats(parsed)
+
+
+@router.get("/admin/health")
+async def health_endpoint() -> dict[str, Any]:
+    """聚合健康（T-106）：契约 §12 键面；warnings 两规则（failed>0 / 备份超 36h）。
+
+    无鉴权（回环部署）；聚合读不经缓存；零出网（纯本地）。控制台 10min 摘要
+    由 jobs/tasks/health_print 复用本端点同源数据。
+    """
+    return await health.health_snapshot()

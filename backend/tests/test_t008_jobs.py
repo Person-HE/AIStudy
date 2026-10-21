@@ -120,7 +120,7 @@ def test_jobtype_enum_complete():
     assert {t.value for t in JobType} == {
         "parse_doc", "expand_doc", "gen_video", "gen_animation", "gen_text",
         "decompose", "review_dispatch", "notice_dispatch", "backup",
-        "purge_soft_deleted", "export",
+        "purge_soft_deleted", "health_print", "export",  # health_print=T-106 自续摘要
     }
 
 

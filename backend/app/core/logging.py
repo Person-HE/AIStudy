@@ -48,6 +48,11 @@ def _today_log_path() -> Path:
     return _resolve_log_dir() / f"app-{datetime.now(timezone.utc).strftime('%Y%m%d')}.log"
 
 
+def today_log_path() -> Path:
+    """当日日志文件路径（T-106 错误码计数聚合读取面；仅读不写）。"""
+    return _today_log_path()
+
+
 def sanitize(value: Any) -> Any:
     """脱敏：密钥/cookie/USER_DATA 统一过滤；dict/list 递归；其余原样。"""
     if isinstance(value, str):
@@ -109,4 +114,4 @@ def purge_old_logs(retention_days: int = _RETENTION_DAYS, *, now: Optional[datet
     return removed
 
 
-__all__ = ["set_log_dir", "log_event", "purge_old_logs", "sanitize"]
+__all__ = ["set_log_dir", "log_event", "purge_old_logs", "sanitize", "today_log_path"]

@@ -52,6 +52,7 @@ SOFT_DELETE_WINDOW_DAYS: Final[int] = 30      # 软删恢复窗口（契约 §11
 BACKUP_FIRE_HOUR: Final[int] = 3              # 每日 03:00 上海时区起射线（ops §6「03:10 前」）
 BACKUP_JITTER_MAX_S: Final[int] = 300         # 03:00±5min 抖动窗口（确定性抖动）
 BACKUP_HEALTH_MAX_H: Final[int] = 36          # T-106 backup warning：超 36h 未成功
+HEALTH_PRINT_INTERVAL_S: Final[int] = 600     # T-106 控制台摘要周期（ops §8 D6 定值 10min）
 
 # ---------- 监测参数（ops §2，D1 定值） ----------
 IDLE_MS: Final[int] = 180_000            # 弱失焦：3 分钟零操作 → L1 小提示

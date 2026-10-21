@@ -142,4 +142,4 @@ def test_stats_empty_window_and_stale_row(client: TestClient) -> None:  # noqa: 
 
 def test_stats_router_face(client: TestClient) -> None:  # noqa: ARG001
     paths = sorted(r.path for r in admin_router.routes)
-    assert paths == ["/admin/ai-stats"]  # T-106 将添 /admin/health；无第二统计口 B17
+    assert paths == ["/admin/ai-stats", "/admin/health"]  # 契约 §12 恰两端点（T-106 全面收齐）

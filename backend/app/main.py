@@ -87,6 +87,7 @@ import app.jobs.tasks.review_dispatch  # noqa: E402,F401  # T-072：到期扫描
 import app.jobs.tasks.notice_dispatch  # noqa: E402,F401  # T-092：督学提醒派发自续任务体，导入即 register
 import app.jobs.tasks.backup  # noqa: E402,F401  # T-104：每日备份自续任务体，导入即 register
 import app.jobs.tasks.purge_soft_deleted  # noqa: E402,F401  # T-103：软删 30 天物理清理任务体，导入即 register
+import app.jobs.tasks.health_print  # noqa: E402,F401  # T-106：10min 控制台摘要自续任务体，导入即 register
 
 api_router.include_router(users_router)
 api_router.include_router(review_router)
@@ -133,6 +134,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.jobs.tasks.purge_soft_deleted import ensure_schedule as ensure_purge
 
     await ensure_purge()  # T-103：启动 purge 一次 + 自续每日；软删 30 天过期物理清
+    from app.jobs.tasks.health_print import ensure_schedule as ensure_health
+
+    await ensure_health()  # T-106：启动首印一行 [health] 摘要 + 自续 10min
     worker_stop = asyncio.Event()
     worker_task = asyncio.create_task(run_worker(stop_event=worker_stop))  # T-008：启动后台 worker
     yield

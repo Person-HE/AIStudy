@@ -44,6 +44,7 @@ AI_ADJUST_MAX: Final[float] = 2.0
 
 # ---------- 调度间隔（ops §3 定时任务） ----------
 REVIEW_DISPATCH_INTERVAL_MIN: Final[int] = 5  # review_dispatch 自续扫描间隔
+NOTICE_DISPATCH_INTERVAL_MIN: Final[int] = 1  # 督学 tick 间隔（ops §3：每分钟）；窗口/上限在模块层
 
 # ---------- 监测参数（ops §2，D1 定值） ----------
 IDLE_MS: Final[int] = 180_000            # 弱失焦：3 分钟零操作 → L1 小提示

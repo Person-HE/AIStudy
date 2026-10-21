@@ -82,6 +82,7 @@ import app.jobs.tasks.expand_doc  # noqa: E402,F401  # T-033：expand_doc 任务
 import app.jobs.tasks.gen_media  # noqa: E402,F401  # T-042：gen_text/gen_video/gen_animation 任务体，导入即 register
 import app.jobs.tasks.review_schedule  # noqa: E402,F401  # T-071：复习排期钩子，导入即 register
 import app.jobs.tasks.review_dispatch  # noqa: E402,F401  # T-072：到期扫描自续任务体，导入即 register
+import app.jobs.tasks.notice_dispatch  # noqa: E402,F401  # T-092：督学提醒派发自续任务体，导入即 register
 
 api_router.include_router(users_router)
 api_router.include_router(review_router)
@@ -118,6 +119,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.jobs.tasks.review_dispatch import ensure_schedule as ensure_dispatch
 
     await ensure_dispatch()  # T-072：无 in-flight 则补一期（重启不重复）
+    from app.jobs.tasks.notice_dispatch import ensure_schedule as ensure_notice
+
+    await ensure_notice()  # T-092：督学 tick 每分钟自续；重启恢复当日已发窗口
     worker_stop = asyncio.Event()
     worker_task = asyncio.create_task(run_worker(stop_event=worker_stop))  # T-008：启动后台 worker
     yield

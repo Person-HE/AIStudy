@@ -5,6 +5,7 @@
 // 裁定登记：/learn /check 参数设可选（:lpId?）——仅为骨架可预览；各域任务实现空态。
 import { createRouter, createWebHistory, type RouteRecordRaw, type RouterHistory } from "vue-router";
 import PlaceholderPage from "./pages/PlaceholderPage.vue";
+import Home from "./pages/Home.vue"; // T-111：督学驾驶舱接入（frontend-design §3.1，AC-002-1/2）
 import Diagnose from "./pages/Diagnose.vue"; // T-027：诊断页接入（§2 路由表 /diagnose）
 import Plan from "./pages/Plan.vue"; // T-028：计划页接入（§2 路由表 /plan）
 import KbList from "./pages/KbList.vue"; // T-035：知识库列表页接入（§2 路由表 /knowledge）
@@ -16,7 +17,7 @@ import Review from "./pages/Review.vue"; // T-075：复习页接入（§2 路由
 import Achieve from "./pages/Achieve.vue"; // T-063：成就页接入（B18 /achieve 非 /achievements）
 
 export const routes: RouteRecordRaw[] = [
-  { path: "/", name: "home", component: PlaceholderPage, meta: { title: "首页", nav: false } },
+  { path: "/", name: "home", component: Home, meta: { title: "首页", nav: false } },
   { path: "/diagnose", name: "diagnose", component: Diagnose, meta: { title: "诊断", nav: true } },
   { path: "/plan", name: "plan", component: Plan, meta: { title: "计划", nav: true } },
   { path: "/knowledge", name: "knowledge", component: KbList, meta: { title: "知识库", nav: true } },

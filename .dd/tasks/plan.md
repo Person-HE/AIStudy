@@ -116,13 +116,13 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §10 push 订阅/DELETE 退订/POST test（#37/#38） | 09-notifications-domain.md | T-093 Web Push 全链路 | ✅ |
 | AC-012-1/2 异常分支（静默降级） | 09-notifications-domain.md | T-094 通知异常分支与单测 | ✅ |
 | frontend 通知铃铛+铃铛 store（/learn 跳转） | 09-notifications-domain.md | T-095 通知前端 | ✅ |
-| 契约 §11 export（{schema_version, exported_at, tables}） | 10-dataops-domain.md | T-101 数据导出 | ⏳ |
-| 契约 §11 clear-events（{confirm:true}→deleted_count；仅 behavior_event） | 10-dataops-domain.md | T-102 一键清除行为数据（B27② 定死） | ⏳ |
-| 契约 §11 restore（{target_id, table}；#40/#1）+ purge job | 10-dataops-domain.md | T-103 软删恢复与过期清理 | ⏳ |
-| ops §6 backup job（每日快照 7 份滚动） | 10-dataops-domain.md | T-104 自动备份 | ⏳ |
-| 契约 §12 admin/ai-stats（days 参数+契约响应体） | 10-dataops-domain.md | T-105 AI 运维统计端点 | ⏳ |
-| 契约 §12 admin/health（warnings；D6 控制台 10min 定值打印） | 10-dataops-domain.md | T-106 本地监控三件套 | ⏳ |
-| 契约 §11 DELETE /data/records（scope 三档+restore_until；security §5） | 10-dataops-domain.md | T-107 数据档案删除入口 | ⏳ |
+| 契约 §11 export（{schema_version, exported_at, tables}） | 10-dataops-domain.md | T-101 数据导出 | ✅ |
+| 契约 §11 clear-events（{confirm:true}→deleted_count；仅 behavior_event） | 10-dataops-domain.md | T-102 一键清除行为数据（B27② 定死） | ✅ |
+| 契约 §11 restore（{target_id, table}；#40/#1）+ purge job | 10-dataops-domain.md | T-103 软删恢复与过期清理 | ✅ |
+| ops §6 backup job（每日快照 7 份滚动） | 10-dataops-domain.md | T-104 自动备份 | ✅ |
+| 契约 §12 admin/ai-stats（days 参数+契约响应体） | 10-dataops-domain.md | T-105 AI 运维统计端点 | ✅ |
+| 契约 §12 admin/health（warnings；D6 控制台 10min 定值打印） | 10-dataops-domain.md | T-106 本地监控三件套 | ✅ |
+| 契约 §11 DELETE /data/records（scope 三档+restore_until；security §5） | 10-dataops-domain.md | T-107 数据档案删除入口 | ✅ |
 | frontend §3.1 首页督学驾驶舱（today/achievement/records/reviews/last_lp_id） | 11-home-domain.md | T-111 首页督学驾驶舱（AC-002-1/2） | ⏳ |
 | 验收总则 + acceptance-criteria 16×2（32 条） | 99-hardening.md | T-901 AC 全量走查 | ⏳ |
 | constitution 18 不许+12 必须终检 | 99-hardening.md | T-902 红线终检 | ⏳ |

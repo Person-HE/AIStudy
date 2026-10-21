@@ -46,6 +46,12 @@ AI_ADJUST_MAX: Final[float] = 2.0
 REVIEW_DISPATCH_INTERVAL_MIN: Final[int] = 5  # review_dispatch 自续扫描间隔
 NOTICE_DISPATCH_INTERVAL_MIN: Final[int] = 1  # 督学 tick 间隔（ops §3：每分钟）；窗口/上限在模块层
 
+# ---------- 自动备份（T-104；ops §6 滚动 7 份；偏差登记：任务字面 .db 裸文件，.db.gz 未采纳） ----------
+BACKUP_MAX_KEEP: Final[int] = 7               # daily 与 preclear 两池各自滚动保留份数
+BACKUP_FIRE_HOUR: Final[int] = 3              # 每日 03:00 上海时区起射线（ops §6「03:10 前」）
+BACKUP_JITTER_MAX_S: Final[int] = 300         # 03:00±5min 抖动窗口（确定性抖动）
+BACKUP_HEALTH_MAX_H: Final[int] = 36          # T-106 backup warning：超 36h 未成功
+
 # ---------- 监测参数（ops §2，D1 定值） ----------
 IDLE_MS: Final[int] = 180_000            # 弱失焦：3 分钟零操作 → L1 小提示
 STRONG_MS: Final[int] = 300_000          # 强失焦：5 分钟零操作 → L2 强介入

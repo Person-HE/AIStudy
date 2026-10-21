@@ -13,7 +13,8 @@
 ## 数据在哪
 
 - `data/aistudy.db` —— 全部业务数据（23 张表，user_id 租户维度内建）。
-- `data/` —— 上传资料、生成媒体、日志（`data/logs/`，保留 14 天）、备份快照。
+- `data/` —— 上传资料、生成媒体、日志（`data/logs/`，保留 14 天）、备份快照（`data/backups/`：每日 `aistudy-YYYYMMDD.db` 滚动 7 份 + 清前快照 `preclear-*.db` 单独 7 份）。
+- **备份=纯数据库快照（DB-only）**：不含 `data/files/` 的 PDF/媒体原件（文件按 uuid 存储可重传）；跨机迁移用「整目录拷贝 `data/`」（原文档+库一起带走），详见 ops-design §9 运行手册。
 - 迁移/换机：整目录拷贝 `data/` + 代码即可；备份恢复检查以 `device_fp` 为凭。
 - 密钥全在 `.env`（首次运行自动生成，含 `COOKIE_SECRET` 与 VAPID 密钥对；VAPID 重启不换，换了订阅会全失效）。
 

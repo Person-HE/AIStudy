@@ -59,6 +59,15 @@ def _conn() -> aiosqlite.Connection:
     return _db
 
 
+def db_path() -> Optional[Path]:
+    """当前打开的库文件路径（未初始化=None）；core/backup 以其父目录锚定 backups/。
+
+    测试 tmp_path 库自动获得同侧 backups 隔离，真库 data/aistudy.db → data/backups
+    （测试零触碰红线不断链）。
+    """
+    return _db_path
+
+
 def _guard(sql: str, params: Optional[Mapping[str, Any]]) -> dict[str, Any]:
     """租户注入闸：SQL 必须声明 :user_id；调用方 params 里禁止出现 user_id。
 

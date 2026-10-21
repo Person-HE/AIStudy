@@ -120,5 +120,5 @@ def test_export_db_unreachable_500_41(client: TestClient, monkeypatch):  # noqa:
 
 
 def test_export_router_single_route(client: TestClient):  # noqa: ARG001
-    paths = [r.path for r in main_mod.data_router.routes]
-    assert paths == ["/data/export"]  # B19：无 /data/deleted、无 /data/restore（T-103 前无）
+    paths = sorted(r.path for r in main_mod.data_router.routes)
+    assert paths == ["/data/clear-events", "/data/export"]  # B19：无 /data/deleted（T-103 前无）；clear-events=T-102

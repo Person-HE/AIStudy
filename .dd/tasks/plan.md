@@ -1,4 +1,4 @@
-# 项目实施计划（plan.md）
+﻿# 项目实施计划（plan.md）
 
 > 阶段：doc-dd-tasks ｜ 档位：深 ｜ 输入：已签字设计包（commit a4a0a95）+ 已签字需求包（commit a310676）
 > 技术栈：Vue3 + Vite + TS + Pinia ｜ FastAPI + Python3.12 + aiosqlite ｜ SQLite 单文件
@@ -124,12 +124,12 @@ M0 scaffold ─┬─→ M1 定 ─→ M2 知识 ─→ M3 学 ─→ M4 检 ─
 | 契约 §12 admin/health（warnings；D6 控制台 10min 定值打印） | 10-dataops-domain.md | T-106 本地监控三件套 | ✅ |
 | 契约 §11 DELETE /data/records（scope 三档+restore_until；security §5） | 10-dataops-domain.md | T-107 数据档案删除入口 | ✅ |
 | frontend §3.1 首页督学驾驶舱（today/achievement/records/reviews/last_lp_id） | 11-home-domain.md | T-111 首页督学驾驶舱（AC-002-1/2） | ✅ |
-| 验收总则 + acceptance-criteria 16×2（32 条） | 99-hardening.md | T-901 AC 全量走查 | ⏳ |
-| constitution 18 不许+12 必须终检 | 99-hardening.md | T-902 红线终检 | ⏳ |
-| error-handling §2 错误码 **1~50** 对照实现 | 99-hardening.md | T-903 错误码覆盖核对 | ⏳ |
-| ops §5 性能指标实测（首字/接口/上报） | 99-hardening.md | T-904 性能达标实测 | ⏳ |
-| ops §2 参数冻结核查（/monitoring/status 只读） | 99-hardening.md | T-905 参数锁死核查 | ⏳ |
-| ops §9 发布（start.bat/迁移/备份恢复演练） | 99-hardening.md | T-906 发布与恢复演练 | ⏳ |
+| 验收总则 + acceptance-criteria 16×2（32 条） | 99-hardening.md | T-901 AC 全量走查 | ✅ |
+| constitution 18 不许+12 必须终检 | 99-hardening.md | T-902 红线终检 | ✅ |
+| error-handling §2 错误码 **1~50** 对照实现 | 99-hardening.md | T-903 错误码覆盖核对 | ✅ |
+| ops §5 性能指标实测（首字/接口/上报） | 99-hardening.md | T-904 性能达标实测 | ✅ |
+| ops §2 参数冻结核查（/monitoring/status 只读） | 99-hardening.md | T-905 参数锁死核查 | ✅ |
+| ops §9 发布（start.bat/迁移/备份恢复演练） | 99-hardening.md | T-906 发布与恢复演练 | ✅ |
 
 ## 4.1 用户故事 → 任务映射表
 

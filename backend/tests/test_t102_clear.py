@@ -162,4 +162,4 @@ def test_backup_failure_500_no_deletion(client, tmp_path: Path, monkeypatch: pyt
 
 def test_clear_interacts_with_export_router_face(client) -> None:  # noqa: ARG001
     paths = sorted(r.path for r in main_mod.data_router.routes)
-    assert paths == ["/data/clear-events", "/data/export", "/data/restore"]  # 契约 §11 三端点（restore=T-103）
+    assert paths == ["/data/clear-events", "/data/export", "/data/records", "/data/restore"]  # 契约 §11 四端点（restore=T-103、records=T-107）

@@ -138,7 +138,7 @@ def test_restore_contract_faces(client) -> None:  # noqa: ARG001
     assert body["code"] == "VALIDATION_ERROR"
     assert body["details"]["field"] == "table"
     paths = sorted(r0.path for r0 in main_mod.data_router.routes)
-    assert paths == ["/data/clear-events", "/data/export", "/data/restore"]
+    assert paths == ["/data/clear-events", "/data/export", "/data/records", "/data/restore"]
     r2 = client.get("/api/v1/data/deleted")  # B19：无 GET /data/deleted
     assert r2.status_code in (404, 405)
 

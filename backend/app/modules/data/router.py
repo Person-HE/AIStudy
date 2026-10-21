@@ -1,5 +1,5 @@
-"""T-102/T-103 数据管理路由（契约 §11）：GET /data/export + POST /data/clear-events
-+ POST /data/restore（无 GET /data/deleted——B19 契约外）。"""
+"""T-102/T-103/T-107 数据管理路由（契约 §11）：GET /data/export + POST /data/clear-events
++ POST /data/restore + DELETE /data/records（无 GET /data/deleted——B19 契约外）。"""
 from __future__ import annotations
 
 from typing import Any
@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
-from app.modules.data import clear, restore, service
+from app.modules.data import clear, delete_records, restore, service
 
 router = APIRouter()
 
@@ -30,3 +30,10 @@ async def clear_events(body: dict[str, Any]) -> dict[str, int]:
 async def restore_row(body: dict[str, Any]) -> Response:
     await restore.restore_row(body)
     return Response(status_code=204)
+
+
+@router.delete("/data/records")
+async def delete_records_row(body: dict[str, Any]) -> dict[str, Any]:
+    if not clear.confirm_ok(body):
+        raise AppError(ErrorCode.CONFIRM_REQUIRED)
+    return await delete_records.delete_records(body)

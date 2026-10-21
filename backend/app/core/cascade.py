@@ -46,4 +46,33 @@ async def cascade_soft_delete_kb(kb_id: int, *, ts: str | None = None) -> None:
     )
 
 
-__all__ = ["cascade_soft_delete_kb"]
+async def restore_cascade_kb(kb_id: int) -> None:
+    """T-037 cascade 逆操作（T-103 restore）：kb 树 kb→doc→kp→lp 全部 deleted_at→NULL。
+
+    语义幂等：已恢复行 WHERE deleted_at IS NOT NULL 不重复触碰；树内顺序无 FK 约束
+    （软删只是字段，恢复顺序无关）。
+    """
+    await db.execute(
+        "UPDATE knowledge_base SET deleted_at = NULL "
+        "WHERE user_id = :user_id AND id = :kb AND deleted_at IS NOT NULL",
+        {"kb": kb_id},
+    )
+    await db.execute(
+        "UPDATE knowledge_doc SET deleted_at = NULL "
+        "WHERE user_id = :user_id AND kb_id = :kb AND deleted_at IS NOT NULL",
+        {"kb": kb_id},
+    )
+    await db.execute(
+        "UPDATE knowledge_point SET deleted_at = NULL "
+        "WHERE user_id = :user_id AND kb_id = :kb AND deleted_at IS NOT NULL",
+        {"kb": kb_id},
+    )
+    await db.execute(
+        "UPDATE learning_point SET deleted_at = NULL "
+        "WHERE user_id = :user_id AND deleted_at IS NOT NULL AND kp_id IN "
+        "(SELECT id FROM knowledge_point WHERE user_id = :user_id AND kb_id = :kb)",
+        {"kb": kb_id},
+    )
+
+
+__all__ = ["cascade_soft_delete_kb", "restore_cascade_kb"]

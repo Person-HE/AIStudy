@@ -48,6 +48,7 @@ NOTICE_DISPATCH_INTERVAL_MIN: Final[int] = 1  # 督学 tick 间隔（ops §3：�
 
 # ---------- 自动备份（T-104；ops §6 滚动 7 份；偏差登记：任务字面 .db 裸文件，.db.gz 未采纳） ----------
 BACKUP_MAX_KEEP: Final[int] = 7               # daily 与 preclear 两池各自滚动保留份数
+SOFT_DELETE_WINDOW_DAYS: Final[int] = 30      # 软删恢复窗口（契约 §11 restore；D2 决策）
 BACKUP_FIRE_HOUR: Final[int] = 3              # 每日 03:00 上海时区起射线（ops §6「03:10 前」）
 BACKUP_JITTER_MAX_S: Final[int] = 300         # 03:00±5min 抖动窗口（确定性抖动）
 BACKUP_HEALTH_MAX_H: Final[int] = 36          # T-106 backup warning：超 36h 未成功

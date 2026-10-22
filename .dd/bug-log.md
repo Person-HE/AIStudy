@@ -66,7 +66,7 @@
   **方案 C**：暂记不修——接受这 2 例在非 2026-10-21 日期为已知红（回归口径加注）。
   - 优点：零改动
   - 缺点：全量回归永远 681/683，"全绿"判定被长期污染
-- **状态**：🟡 待用户确认方案（在 BUG-002~006 管线之后再处理，不并行改动）
+- **状态**：🔄 已确认方案 B（2026-10-22，用户确认）——在 BUG-002~006 管线之后再处理，不并行改动；完成时全量应回 683/683
 
 ---
 
@@ -99,7 +99,13 @@
 - 优点：止血快
 - 缺点：治标——用户仍会看到一次失败后重试成功，体验差
 
-- **状态**：🟡 待用户确认方案
+- **状态**：🟢 已修复（方案 A，2026-10-22 doc-dd-fix 登记；变更记录见下）
+
+### 变更记录（方案 A 落地）
+- 2026-10-22：`backend/app/core/db.py`——写事务串行化锁 `_tx_lock()`（asyncio.Lock 按**事件循环缓存**，WeakKeyDictionary）：Lock 首次争用会把等待者绑定到当届循环，pytest-asyncio 每用例独立循环 + TestClient portal 会先后存活多个循环，跨循环复用同一把锁会在第二次争用抛 "bound to a different event loop"；而争用只在单循环内有意义（aiosqlite 连接归属打开它的循环），按循环取锁与"全局串行化"语义等价。`tx()` 全程持锁（BEGIN IMMEDIATE → commit/rollback），后来者在锁外排队——裸 "cannot start a transaction within a transaction" 在 BEGIN 阶段即不再可能，rowcount 幂等护栏原样生效
+- **嵌套死锁排雷（改锁前）**：全仓 `db.tx()` 30 处调用面 + hooks 注册体约定核查（hooks.py:14「订阅体内禁止再开 db.tx()」、review_schedule.py 复用调用方连接、decompose 增 enqueue_within_tx 事务嵌套禁）——无嵌套 tx 路径，上锁无死锁面
+- **test_adversarial.py 转正参（非(expected)-XPASS，直接摘除 xfail 记录器）**：因为 strict=False 下断言失败会静默装 xfail，此轮当场抓出 S2 文件两处失真——① test 2「complete 赢」分支断言写 `CHECK_ABORTED(#27)`，实际合同码=T-055 rule 4 的 `CHECK_NOT_RUNNING(#50)`（abort 输者按"对已收口检再 abort"收口码报错），已按合同修正；② 钩子载荷键笔误 `lp["id"]`→`lp["lp_id"]`（emit_check_mastered 载荷形态，complete.py emit 点）。另加 `_reject_bare()` 哨兵：tx 嵌套崩溃若回潮一律硬红，不再可被静默
+- 验证：`pytest tests/test_adversarial.py -q` → 2 passed（双发 complete=两次 200 回放/落库恰一次/钩子恰一次；complete×abort=终局一致无 running 半迁）；全量 `pytest -q` → **683 passed, 2 failed**（仅 BUG-007 已知两例）80.16s——锁零回归、原 500 兜底路径（全局 handler）仍由既有 #3 面用例守护
 
 ---
 

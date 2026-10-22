@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+import asyncio
+import weakref
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator, Mapping, Optional
@@ -110,21 +112,45 @@ async def scalar(sql: str, params: Optional[Mapping[str, Any]] = None) -> Any:
     return row[0] if row else None
 
 
+# BUG-002 方案 A：同进程同连接的写事务串行化锁，按事件循环缓存。
+# asyncio.Lock 首次争用时会把等待者绑定到当届事件循环；测试（pytest-asyncio
+# 每用例独立循环）与 TestClient portal 会先后存活多个循环，跨循环复用同一把
+# Lock 会在第二次争用时抛 "is bound to a different event loop"。而争用只在
+# 单个循环内有意义（aiosqlite 连接本就归属打开它的循环），因此按循环取锁
+# 与"全局串行化"语义等价。
+_TX_LOCKS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock]" = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _tx_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    lock = _TX_LOCKS.get(loop)
+    if lock is None:
+        lock = asyncio.Lock()
+        _TX_LOCKS[loop] = lock
+    return lock
+
+
 @asynccontextmanager
 async def tx() -> AsyncIterator[aiosqlite.Connection]:
     """写事务边界（constitution 二.2）：BEGIN IMMEDIATE → COMMIT / ROLLBACK。
 
     所有多写操作必须用本上下文包裹；嵌套使用被禁止（BEGIN 已在事务中会报错）。
+    同进程同连接的并发事务经 _tx_lock() 串行化（BUG-002 方案 A）：先到者
+    COMMIT/ROLLBACK 后，后到者再 BEGIN——"cannot start a transaction within
+    a transaction" 在 BEGIN 阶段即不再可能，rowcount 幂等护栏照常生效。
     """
     conn = _conn()
-    await conn.execute("BEGIN IMMEDIATE;")
-    try:
-        yield conn
-    except BaseException:
-        await conn.rollback()
-        raise
-    else:
-        await conn.commit()
+    async with _tx_lock():
+        await conn.execute("BEGIN IMMEDIATE;")
+        try:
+            yield conn
+        except BaseException:
+            await conn.rollback()
+            raise
+        else:
+            await conn.commit()
 
 
 # ---------- 运维统计只读（契约 §12 admin/*：127.0.0.1 回环、无租户谓词豁免） ----------

@@ -16,7 +16,9 @@
   （last_run≠today → sent_windows 清空重发）。
 
 时区口径：D3 日口径=Asia/Shanghai；测试以 _now_cst seam 冻结钟（不依赖挂钟窗口），
-seed 行 created_at 由冻结点推导保证落在冻结日的 [start,end) 内。
+seed 行 created_at 由冻结点推导保证落在冻结日的 [start,end) 内。冻结点取「运行日
+当日」（BUG-007 方案 B，沿 test_notifications.py 先例）——tick 内 notify 新行落真挂
+钟、与冻结点恒同日，当日扫窗恒罩住挂钟行，跨日确定性。
 """
 from __future__ import annotations
 
@@ -38,8 +40,16 @@ from tests.conftest import NOW
 _CST = ZoneInfo("Asia/Shanghai")
 
 
-def _cst(y: int, mo: int, d: int, h: int, mi: int = 0) -> datetime:
-    return datetime(y, mo, d, h, mi, tzinfo=_CST)
+def _cst(h: int, mi: int = 0, *, day=None) -> datetime:
+    """冻结点=「运行日当日」指定时刻（CST）；day 供跨日/异日重置用例显式覆盖。
+
+    BUG-007 方案 B：督学新行由 notify 落真挂钟，与运行日恒同日 → 当日扫窗恒罩住。
+    """
+    if day is None:
+        base = datetime.now(_CST)
+    else:
+        base = datetime.combine(day, datetime.min.time(), tzinfo=_CST)
+    return base.replace(hour=h, minute=mi, second=0, microsecond=0)
 
 
 def _freeze(monkeypatch: pytest.MonkeyPatch, dt: datetime) -> None:
@@ -120,14 +130,14 @@ class LockedSender:
 # rule 2b：督学窗口（0 分钟 fire once / 分钟>0 抑制 / 晚到恢复）
 # --------------------------------------------------------------------------- #
 async def test_first_window_fires_and_marks_state(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     state = await _tick()  # payload=None：每日首跑
     rows = await _notifs()
     assert len(rows) == 1
     assert rows[0]["channel"] == "inapp" and rows[0]["status"] == "unread"
     assert rows[0]["title"] == "今天还没学习"
-    assert state == {"last_run": "2026-10-21", "sent_windows": ["10:00"]}
+    assert state == {"last_run": dt.strftime("%Y-%m-%d"), "sent_windows": ["10:00"]}
     # 二次 tick（携 state）：同日同窗口不重发
     state2 = await _tick(state)
     assert len(await _notifs()) == 1
@@ -135,7 +145,7 @@ async def test_first_window_fires_and_marks_state(db_conn, monkeypatch):  # noqa
 
 
 async def test_positive_minutes_suppresses_but_marks_window(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     await _seed_minutes(dt, 25)  # 当日已有学习记录
     state = await _tick()
@@ -148,28 +158,30 @@ async def test_positive_minutes_suppresses_but_marks_window(db_conn, monkeypatch
 
 async def test_late_restart_recovers_missed_windows_once(db_conn, monkeypatch):  # noqa: ARG001
     """重启晚到窗口（payload 为空）：已越窗逐窗恢复 fire 一次——10:00 晚补 + 20:00。"""
-    _freeze(monkeypatch, _cst(2026, 10, 21, 20, 5))
+    dt = _cst(20, 5)
+    _freeze(monkeypatch, dt)
     state = await _tick()
     rows = await _notifs()
     assert len(rows) == 2  # 两窗各 1 条（同一 tick 内连发）
-    assert state == {"last_run": "2026-10-21", "sent_windows": ["10:00", "20:00"]}
+    assert state == {"last_run": dt.strftime("%Y-%m-%d"), "sent_windows": ["10:00", "20:00"]}
 
 
 async def test_second_window_fires_after_first_consumed(db_conn, monkeypatch):  # noqa: ARG001
-    _freeze(monkeypatch, _cst(2026, 10, 21, 10, 5))
+    dt = _cst(10, 5)
+    _freeze(monkeypatch, dt)
     state = await _tick()  # 10:00 窗
-    _freeze(monkeypatch, _cst(2026, 10, 21, 20, 5))
+    _freeze(monkeypatch, _cst(20, 5))
     state2 = await _tick(state)  # 同日续跑 → 20:00 窗
     rows = await _notifs()
     assert len(rows) == 2
-    assert state2 == {"last_run": "2026-10-21", "sent_windows": ["10:00", "20:00"]}
+    assert state2 == {"last_run": dt.strftime("%Y-%m-%d"), "sent_windows": ["10:00", "20:00"]}
 
 
 # --------------------------------------------------------------------------- #
 # rule 2c：当日上限（≥4 停止；口径=当日全部 notification 行）
 # --------------------------------------------------------------------------- #
 async def test_daily_cap_stops_at_four(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     for _ in range(3):
         await _seed_notification(dt)  # 已有 3 条（如钩子行）
@@ -184,7 +196,7 @@ async def test_daily_cap_stops_at_four(db_conn, monkeypatch):  # noqa: ARG001
 
 async def test_cap_counts_non_inapp_rows_too(db_conn, monkeypatch):  # noqa: ARG001
     """口径=当日全部行（channel 无关）：4 条 webpush 行 → 督学窗口直接闸住。"""
-    dt = _cst(2026, 10, 21, 20, 5)
+    dt = _cst(20, 5)
     _freeze(monkeypatch, dt)
     for _ in range(4):
         await _seed_notification(dt, channel="webpush")
@@ -199,7 +211,7 @@ async def test_cap_counts_non_inapp_rows_too(db_conn, monkeypatch):  # noqa: ARG
 # rule 3：push 辅路
 # --------------------------------------------------------------------------- #
 async def test_push_leg_sends_and_marks_pushed(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     await _set_push(True)
     from app.modules.push import service as push_service
@@ -218,7 +230,7 @@ async def test_push_leg_sends_and_marks_pushed(db_conn, monkeypatch):  # noqa: A
 
 
 async def test_push_disabled_skips_silently(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     await _set_push(False)
     from app.modules.push import service as push_service
@@ -235,7 +247,7 @@ async def test_push_disabled_skips_silently(db_conn, monkeypatch):  # noqa: ARG0
 
 
 async def test_push_gone_disables_sub_and_tick_survives(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     await _set_push(True)
     from app.modules.push import service as push_service
@@ -254,7 +266,7 @@ async def test_push_gone_disables_sub_and_tick_survives(db_conn, monkeypatch):  
 
 
 async def test_push_dead_endpoint_fails_row_and_swallows_code(db_conn, monkeypatch):  # noqa: ARG001
-    dt = _cst(2026, 10, 21, 10, 5)
+    dt = _cst(10, 5)
     _freeze(monkeypatch, dt)
     await _set_push(True)
     from app.modules.push import service as push_service
@@ -274,15 +286,17 @@ async def test_push_dead_endpoint_fails_row_and_swallows_code(db_conn, monkeypat
 # rule 4：跨日重置 + 启动引导（ensure_schedule 幂等/恢复）
 # --------------------------------------------------------------------------- #
 async def test_cross_day_resets_windows(db_conn, monkeypatch):  # noqa: ARG001
-    _freeze(monkeypatch, _cst(2026, 10, 21, 10, 5))
+    day1 = datetime.now(_CST).date()
+    day2 = day1 + timedelta(days=1)
+    _freeze(monkeypatch, _cst(10, 5, day=day1))
     state = await _tick()  # day1 先烧 10:00 窗
-    _freeze(monkeypatch, _cst(2026, 10, 21, 20, 5))
+    _freeze(monkeypatch, _cst(20, 5, day=day1))
     state = await _tick(state)  # 同日 20:00 窗
-    _freeze(monkeypatch, _cst(2026, 10, 22, 10, 5))
+    _freeze(monkeypatch, _cst(10, 5, day=day2))
     state3 = await _tick(state)  # 跨日：last_run≠today → 重置重发
     rows = await _notifs()
     assert len(rows) == 3
-    assert state3 == {"last_run": "2026-10-22", "sent_windows": ["10:00"]}
+    assert state3 == {"last_run": day2.isoformat(), "sent_windows": ["10:00"]}
 
 
 async def test_ensure_schedule_idempotent_and_recovery(db_conn, monkeypatch):  # noqa: ARG001
@@ -297,7 +311,8 @@ async def test_ensure_schedule_idempotent_and_recovery(db_conn, monkeypatch):  #
     assert again == first  # in-flight 不重复补期
 
     # 跑一期产生当日 state，全部置断 done 后重启：恢复最近当日状态（防已发窗口重发）
-    _freeze(monkeypatch, _cst(2026, 10, 21, 10, 5))
+    dt = _cst(10, 5)
+    _freeze(monkeypatch, dt)
     await ND.handle_notice_dispatch(first, None)
     await db.admin_execute(
         "UPDATE job_task SET status = 'done' WHERE type = :jt",
@@ -308,7 +323,10 @@ async def test_ensure_schedule_idempotent_and_recovery(db_conn, monkeypatch):  #
         "SELECT payload FROM job_task WHERE type = :jt AND id = :jid",
         (JobType.NOTICE_DISPATCH.value, recovered),
     )
-    assert json.loads(rows2[0]["payload"]) == {"last_run": "2026-10-21", "sent_windows": ["10:00"]}
+    assert json.loads(rows2[0]["payload"]) == {
+        "last_run": dt.strftime("%Y-%m-%d"),
+        "sent_windows": ["10:00"],
+    }
 
     # 最近一期是异日 state → 不恢复（跨日 = 全新起跑）
     await db.admin_execute(
@@ -325,7 +343,7 @@ async def test_ensure_schedule_idempotent_and_recovery(db_conn, monkeypatch):  #
 
 
 async def test_next_run_schedules_one_minute_ahead(db_conn, monkeypatch):  # noqa: ARG001
-    _freeze(monkeypatch, _cst(2026, 10, 21, 10, 5))
+    _freeze(monkeypatch, _cst(10, 5))
     await _tick()
     rows = await db.admin_q(
         "SELECT next_run_at, created_at FROM job_task WHERE type = :jt "

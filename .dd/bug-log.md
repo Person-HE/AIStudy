@@ -66,7 +66,15 @@
   **方案 C**：暂记不修——接受这 2 例在非 2026-10-21 日期为已知红（回归口径加注）。
   - 优点：零改动
   - 缺点：全量回归永远 681/683，"全绿"判定被长期污染
-- **状态**：🔄 已确认方案 B（2026-10-22，用户确认）——在 BUG-002~006 管线之后再处理，不并行改动；完成时全量应回 683/683
+- **状态**：🟢 已修复（方案 B，2026-10-22 doc-dd-fix 登记；变更记录见下）
+
+### 变更记录（方案 B 落地，2026-10-22）
+
+- 2026-10-22：`backend/tests/test_t092_notice_dispatch.py` 冻钟参数化「运行当日」（产品 seam 零改动，沿 test_notifications.py `_cst_at` 运行日当日先例）：
+  - `_cst(y,mo,d,h,mi)` → `_cst(h, mi=0, *, day=None)`：默认 `datetime.now(_CST).replace(hour=…, minute=…, second/microsecond=0)`；`day` 仅跨日/异日用例显式传入（`datetime.combine(day, min.time())`）
+  - 12 处冻结点调用全改运行日当日；硬编码断言日期字串（"2026-10-21"/"2026-10-22"）全改由冻结点/显式 day 变量 strftime 推导（first/second/late/cross_day/ensure_schedule payload 五处）；test_cross_day_resets_windows 改 day1=运行日、day2=运行日+1 天
+  - head docstring 时区口径注记追加方案 B 说明（notify 新行落真挂钟、与冻结点恒同日，扫窗恒罩住——/min 跨午夜运行假说同先例）
+- 验证：t092 文件 **14/14 passed**（原 2 failed 全转绿）；全量 `pytest -q`（backend）=**685 passed** 110.42s——原 683 面全绿 + adversarial 2 项 xfail 记录器转正参（BUG-002 域收口一并落账）；frontend vitest **242/242**。管线收官：BUG-001~007 全部 🟢，回归全绿
 
 ---
 

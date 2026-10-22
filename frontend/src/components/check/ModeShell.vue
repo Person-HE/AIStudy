@@ -13,9 +13,9 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "mode_change", mode: CheckMode): void;
-  (e: "abort_request"): void;
-  (e: "end_request"): void;
+  (e: "mode-change", mode: CheckMode): void;
+  (e: "abort-request"): void;
+  (e: "end-request"): void;
 }>();
 
 const MODE_LABELS: Record<string, string> = {
@@ -40,7 +40,7 @@ function label(mode: string): string {
           <select
             :value="props.mode"
             :disabled="props.busy"
-            @change="emit('mode_change', ($event.target as HTMLSelectElement).value as CheckMode)"
+            @change="emit('mode-change', ($event.target as HTMLSelectElement).value as CheckMode)"
           >
             <option v-for="(text, key) in MODE_LABELS" :key="key" :value="key">{{ text }}</option>
           </select>
@@ -53,7 +53,7 @@ function label(mode: string): string {
         class="cta end"
         type="button"
         :disabled="props.busy || props.completing || props.offline"
-        @click="emit('end_request')"
+        @click="emit('end-request')"
       >
         结束检验
       </button>
@@ -61,7 +61,7 @@ function label(mode: string): string {
         class="cta abort"
         type="button"
         :disabled="props.busy || props.completing || props.offline"
-        @click="emit('abort_request')"
+        @click="emit('abort-request')"
       >
         中止检验
       </button>

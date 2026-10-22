@@ -233,4 +233,15 @@
 - 优点：与 A/B 叠加防回归
 - 缺点：需一次测试基建小改动
 
-- **状态**：🟡 待用户确认方案（本测试阶段只测不改；判定/收口其余路径已用真会话 + SSE turns + complete 完成实证，见 .dd/_work/e2e/e2e-report.md）
+- **状态**：🟢 已修复（方案 A，2026-10-22 doc-dd-fix 登记；变更记录见下）
+
+### 变更记录（方案 A 落地，2026-10-22）
+
+- **改动面**：`frontend/src/components/check/ModeShell.vue`——defineEmits 与 3 处 `emit()` 调用点（模式切 select、结束检验钮、中止检验钮）蛇形改横杠风（`mode-change`/`abort-request`/`end-request`）；Check.vue 连字符监听保持现样（本就正确）；全仓 grep 确认无其它蛇形 emit 消费面（唯一命中即本文件）。
+- **验证**：
+  - 静态：`npm run build` 通过（dist 203.72kB）；vitest **242/242**（39 文件）。
+  - 真浏览器三键取证（`.dd/_work/e2e/verify_bug006.py`，playwright chromium + dist 真渲染；网络账本 `harlog6.jsonl` + 证单 `bug006-fix-verify.json` + 截图 G1~G4 现地 `.dd/_work/e2e/`）：预置 user-quiz 会话 cid=15 → rival 续入 → ModeShell「你选择的模式：选择题 ▾ 可改」三钮 enabled（A1/A2 ✅）→
+    - **切换模式**：select 选费曼 → `POST /points/1/checks {"mode":"feynman"}` 200 → chip 变「费曼复述 ▾ 可改」＋DB `feynman/user/running`（mode-change 事件实锤送达，B1/B2 ✅）；
+    - **中止检验**：确认卡出现（abort-request 实锤，C1 ✅）→ 确认 → `POST /checks/15/abort` 200 → DB `aborted` + LP 回待检（C2 ✅）；
+    - **结束检验**（重开 cid=16）：`POST /checks/16/complete` 200 → AI judge → DB `finished` + judge_summary（"无作答记录与交互轮次……"）+ LP 置未学（end-request 实锤，D1 ✅）。
+  - 计 **7/7 PASS**；真实 AI 同源仓库 .env 恰 4 次调用（quiz 内容×2、feynman 换模式、终局判定），与测试阶段 E2E 口径一致。

@@ -129,7 +129,12 @@
 - 优点：少一份假文件
 - 缺点：契约面继续裸奔（手拼 dict 无校验）
 
-- **状态**：🟡 待用户确认方案
+- **状态**：🟢 已修复（方案 A，2026-10-22 doc-dd-fix 登记；变更记录见上）
+
+### 变更记录（方案 A 落地）
+- 2026-10-22：`router.py` 的 `GET /notifications` 接上 `response_model=NotificationsOut` + `response_model_exclude_none=True`（与 kbs/plans 域装饰器用法同款）——schema.py 从死代码变契约书（字段形状由 pydantic 兜底），biz_ref=None 行按 exclude_none 省略键（service 手拼 dict 与 NotificationItem 七键当场实核一致，无漂移）
+- 契约面证据沉淀在 `test_t091_notifications.py::test_router_contract_surface`：biz_ref=None 行 → 恰六键（可省略键不出现）；带位行 → 恰七键且 `biz_ref={"type":"review","id":3}` 反序列化形态
+- 验证：通知域五文件 `pytest` → 51 passed（仅 BUG-007 两例已知红与本案无关）；无需全量复跑（改动面=单路由标注，域面已全绿；终局全量回归统一收口步再跑）
 
 ---
 

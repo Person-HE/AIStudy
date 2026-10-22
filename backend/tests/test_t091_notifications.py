@@ -146,6 +146,19 @@ async def test_router_contract_surface(client: TestClient):  # noqa: ARG001
     res = client.post(f"/api/v1/notifications/{nid}/read")
     assert res.status_code == 204
     assert client.get("/api/v1/notifications?status=unread").json()["unread_count"] == 0
+    # BUG-003 方案 A 契约面证据：response_model=NotificationsOut 接活（schema.py 不再死代码）——
+    # biz_ref=None 行按 exclude_none 省略键；带位行恰七字段且 {type,id} 反序列化形态
+    nid2 = client.portal.call(
+        notify_mod.notify, "inapp", "带位", "体", {"type": "review", "id": 3}
+    )
+    body2 = client.get("/api/v1/notifications?status=all").json()
+    assert set(body2["items"][0].keys()) == {
+        "notification_id", "channel", "title", "body", "status", "biz_ref", "created_at",
+    }
+    no_ref = next(i for i in body2["items"] if i["notification_id"] == nid)
+    assert "biz_ref" not in no_ref  # exclude_none 口径：可省略键不出现
+    with_ref = next(i for i in body2["items"] if i["notification_id"] == nid2)
+    assert with_ref["biz_ref"] == {"type": "review", "id": 3}
 
 
 async def test_read_idempotent_via_service(db_conn):  # noqa: ARG001

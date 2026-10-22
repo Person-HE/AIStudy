@@ -11,15 +11,22 @@ from typing import Literal
 from fastapi import APIRouter
 
 from app.modules.notifications import service
+from app.modules.notifications.schema import NotificationsOut
 
 router = APIRouter(tags=["notifications"])
 
 
-@router.get("/notifications")
+@router.get(
+    "/notifications",
+    response_model=NotificationsOut,
+    response_model_exclude_none=True,
+)
 async def get_notifications(
     status: Literal["unread", "read", "all"] = "all",
 ) -> dict:
     # 契约 §10：query 仅 status；非法值由 Literal 422（VALIDATION_ERROR #1 管网）。
+    # response_model=NotificationsOut 接活 schema.py（BUG-003 方案 A：手拼 dict
+    # 不再裸奔，契约七字段形状由 pydantic 校验兜底；biz_ref? 按 exclude_none 省略）。
     return await service.list_notifications(status)
 
 

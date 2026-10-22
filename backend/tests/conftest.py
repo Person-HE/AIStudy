@@ -6,10 +6,44 @@ from pathlib import Path
 
 import pytest
 
+from app.ai_core.llm import reset_circuit, set_transport
+from app.ai_core.schemas import LLMUnavailable
 from app.core import db
 from app.core.migrate import run_migrations
 
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class UnreachableTransport:
+    """测试安全网 transport（BUG-001 方案 A）：任何 AI 调用必然抛 LLMUnavailable。
+
+    单测默认注入它，保证：无显式注入的用例绝不外呼真网/花钱，行为确定性。
+    """
+
+    async def complete(
+        self, messages: list[dict], *, timeout: float, json_mode: bool = False
+    ):
+        raise LLMUnavailable("tests: unreachable transport (BUG-001 guard)")
+
+    async def stream(self, messages: list[dict], *, first_byte_timeout: float):
+        raise LLMUnavailable("tests: unreachable transport (BUG-001 guard)")
+
+
+UNREACHABLE = UnreachableTransport()
+
+
+@pytest.fixture(autouse=True)
+def _ai_unreachable_default():
+    """默认注入"不可达" transport 并复位熔断（setup/teardown 双保险）。
+
+    set_transport(None)（=恢复真实 HttpTransport）在测试里已被禁止：
+    "恢复安全网"一律用 set_transport(UNREACHABLE)；需要 AI 行为的用例必须显式注入假 transport。
+    """
+    set_transport(UNREACHABLE)
+    reset_circuit()
+    yield
+    set_transport(UNREACHABLE)
+    reset_circuit()
 
 
 @pytest.fixture()

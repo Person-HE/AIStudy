@@ -194,7 +194,12 @@
 - 优点：根治"拼字段名靠记忆"
 - 缺点：store 类型小手术，改动面略大
 
-- **状态**：🟡 临时改动已应用（TEMP-FIX-1，见 .dd/_work/e2e/changes-for-progress.md，可回滚）；正式修复方案待用户选
+- **状态**：🟢 已修复（方案 A=TEMP-FIX-1 正式化，2026-10-22 doc-dd-fix 登记；变更记录见下）
+
+### 变更记录（方案 A 落地）
+- 2026-10-22：`frontend/src/pages/Check.vue:33` 定版为 `const offline = computed(() => session.offline);`——TEMP-FIX-1 内容即本方案正式形态（零新代码差异，直接定版入库）；`session.offline` 为 store 真字段（stores/session.ts:102 导出、OfflineBanner online/offline 事件驱动）
+- 残留核查：全站 `session.online` 引用=0 处（Check.vue 系唯一消费者，已改）；前端其余 `.online` 命中均为 `navigator.onLine`/props.offline/UploadZone online 等合法异维
+- 验证：vitest 242/242（39 files）；真浏览器证据沿用 E2E 主 run（跑 TEMP-FIX-1=与本入库代码完全同口径）：`e2e-report.md §1/§4`——检验页按钮 enabled/交互可达（A16/A17 现场帧、F2 真会话 turns、B2b_offline_recovered.png）、29/29 PASS 现地可查 (.dd/_work/e2e/)
 
 ---
 

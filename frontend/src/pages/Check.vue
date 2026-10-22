@@ -30,7 +30,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => flow.close());
 
-const offline = computed(() => !session.online);
+const offline = computed(() => session.offline);
 
 async function onModeChange(mode: string): Promise<void> {
   await flow.switchMode(mode as CheckMode);

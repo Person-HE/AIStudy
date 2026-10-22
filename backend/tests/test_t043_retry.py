@@ -23,7 +23,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.jobs import queue
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 from tests.test_t042_media import LessonTransport, service_request  # 复用测试桩
 
 
@@ -108,7 +108,7 @@ async def test_text_retry_resets_runs_and_succeeds(db_conn):
 
         await handle_gen_text(jid, {"lp_id": lp})  # 复用的同 job 处理
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     from app.modules.points import service as points_service
 
     out2 = await points_service.get_lesson(lp)
@@ -167,7 +167,7 @@ async def test_media_retry_unique_row_and_job_reuse(db_conn, monkeypatch: pytest
     try:
         await handle_gen_video(jid, {"lp_id": lp, "media_type": "video"})
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     rows_count = await db.q(
         "SELECT id FROM lesson_media WHERE lp_id = :lp AND media_type = 'video' "
         "AND user_id = :user_id",

@@ -27,7 +27,7 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.check import service as check_service
 from app.modules.check import turns as check_turns
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 async def _noop_worker(*args: Any, **kwargs: Any) -> None:  # noqa: RUF029
@@ -45,11 +45,11 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def _turns_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     check_turns._TURN_ACTIVE.clear()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     check_turns._TURN_ACTIVE.clear()
 
@@ -122,7 +122,7 @@ async def _open_socratic() -> int:
     try:
         out = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     return int(out["check_id"])
 
 
@@ -137,7 +137,7 @@ async def test_turns_stream_done_frame_and_rows(db_conn):
         ctx = await check_turns.turns_preflight(cid, "定义是刻画两个变量对应关系的方式")
         body = await _collect(check_turns.turn_gen(ctx, "定义是刻画两个变量对应关系的方式"))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     events = parse_sse(body)
     assert [e for e, _ in events] == ["token"] * 5 + ["done"]
@@ -179,7 +179,7 @@ async def test_miss_streak_raises_hint_level(db_conn):
                     "consistency"
                 ] < 0.34
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert transport.stream_calls == 3
     headers = [
@@ -202,7 +202,7 @@ async def test_hit_resets_miss_streak(db_conn):
             ctx = await check_turns.turns_preflight(cid, text)
             await _collect(check_turns.turn_gen(ctx, text))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert transport.stream_calls == 5
     headers = [
         next(m["content"] for m in msgs if "具体任务：对话检追问" in m["content"])
@@ -233,7 +233,7 @@ async def test_ai_fail_error_frame_session_resumable(db_conn):
         ctx = await check_turns.turns_preflight(cid, "说说你的理解")
         body = await _collect(check_turns.turn_gen(ctx, "说说你的理解"))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     events = parse_sse(body)
     assert events[-1][0] == "error"
@@ -265,7 +265,7 @@ async def test_turns_on_quiz_mode_422(db_conn):
     try:
         out = await check_service.start_check(lp, "quiz")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     with pytest.raises(AppError) as ei:
         await check_turns.turns_preflight(int(out["check_id"]), "答题不是这样")
     assert ei.value.code == ErrorCode.VALIDATION_ERROR and ei.value.http_status == 422

@@ -29,7 +29,7 @@ from app.ai_core.llm import reset_circuit, set_transport
 from app.ai_core.schemas import LLMTimeout, LLMUnavailable, TransportResult
 from app.config import constants as C
 from app.core import db
-from tests.conftest import NOW
+from tests.conftest import NOW, UNREACHABLE
 
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -88,11 +88,11 @@ def _monitor_guard():
     from app.modules.monitoring import service as monitoring_service
 
     monitoring_service.reset_focus_state()
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
     monitoring_service.reset_focus_state()
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

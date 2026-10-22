@@ -26,19 +26,19 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.check import complete as check_complete
 from app.modules.check import service as check_service
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 @pytest.fixture(autouse=True)
 def _guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     saved = list(check_hooks._CHECK_MASTERED_HOOKS)
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     yield
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     check_hooks._CHECK_MASTERED_HOOKS.extend(saved)
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -85,7 +85,7 @@ async def _open(mode: str | None, plan: dict[str, Any]) -> dict[str, Any]:
     try:
         out = await check_service.start_check(lp, mode)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     return {"check_id": out["check_id"], "lp_id": lp}
 
 
@@ -105,7 +105,7 @@ async def test_mastered_migrates_and_hooks_once(db_conn):
     try:
         out = await check_complete.complete_check(cid, "我认为本质是对应关系")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "mastered" and out["lp_status"] == "已掌握"
     assert seen == [str(opened["lp_id"])]  # 钩子恰一次
@@ -139,7 +139,7 @@ async def test_mastered_migrates_and_hooks_once(db_conn):
     try:
         again = await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert again["result"] == "mastered" and again["judge_signals"] == signals
     assert seen == [str(opened["lp_id"])]  # 不重复
 
@@ -158,7 +158,7 @@ async def test_not_mastered_reverts_to_unlearned(db_conn):
     try:
         out = await check_complete.complete_check(opened["check_id"], None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "not_mastered" and out["lp_status"] == "未学"
     lp = await db.q_one(
@@ -183,7 +183,7 @@ async def test_missing_signals_28_guard(db_conn):
         with pytest.raises(AppError) as ei:
             await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert ei.value.code.name == "JUDGE_SIGNAL_MISSING" and ei.value.http_status == 500
     sess = await db.q_one(
@@ -212,7 +212,7 @@ async def test_schema_fail_23_no_flag(db_conn):
         with pytest.raises(AppError) as ei:
             await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert ei.value.code.name == "AI_OUTPUT_INVALID"
     sess = await db.q_one(
         "SELECT status, result FROM check_session WHERE id = :cid AND user_id = :user_id",
@@ -240,7 +240,7 @@ async def test_quiz_turns_aggregate_and_get_face(db_conn):
     try:
         out = await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert out["judge_signals"]["turns"] == 0 + 1  # 对话轮 0 + 作答 1（聚合口径）
 
     got = await check_complete.get_check(cid)

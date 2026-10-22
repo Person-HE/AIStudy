@@ -27,7 +27,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.check import service as check_service
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 
 async def _noop_worker(*args: Any, **kwargs: Any) -> None:  # noqa: RUF029
@@ -45,10 +45,10 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def _transport_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -105,7 +105,7 @@ async def test_pending_user_mode_creates_running(db_conn):
     try:
         out = await check_service.start_check(lp, "quiz")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["created"] is True and out["check_id"] > 0
     assert out["mode"] == "quiz" and out["mode_source"] == "user"
@@ -130,7 +130,7 @@ async def test_auto_mode_ai_source_opening(db_conn):
     try:
         out = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["mode"] == "socratic" and out["mode_source"] == "ai"
     assert out["content"] == {"mode": "socratic", "opening": "你能说说一次函数图像为什么是直线吗？"}
@@ -173,7 +173,7 @@ async def _open_first(lp_id: int, mode: str | None, payload: dict[str, Any]) -> 
     try:
         return await check_service.start_check(lp_id, mode)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
 
 async def test_duplicate_open_409_with_check_id(db_conn):
@@ -208,7 +208,7 @@ async def test_switch_mode_same_id_200_keeps_transcript(db_conn):
     try:
         out = await check_service.start_check(lp, "socratic")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["created"] is False  # 200 幂等更新面（router 按此回 200）
     assert out["check_id"] == first["check_id"]
@@ -241,7 +241,7 @@ async def test_switch_mode_concurrent_window_falls_back_409(db_conn, monkeypatch
         with pytest.raises(AppError) as ei:
             await check_service.start_check(lp, "socratic")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert ei.value.code.name == "CHECK_ALREADY_RUNNING"
     row = await _session_row(lp)
     assert row["mode"] == "quiz" and row["status"] == "aborted"  # tx 回滚未改
@@ -257,7 +257,7 @@ async def test_plan_game_missing_game_type_23(db_conn):
         with pytest.raises(AppError) as ei:
             await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert ei.value.code.name == "AI_OUTPUT_INVALID"
     assert await db.q(
         "SELECT id FROM check_session WHERE user_id = :user_id", {}
@@ -271,7 +271,7 @@ async def test_plan_override_mismatch_23(db_conn):
         with pytest.raises(AppError) as ei:
             await check_service.start_check(lp, "socratic")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert ei.value.code.name == "AI_OUTPUT_INVALID"
     assert ei.value.details == {"mode": "quiz", "expect": "socratic"}
 
@@ -283,7 +283,7 @@ async def test_plan_opening_blank_23(db_conn):
         with pytest.raises(AppError) as ei:
             await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert ei.value.details == {"need": "opening"}
 
 
@@ -377,7 +377,7 @@ def test_router_201_then_200_switch_then_409(client: TestClient):
         assert r3.json()["code"] == "CHECK_ALREADY_RUNNING"
         assert r3.json()["details"]["check_id"] == check_id
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
 
 def test_router_learning_422_body(client: TestClient):
@@ -394,7 +394,7 @@ def test_router_learning_422_body(client: TestClient):
     try:
         r = client.post(f"/api/v1/points/{lp}/checks", json={})
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert r.status_code == 422
     body = r.json()
     assert body["code"] == "VALIDATION_ERROR"

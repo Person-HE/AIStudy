@@ -21,6 +21,7 @@ from app.core.errors import AppError
 from app.jobs import queue, worker
 from app.jobs.tasks import decompose
 from app.modules.goals import service as goals_service
+from tests.conftest import UNREACHABLE
 
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -92,7 +93,7 @@ class TimeoutTransport:
 async def _circuit():
     llm.reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     llm.reset_circuit()
 
 

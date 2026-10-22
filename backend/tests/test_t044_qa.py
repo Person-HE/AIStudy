@@ -26,7 +26,7 @@ from app.ai_core.schemas import TransportResult
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.modules.points import qa as points_qa
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 
 async def _noop_worker(*args: Any, **kwargs: Any) -> None:  # noqa: RUF029
@@ -44,10 +44,10 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def _transport_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     points_qa._QA_ACTIVE.clear()
 
@@ -154,7 +154,7 @@ async def test_inscope_heuristic_streams(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "请讲 lp-t 这题的用法", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert transport.complete_calls == 0  # 启发式命中，不调 classify
     events = parse_sse(body)
@@ -190,7 +190,7 @@ async def test_out_of_scope_frame_no_rows(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "梧桐夜雨奥古斯丁的真理观", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert transport.complete_calls == 1  # 启发式 miss → classify 一次
     assert transport.stream_calls == 0
@@ -222,7 +222,7 @@ async def test_classify_true_streams(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "完全无关的月亮话题", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert transport.complete_calls == 1
     events = parse_sse(body)
@@ -263,7 +263,7 @@ def test_router_qa_stream_and_409_face(client: TestClient):
         assert r2.json()["code"] == "QA_CONCURRENT"
     finally:
         points_qa._QA_ACTIVE.clear()
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
 
 async def test_stream_failure_error_frame(db_conn):
@@ -280,7 +280,7 @@ async def test_stream_failure_error_frame(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "问一下 kp-t 摘要啥意思", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     events = parse_sse(body)
     assert [e for e, _ in events] == ["error"]

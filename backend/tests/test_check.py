@@ -35,7 +35,7 @@ from app.modules.check import answers as check_answers
 from app.modules.check import complete as check_complete
 from app.modules.check import service as check_service
 from app.modules.check import turns as check_turns
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 class JudgeTransport:
@@ -91,14 +91,14 @@ _JUDGE_MASTERED = {
 
 @pytest.fixture(autouse=True)
 def _guards():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     saved = list(check_hooks._CHECK_MASTERED_HOOKS)
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     yield
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     check_hooks._CHECK_MASTERED_HOOKS.extend(saved)
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     check_turns._TURN_ACTIVE.clear()
 
@@ -108,7 +108,7 @@ async def _open_on(lp_id: int, plan: dict[str, Any], mode: str | None = None) ->
     try:
         out = await check_service.start_check(lp_id, mode)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     return int(out["check_id"])
 
 
@@ -146,7 +146,7 @@ async def test_ac009_mastered_pass(db_conn):
     try:
         out = await check_complete.complete_check(cid, "对应关系是本质")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "mastered" and out["lp_status"] == "已掌握"
     assert hits == [str(lp_id)]
@@ -173,7 +173,7 @@ async def test_ac009_not_mastered_revert(db_conn):
     try:
         out = await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "not_mastered" and out["lp_status"] == "未学"
     lp = await db.q_one(
@@ -231,7 +231,7 @@ async def test_finished_and_abort_faces(db_conn):
     try:
         await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     with pytest.raises(AppError) as ei:
         await check_answers.submit_answer(cid, "q2", 0)
@@ -295,7 +295,7 @@ async def test_complete_without_transport_ai_unavailable(db_conn):
     """#21：AI 判定通道不可达 → AI_UNAVAILABLE，不落判定（可重 complete）。"""
     lp_id = await make_lp("待检")
     cid = await _open_on(lp_id, _SOCRATIC_PLAN)
-    set_transport(None)
+    set_transport(UNREACHABLE)
     with pytest.raises(AppError) as ei:
         await check_complete.complete_check(cid, None)
     assert ei.value.code.name == "AI_UNAVAILABLE"  # #21
@@ -320,7 +320,7 @@ async def test_complete_hook_raise_rolls_back(db_conn):
         with pytest.raises(RuntimeError):
             await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     sess = await db.q_one(
         "SELECT status, result, judge_signals, finished_at FROM check_session "

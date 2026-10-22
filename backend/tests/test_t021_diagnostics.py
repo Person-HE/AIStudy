@@ -15,6 +15,7 @@ import app.main as main_mod
 from app.ai_core.llm import reset_circuit, set_transport
 from app.ai_core.schemas import TransportResult
 from app.core import db
+from tests.conftest import UNREACHABLE
 
 Q_TEXT = '{"kind":"question","question":"你目前是什么基础？","test":[]}'
 READY_TEXT = json.dumps(
@@ -55,7 +56,7 @@ def blank_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(main_mod, "DB_PATH", db_path)
     with TestClient(main_mod.app) as c:
         yield c
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

@@ -20,6 +20,7 @@ from app.ai_core.llm import reset_circuit, set_transport
 from app.ai_core.schemas import TransportResult
 from app.core import db
 from app.jobs.types import JobType
+from tests.conftest import UNREACHABLE
 
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 FAR_FUTURE = "2999-01-01T00:00:00Z"
@@ -85,7 +86,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     reset_circuit()
     with TestClient(main_mod.app) as c:
         yield c
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

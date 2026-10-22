@@ -1,4 +1,4 @@
-﻿"""T-033 AI 扩写任务单测（03-knowledge-domain.md T-033 验收 4 条）。
+"""T-033 AI 扩写任务单测（03-knowledge-domain.md T-033 验收 4 条）。
 
 - AI 返回 0 KP → handle 抛 #17 EXPAND_NO_POINT、事务回滚 0 行残留（doc/kp/lp 计数）。
 - 同库重复 expand 排队 → 409 #47（API 面 TestClient）；enqueue_expand 复用原 job_id
@@ -24,6 +24,7 @@ from app.ai_core.schemas import LLMUnavailable, TransportResult
 from app.core import db
 from app.core.errors import AppError
 from app.modules.kbs import service as kbs_service
+from tests.conftest import UNREACHABLE
 
 
 class RecordingTransport:
@@ -67,7 +68,7 @@ def mock_llm(monkeypatch: pytest.MonkeyPatch):
         return t
 
     yield _install
-    llm_mod.set_transport(None)
+    llm_mod.set_transport(UNREACHABLE)
     llm_mod.reset_circuit()
 
 

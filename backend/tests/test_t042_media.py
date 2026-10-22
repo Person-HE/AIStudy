@@ -33,7 +33,7 @@ from app.jobs.tasks.gen_media import (
     handle_gen_text,
 )
 from app.modules.files.service import media_url
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 
 async def _noop_worker(*args: Any, **kwargs: Any) -> None:  # noqa: RUF029
@@ -183,7 +183,7 @@ async def test_gen_text_persists_fourmode_json(db_conn):
         jid = await _enqueue_running("gen_text", {"lp_id": lp})
         await handle_gen_text(jid, {"lp_id": lp})
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     row = await db.q_one(
         "SELECT content FROM learning_point WHERE id = :lp AND user_id = :user_id",
         {"lp": lp},
@@ -212,7 +212,7 @@ async def test_pipeline_ready_mock_renderer(db_conn, monkeypatch: pytest.MonkeyP
     try:
         await gm._run_media(jid, lp, "video", "video")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     row = await _media_row(lp)
     assert row["status"] == "ready"
     assert row["file_path"].startswith("files/1/lesson/")
@@ -236,7 +236,7 @@ async def test_renderer_ready_and_range206(db_conn):
     try:
         await gm._run_media(jid, lp, "video", "video")  # 真渲染（3~4s 预算内）
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     row = await _media_row(lp)
     assert row["status"] == "ready"
     assert row["file_path"] and row["file_path"].endswith(".webm")
@@ -302,7 +302,7 @@ async def test_failed_to_ready_no_dupe_rows(db_conn, monkeypatch: pytest.MonkeyP
             await gm.handle_gen_video(jid, {"lp_id": lp, "media_type": "video"})  # handler 层同步 failed
         assert ei.value.code == ErrorCode.AI_OUTPUT_INVALID
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
         reset_circuit()  # 失败熔断清理，不影响后续测试
     row = await _media_row(lp)
     assert row["status"] == "failed"
@@ -327,7 +327,7 @@ async def test_failed_to_ready_no_dupe_rows(db_conn, monkeypatch: pytest.MonkeyP
         monkeypatch.setattr(gm, "_render_cards", fake_render)
         await gm.handle_gen_video(jid2, {"lp_id": lp, "media_type": "video"})
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     row3 = await _media_row(lp)
     assert row3["status"] == "ready"
     assert row3["id"] == row["id"]
@@ -349,7 +349,7 @@ async def test_missing_ffmpeg_marks_failed(db_conn, monkeypatch: pytest.MonkeyPa
             await gm.handle_gen_video(jid, {"lp_id": lp, "media_type": "video"})
         assert ei.value.code == ErrorCode.VIDEO_GENERATION_FAILED  # #18
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     row = await _media_row(lp)
     assert row["status"] == "failed"
     assert row["error_code"] == "VIDEO_GENERATION_FAILED"

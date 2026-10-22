@@ -21,6 +21,7 @@ from app.core.errors import AppError
 from app.jobs import queue, worker
 from app.jobs.tasks import decompose
 from app.jobs.types import JobType
+from tests.conftest import UNREACHABLE
 
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -97,7 +98,7 @@ async def fake():
     transport = FakeTransport([OK_TEXT])
     set_transport(transport)
     yield transport
-    set_transport(None)
+    set_transport(UNREACHABLE)
     llm.reset_circuit()
 
 

@@ -24,7 +24,7 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.jobs import queue
 from app.modules.points import service as points_service
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 CODE_ROWS = json.dumps(
     {"title": "单测标题", "overview": "单测概览",
@@ -120,7 +120,7 @@ async def test_text_schema_garbage_marks_failed(db_conn):
         assert lesson["text"]["status"] == "failed"  # → #44 文案面（前端渲染）
         assert lesson["text"]["error_code"] == "TEXT_GENERATION_FAILED"
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
         reset_circuit()
 
 
@@ -153,7 +153,7 @@ async def test_media_failed_codes_18_19(db_conn, monkeypatch: pytest.MonkeyPatch
                 "VIDEO_GENERATION_FAILED" if mt == "video" else "ANIMATION_GENERATION_FAILED"
             )
         finally:
-            set_transport(None)
+            set_transport(UNREACHABLE)
         row = await db.q_one(
             "SELECT status, error_code FROM lesson_media WHERE lp_id = :lp AND media_type = :mt "
             "AND user_id = :user_id",
@@ -186,7 +186,7 @@ async def test_media_ready_then_file_readable(db_conn, monkeypatch: pytest.Monke
         monkeypatch.setattr(gm, "_render_cards", fake_render)
         await gm.handle_gen_video(jid, {"lp_id": lp, "media_type": "video"})
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     lesson = await _get_lesson(lp)
     assert lesson["video"]["status"] == "ready"
     assert lesson["video"]["file_url"] == f"/api/v1/files/{await _last_rel(lp)}"

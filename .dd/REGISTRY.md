@@ -5,8 +5,8 @@
 ## 元信息
 - 项目名称：AI 全程伴学平台（暂定，待确认）
 - 创建时间：2026-10-15 16:55 (GMT+8)
-- 最后更新：2026-10-18
-- 当前阶段：实现阶段（按 plan.md ①~⑨ 顺序执行 88 任务；M0 scaffold 进行中）
+- 最后更新：2026-10-22
+- 当前阶段：修改阶段（doc-dd-fix 修 bug-log.md 内 P1/P2 缺陷；测试报告与 bug-log 见 .dd/test-report.md / .dd/bug-log.md）
 - 项目档位：深（Q1=C 多租户预留但 v1 单用户单角色）
 
 ## 阶段进度
@@ -230,3 +230,4 @@
 | 2026-10-21 | scripts/check_param_freeze.py（新建）、docs/param-freeze-check.md（新建）、.dd/REGISTRY.md | **T-905 参数锁死核查**：脚本六判定全 OK——env 读取唯面=config/__init__.py（白名单 ai_*/data_dir/port/vapid_*/cookie_secret）、frontend import.meta.env 0 命中、settings 字段×52 业务键 0 相交、.env.example 0 白名单外键、PUT 白名单（nickname/push_enabled）×业务键 0 相交、/monitoring/status 唯 GET；52 业务键清单全附（FORGET_BASELINE… BADGE_RULES）；**口径注记**：前端 IDLE_MS/STRONG_MS 等键名出现=运行值信任消费面（status 只读下发 T-083——非 env/调节通路），违例判据=env 读取面（任务规则 2 字面）；初版 over-aggressive 判据（键名全文断首/local）修正为契约面判据 | 实现阶段 hardening 第五任务（99-hardening.md T-905 规则 1~4+验收 2；台账行次提交登记） |
 | 2026-10-21 | scripts/backup_now.py（新建）、scripts/restore_backup.py（新建）、docs/release-runbook.md（新建）、README.md、.dd/REGISTRY.md | **T-906 发布与恢复演练**：三步全过——a.start.bat 步骤复刻（临时 DATA_DIR+8788 端）：迁移→首访建号 /me 200 user_id=1→8788 可访问；b.backup_now.py（tag=dril CLI：open_db 后 create_backup+rotate 池）→停服删 db→restore_backup.py（sqlite backup API row-copy+integrity_check=ok user=1 behavior_event=1）→行数比对 equal=True（src/restore behavior=1:1）；c.AI_BACKEND=LOCAL 切换冒烟：/diagnostics 503 #22 同型错误语义（LOCAL 配置层切换生效——本地推理端点无=如实记录）；**runtime 修两子**:create_backup 需先 open_db（CLI 面补 open/close）、BACKUP_MAX_KEEP 从 config.constants 引；docs/release-runbook.md=三步清单+FAQ（AI 挂/job 挂/备份警告/推送/回滚五面 ops §9 差异补）+README 版本位 v1.0.0-rc1+备份恢复 CLI 两段 | 实现阶段 hardening 第六任务（99-hardening.md T-906 规则 1~3+验收 3；commit e4bf275；台账行次提交登记） |
 | 2026-10-21 | .dd/REGISTRY.md、.dd/tasks/plan.md、git tag | **hardening 域收口翻台账+实现阶段全程终结**：实现阶段表追加 T-901~T-906 六行 ✅（锚点：walkthrough ec3987f、constitution 6227d54、error-codes e67e6c6、perf、param-freeze、release e4bf275）；plan.md 实现序表 hardening 六行 ⏳→✅+US-016 等走查约束面=US-016 复行 pin 经 T-906 已 ✅；**出口声明核验**：T-901 32/32 ✅+T-902 0 命中+T-903 0 死码+T-904 达标+T-905 全冻结+T-906 演练过=实现阶段完成可交付试用；终态 backend 683/683（86.82s）+ frontend 242/242+build 203.72kB + L1 三扫 CLEAN + 全量 constitution 0 命中；git tag **v1.0.0-rc1** | 用户裁定 hardening 域末翻牌+交付候选（landscape 88 任务全部 ✅ 完结） |
+| 2026-10-22 | .dd/bug-log.md（新建，doc-dd-testing 产物首次入库）、backend/tests/conftest.py+26 个测试文件、.dd/REGISTRY.md | **BUG-001 修复（doc-dd-fix 方案 A）——单测 AI 外呼安全网**：conftest.py 增 `UnreachableTransport`（complete/stream 必抛 LLMUnavailable）+共享单例 `UNREACHABLE`+autouse 夹具 `_ai_unreachable_default`（setup/teardown 双端 set_transport(UNREACHABLE)+reset_circuit，熔断跨测试泄漏一并消除）；26 个测试文件 105 处 `set_transport(None)` 机械归位为 `set_transport(UNREACHABLE)`（"恢复真实 transport"语义在测试中绝迹，需 AI 行为仍显式注入假 transport）；产品代码零改动。验证：`pytest -q` 不带任何 AI 环境覆盖（复现触发口径）→ 2 failed/681 passed/2 xfailed，2 个 failed=BUG-007（基线复跑证实为日历翻页既有缺陷与本次无关）；原触发用例 test_complete_without_transport_ai_unavailable 由"配真 key 才红"变确定绿。同登记新发现 BUG-007（test_t092 两 push 用例与真实日历耦合跨日必红）待用户选方案 | 用户确认方案 A 后 doc-dd-fix 逐 BUG 管线（先文档后代码）；测试阶段（doc-dd-testing）产物 bug-log.md/test-report.md 随本阶段入库 |

@@ -24,7 +24,7 @@ from app.core import db
 from app.modules.achievement import service as ach
 from app.modules.check import complete as check_complete
 from app.modules.check import service as check_service
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 async def _one(sql: str) -> dict[str, Any]:
@@ -190,10 +190,10 @@ async def test_review_keep_grant_isolates(db_conn, monkeypatch: pytest.MonkeyPat
 
 @pytest.fixture(autouse=True)
 def _guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -229,7 +229,7 @@ async def test_exp_failure_keeps_mastered_state(db_conn, monkeypatch: pytest.Mon
     try:
         opened = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     cid = opened["check_id"]
 
     async def boom(source: str, delta: float) -> dict[str, Any]:
@@ -241,7 +241,7 @@ async def test_exp_failure_keeps_mastered_state(db_conn, monkeypatch: pytest.Mon
     try:
         out = await check_complete.complete_check(cid, "我认为本质是对应关系")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "mastered" and out["lp_status"] == "已掌握"  # 状态已生效
     lp_row = await db.q_one(

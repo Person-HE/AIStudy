@@ -26,7 +26,7 @@ from app.core.errors import AppError
 from app.modules.check import answers as check_answers
 from app.modules.check import complete as check_complete
 from app.modules.check import service as check_service
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 class JudgeTransport:
@@ -83,14 +83,14 @@ _JUDGE = {
 
 @pytest.fixture(autouse=True)
 def _guards():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     saved = list(check_hooks._CHECK_MASTERED_HOOKS)
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     yield
     check_hooks._CHECK_MASTERED_HOOKS.clear()
     check_hooks._CHECK_MASTERED_HOOKS.extend(saved)
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -101,7 +101,7 @@ async def _open_quiz() -> tuple[int, int]:
     try:
         out = await check_service.start_check(lp_id, "quiz")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     cid = int(out["check_id"])
     await check_answers.submit_answer(cid, "q1", 1)
     await check_answers.submit_answer(cid, "q2", 0)
@@ -137,7 +137,7 @@ async def test_judge_signals_exact_shape_b12(db_conn):
     try:
         out = await check_complete.complete_check(cid, "补充说明：本质是对应关系")
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert out["result"] == "mastered"
     sig = out["judge_signals"]
@@ -167,7 +167,7 @@ async def test_r2_no_evidence_never_masters(db_conn):
     try:
         out = await check_service.start_check(lp_id, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     cid = int(out["check_id"])
 
     hook_hits: list[str] = []
@@ -187,7 +187,7 @@ async def test_r2_no_evidence_never_masters(db_conn):
         with pytest.raises(AppError) as ei:
             await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     assert ei.value.code.name == "JUDGE_SIGNAL_MISSING"  # #28（R2 守卫）
     assert ei.value.http_status == 500
@@ -205,7 +205,7 @@ async def test_judge_schema_gate_23(db_conn):
     try:
         out = await check_service.start_check(lp_id, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     cid = int(out["check_id"])
 
     cases = [
@@ -228,7 +228,7 @@ async def test_judge_schema_gate_23(db_conn):
             await check_complete.complete_check(cid, None)
         assert ei3.value.code.name == "AI_OUTPUT_INVALID"  # #23（summary 缺失）
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     sess = await _session(cid)
     assert sess["status"] == "running" and sess["result"] is None  # 可重 complete
@@ -248,7 +248,7 @@ async def test_judge_latency_and_turns_server_override(db_conn):
     try:
         out = await check_complete.complete_check(cid, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
 
     sig = out["judge_signals"]
     assert sig["turns"] == 2  # AI 报 999 不采用（服务端聚合轮数）

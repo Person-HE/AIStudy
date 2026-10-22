@@ -22,6 +22,7 @@ from tests.test_t021_diagnostics import (
     _conv_rows,
     _sse_frames,
 )
+from tests.conftest import UNREACHABLE
 
 LEVEL_TEXT = '{"level_assess":"入门水平","score":0.3,"advice":"从基础概念开始"}'
 BAD_LEVEL_TEXT = '{"level_assess":"入门水平","score":42.0,"advice":"越界分数"}'  # score∉0..1
@@ -33,7 +34,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(main_mod, "DB_PATH", db_path)
     with TestClient(main_mod.app, raise_server_exceptions=False) as c:
         yield c
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

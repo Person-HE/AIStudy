@@ -29,6 +29,7 @@ from app.ai_core.schemas import TransportResult
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.modules.plans import service as plans_service
+from tests.conftest import UNREACHABLE
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -111,7 +112,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     reset_circuit()
     with TestClient(main_mod.app) as c:
         yield c
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

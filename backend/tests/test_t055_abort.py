@@ -24,15 +24,15 @@ from app.jobs import worker as jobs_worker
 from app.jobs.types import JobType
 from app.modules.check import abort as check_abort
 from app.modules.check import service as check_service
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 @pytest.fixture(autouse=True)
 def _guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -62,7 +62,7 @@ async def _open() -> dict[str, Any]:
     try:
         out = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     return {"check_id": out["check_id"], "lp_id": lp}
 
 
@@ -99,7 +99,7 @@ async def test_reopen_after_abort_no_mutex_conflict(db_conn):
     try:
         out = await check_service.start_check(opened["lp_id"], None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     assert out["created"] is True and out["check_id"] != opened["check_id"]
 
 

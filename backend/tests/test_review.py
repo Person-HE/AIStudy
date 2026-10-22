@@ -29,7 +29,7 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.status_machine import LP_EDGES
 from app.modules.review import complete as review_complete
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -82,10 +82,10 @@ class _DeadTransport:
 
 @pytest.fixture(autouse=True)
 def _circuit_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

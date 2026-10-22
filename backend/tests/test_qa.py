@@ -20,7 +20,7 @@ from app.ai_core.schemas import TransportResult
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.modules.points import qa as points_qa
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 from tests.test_t044_qa import FakeTransport, parse_sse
 
 
@@ -39,10 +39,10 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def _transport_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     points_qa._QA_ACTIVE.clear()
 
@@ -65,7 +65,7 @@ async def test_out_of_scope_keeps_history_honest(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "罗马逗帝王逸事", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     events = parse_sse(body)
     frame = events[0][1]
     assert frame["code"] == "OUT_OF_KB_SCOPE"  # #24
@@ -102,7 +102,7 @@ async def test_stream_unavailable_maps_21(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "问 kp-t 的要点摘要", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     frame = parse_sse(body)[0][1]
     assert frame["code"] == "AI_UNAVAILABLE"  # #21
     assert frame["message"] == "AI 暂不可用，本地已学内容仍可查看"
@@ -123,7 +123,7 @@ async def test_stream_timeout_maps_22(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "问 kp-t 的要点摘要", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     frame = parse_sse(body)[0][1]
     assert frame["code"] == "AI_TIMEOUT"  # #22（504）
     assert frame["message"] == "AI 响应超时，请重试"
@@ -144,7 +144,7 @@ async def test_inscope_minimal_flow(db_conn):
         ctx = await points_qa.qa_preflight(lp)
         body = await _collect(points_qa.ask_gen(lp, "讲讲 lp-t", ctx))
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     events = parse_sse(body)
     assert [e for e, _ in events] == ["token", "token", "done"]
     assert events[-1][1]["conversation_id"] > 0
@@ -179,5 +179,5 @@ async def test_qa_stream_200_face(client: TestClient):
         events = parse_sse(r.text)
         assert events[-1][0] == "done"
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
         points_qa._QA_ACTIVE.clear()

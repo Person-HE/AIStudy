@@ -28,7 +28,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.review import complete as review_complete
-from tests.conftest import NOW, make_lp
+from tests.conftest import NOW, UNREACHABLE, make_lp
 
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -60,10 +60,10 @@ class RetuneTransport:
 
 @pytest.fixture(autouse=True)
 def _circuit_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

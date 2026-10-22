@@ -32,6 +32,7 @@ from app.ai_core.schemas import (
 from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
+from tests.conftest import UNREACHABLE
 
 
 class FakeTransport:
@@ -67,10 +68,10 @@ class OkOut(BaseModel):
 
 @pytest.fixture(autouse=True)
 def _transport_guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 

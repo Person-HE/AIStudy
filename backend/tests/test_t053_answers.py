@@ -23,15 +23,15 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.check import answers as check_answers
 from app.modules.check import service as check_service
-from tests.conftest import make_lp
+from tests.conftest import UNREACHABLE, make_lp
 
 
 @pytest.fixture(autouse=True)
 def _guard():
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
     yield
-    set_transport(None)
+    set_transport(UNREACHABLE)
     reset_circuit()
 
 
@@ -71,7 +71,7 @@ async def _open_quiz() -> dict[str, Any]:
     try:
         out = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     return out
 
 
@@ -147,7 +147,7 @@ async def test_answer_on_socratic_422(db_conn):
     try:
         opened = await check_service.start_check(lp, None)
     finally:
-        set_transport(None)
+        set_transport(UNREACHABLE)
     with pytest.raises(AppError) as ei:
         await check_answers.submit_answer(opened["check_id"], "q1", 0)
     assert ei.value.code == ErrorCode.VALIDATION_ERROR and ei.value.http_status == 422

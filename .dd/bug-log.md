@@ -158,7 +158,12 @@
 - 优点：不改历史文件
 - 缺点：证据仍需两跳对照，读者负担增加
 
-- **状态**：🟡 待用户确认方案
+- **状态**：🟢 已修复（方案 A，2026-10-22 doc-dd-fix 登记；变更记录见下）
+
+### 变更记录（方案 A 落地）
+- 2026-10-22：`docs/ac-walkthrough.md` 证据列按 `.dd/_work/ac-mapping.md` 逐条校正（16 处替换，涉及 14 个坏引用名）——`test_t036_points.py`→`test_t034_points.py`、`test_t043_media_glitches.py`→`test_t043_retry.py`、`test_t047_failure.py`→`test_lesson.py`、`test_t046_qa_sse.py`→`test_qa.py`+`test_t044_qa.py`、`test_t051_flow.py`→`test_t051_check.py`（+`test_t052_turns.py`）、`test_t054_judge.py`→`test_t054_complete.py`+`test_judge.py`（AC-009-2 加 `test_check.py`）、`test_t059_games.py`→`test_t053_answers.py`+`test_judge.py`（前端 minigame.test.ts 同面）/AC-010-2→`test_t055_abort.py`+`test_check.py`、`test_t062_achieve.py`→`test_achievement.py`、`test_t086_recall.py`→`test_t087_monitoring_redline.py`（RecallPanel 闭环=前端 monitoring-components.test.ts）、`test_t081_events.py`→`test_t081_events_batch.py`、`test_t071_dispatch.py`→`test_t071_review_schedule.py`（+`test_t072_review_dispatch.py`）、`test_t074_due.py`→`test_t074_review_query.py`、`test_t073_complete.py`→`test_t073_review_complete.py`（+`test_review.py`）、`test_t061_records.py`/`test_t065_range.py`→`test_records.py`（并入）；行内注释与关联任务列同步（T-036→T-034、T-053 等），head 加勘误注记一行
+- 复跑（更正后命令等价集合，backend 36 文件一次批跑）：**384 passed, 2 failed**（仅 BUG-007 两例已知红）52.95s——证据列全部可重跑，无 file-not-found
+- 同步修复撰写时引入的引号笔误一处（USB 事件体示例 JSON 键引号）
 
 ---
 

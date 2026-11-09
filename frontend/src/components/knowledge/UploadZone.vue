@@ -86,29 +86,31 @@ function submit() {
 
 <template>
   <div class="upload-zone k-card" v-bind="{ 'aria-disabled': !online }">
-    <div class="tabs" role="tablist">
+    <div class="tabs k-tabs" role="tablist">
       <button type="button" :class="{ active: tab === 'pdf' }" @click="tab = 'pdf'">上传 PDF</button>
       <button type="button" :class="{ active: tab === 'note' }" @click="tab = 'note'">粘贴笔记</button>
       <button type="button" :class="{ active: tab === 'link' }" @click="tab = 'link'">贴链接</button>
     </div>
 
     <div v-if="tab === 'pdf'">
-      <div
+      <label
         class="dropzone"
         :class="{ dragover, disabled: !canSubmit }"
         @drop="onDrop"
         @dragover.prevent="onDropover"
         @dragleave="onDropleave"
       >
-        <span>拖拽 PDF 到这里，或</span>
+        <span class="dz-mark" aria-hidden="true">▭</span>
+        <span class="dz-text">拖拽 PDF 到这里，或点击选择文件</span>
         <input
           type="file"
+          class="dz-input"
           data-testid="pdf-input"
           accept="application/pdf"
           :disabled="!canSubmit"
           @change="pick"
         />
-      </div>
+      </label>
       <p class="muted">仅 PDF，≤20MB</p>
     </div>
     <div v-else-if="tab === 'note'">
@@ -131,8 +133,83 @@ function submit() {
     </div>
 
     <p v-if="localError" class="upload-error" role="alert">{{ localError }}</p>
-    <button v-if="tab !== 'pdf'" type="button" :disabled="!canSubmit" @click="submit">
+    <button v-if="tab !== 'pdf'" type="button" class="k-btn primary" :disabled="!canSubmit" @click="submit">
       {{ uploading ? "上传中…" : "上传" }}
     </button>
   </div>
 </template>
+
+<style scoped>
+.upload-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tabs {
+  margin-bottom: 2px;
+}
+.dropzone {
+  /* 放置目标：1px 铁温虚线边界 + 落点高亮（拖放可供性） */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 12px;
+  border: 1px dashed var(--accent-strong);
+  border-radius: var(--radius-worn);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+.dropzone:hover,
+.dropzone.dragover {
+  background: color-mix(in oklch, var(--accent) 8%, var(--surface));
+  border-style: solid;
+}
+.dropzone.disabled {
+  border-color: var(--color-border);
+  background: var(--bg-base);
+  cursor: not-allowed;
+}
+.dz-mark {
+  font-size: 20px;
+  color: var(--accent-strong);
+  line-height: 1;
+}
+.dz-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.dz-input {
+  /* file input 藏进放置区（label 承担点击目标），保留键盘可达 */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.upload-zone {
+  position: relative;
+}
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.upload-zone textarea,
+.upload-zone input[name="link-url"] {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-worn);
+  padding: 8px 10px;
+  font: inherit;
+  resize: vertical;
+  background: var(--surface-paper);
+  color: var(--text-primary);
+}
+.upload-error {
+  color: var(--rust);
+  font-size: 13px;
+  margin: 0;
+}
+</style>

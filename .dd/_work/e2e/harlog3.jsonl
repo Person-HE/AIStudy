@@ -1,0 +1,322 @@
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/learn/8"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/learn/8"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:06:14", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/points/8/lesson"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:01:42Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:01:42Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:06:14", "status": 200, "url": "http://127.0.0.1:8787/api/v1/points/8/lesson", "res": "{\"lp\":{\"lp_id\":8,\"title\":\"理解字典基本结构与增删改查\",\"est_minutes\":5,\"status\":\"学习中\",\"mastery\":0.0},\"original_text\":\"\",\"text\":{\"status\":\"pending\",\"job_id\":130},\"video\":{\"status\":\"queued\"},\"animation\":{\"status\":\"queued\"}}"}
+{"tag": "F", "t": "09:06:15", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/8/complete", "req": "{}"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/today"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/points/8/complete", "res": "{\"lp_id\":8,\"status\":\"待检\"}"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/goals"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/today"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/plans?week=2026-W43"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/today"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/plans?week=2026-W43", "res": "{\"items\":[{\"plan_id\":1,\"path_id\":1,\"week_start\":\"2026-10-19\",\"checklist_count\":7},{\"plan_id\":2,\"path_id\":2,\"week_start\":\"2026-10-19\",\"checklist_count\":7},{\"plan_id\":3,\"path_id\":3,\"week_start\":\"2026-10-19\",\"checklist_count\":7},{\"plan_id\":4,\"path_id\":4,\"week_start\":\"2026-10-19\",\"checklist_count\":7},{\""}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/goals", "res": "{\"items\":[{\"goal_id\":1,\"description\":\"三个月内吃透 Python 数据分析基础，会用 pandas 出简单日报。\",\"status\":\"active\",\"kb_id\":1,\"decompose\":{\"status\":\"ready\"}},{\"goal_id\":2,\"description\":\"三个月内吃透 Python 数据分析基础，会用 pandas 出简单日报。\",\"status\":\"active\",\"kb_id\":2,\"decompose\":{\"status\":\"ready\"}},{\"goal_id\":3,\"description\":\"三个月内吃透 P"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/today"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/points/8/lesson"}
+{"tag": "F", "t": "09:06:16", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/jobs/130"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/jobs/130", "res": "{\"job_id\":130,\"type\":\"gen_text\",\"status\":\"running\",\"progress\":0.0,\"error_code\":null}"}
+{"tag": "F", "t": "09:06:16", "status": 200, "url": "http://127.0.0.1:8787/api/v1/points/8/lesson", "res": "{\"lp\":{\"lp_id\":8,\"title\":\"理解字典基本结构与增删改查\",\"est_minutes\":5,\"status\":\"待检\",\"mastery\":0.0},\"original_text\":\"\",\"text\":{\"status\":\"pending\",\"job_id\":130},\"video\":{\"media_id\":15,\"status\":\"running\",\"progress\":0.05},\"animation\":{\"status\":\"queued\"}}"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "F", "t": "09:06:18", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "F", "t": "09:06:18", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/plan\"}"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:06:18", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:06:18", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:06:18", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "req": "{}"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:06:16Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:06:18", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:06:16Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:06:23", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/plan\",\"ts\":\"2026-10-22T01:06:18.252Z\",\"meta\":{\"duration_ms\":3906}},{\"event_type\":\"focus_loss\",\"page_path\":\"/plan\",\"ts\":\"2026-10-22T01:06:18.252Z\",\"meta\":{\"duration_ms\":3906,\"trigger\":\"page\"}},{\"event_typ"}
+{"tag": "F", "t": "09:06:23", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "F", "t": "09:06:32", "status": 201, "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "res": "{\"check_id\":5,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"在 Python 中，创建字典的正确语法是？\",\"options\":[\"{'name': 'Tom', 'age': 18}\",\"[('name', 'Tom'), ('age', 18)]\",\"{'name': 'Tom', 'age': 18}\",\"(name: 'Tom', age: 18)\"]},{\"qid\":\"q2\",\"stem\":\"若字典 d = {'a': 1, 'b': "}
+{"tag": "F", "t": "09:06:33", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":0}"}
+{"tag": "F", "t": "09:06:33", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":true,\"turn_index\":1}"}
+{"tag": "F", "t": "09:06:34", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":1}"}
+{"tag": "F", "t": "09:06:34", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":false,\"turn_index\":1}"}
+{"tag": "F", "t": "09:06:35", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":0}"}
+{"tag": "F", "t": "09:06:35", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":true,\"turn_index\":1}"}
+{"tag": "F", "t": "09:06:36", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":1}"}
+{"tag": "F", "t": "09:06:36", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":false,\"turn_index\":1}"}
+{"tag": "F", "t": "09:06:37", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":0}"}
+{"tag": "F", "t": "09:06:37", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":true,\"turn_index\":1}"}
+{"tag": "F", "t": "09:06:38", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"click\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:06:33.428Z\",\"meta\":{\"x\":325,\"y\":193,\"target_tag\":\"button\"}},{\"event_type\":\"click\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:06:34.440Z\",\"meta\":{\"x\":491,\"y\":193,\"target_tag\":"}
+{"tag": "F", "t": "09:06:38", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":5,\"dropped\":[]}"}
+{"tag": "F", "t": "09:06:38", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "req": "{\"qid\":\"q1\",\"answer_index\":1}"}
+{"tag": "F", "t": "09:06:38", "status": 201, "url": "http://127.0.0.1:8787/api/v1/checks/5/answers", "res": "{\"check_id\":5,\"qid\":\"q1\",\"correct\":false,\"turn_index\":1}"}
+{"tag": "F", "t": "09:07:20", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"click\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:06:38.491Z\",\"meta\":{\"x\":491,\"y\":193,\"target_tag\":\"button\"}},{\"event_type\":\"click\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:06:39.508Z\",\"meta\":{\"x\":1125,\"y\":77,\"target_tag\":"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:20", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":2,\"dropped\":[]}"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "F", "t": "09:07:20", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "F", "t": "09:07:20", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/8\"}"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:20", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "req": "{}"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:18Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:07:20", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":1,\"mode\":\"feynman\"}}"}
+{"tag": "F", "t": "09:07:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:18Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:07:22", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/checks/1"}
+{"tag": "F", "t": "09:07:22", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/1", "res": "{\"check_id\":1,\"lp_id\":1,\"mode\":\"feynman\",\"mode_source\":\"ai\",\"status\":\"running\",\"started_at\":\"2026-10-22T00:26:44Z\"}"}
+{"tag": "F", "t": "09:07:38", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:07:20.856Z\",\"meta\":{\"duration_ms\":62570}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:07:20.856Z\",\"meta\":{\"duration_ms\":62570,\"trigger\":\"page\"}},{\"e"}
+{"tag": "F", "t": "09:07:38", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":5,\"dropped\":[]}"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/review"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/review"}
+{"tag": "F", "t": "09:07:38", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/1\"}"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews?due=today"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews/upcoming"}
+{"tag": "F", "t": "09:07:38", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews?due=today"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:22Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews?due=today", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews/upcoming", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:22Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:07:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews?due=today", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/review"}
+{"tag": "F", "t": "09:07:40", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/review"}
+{"tag": "F", "t": "09:07:40", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/review\"}"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews?due=today"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews/upcoming"}
+{"tag": "F", "t": "09:07:40", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/reviews?due=today"}
+{"tag": "F", "t": "09:07:40", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews?due=today", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:38Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews/upcoming", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/reviews?due=today", "res": "{\"items\":[]}"}
+{"tag": "F", "t": "09:07:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:38Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "G", "t": "09:10:55", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "G", "t": "09:10:55", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "req": "{}"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:38Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "G", "t": "09:10:55", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:07:38Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "G", "t": "09:10:55", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":5,\"mode\":\"quiz\"}}"}
+{"tag": "G", "t": "09:11:00", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"page_view\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:10:55.355Z\",\"meta\":{\"from\":\"/\"}}],\"batch_id\":\"61063522-f799-4385-93ed-83ca1e7d1f98\"}"}
+{"tag": "G", "t": "09:11:00", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "G", "t": "09:11:30", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"idle_tick\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:11:25.372Z\",\"meta\":{\"duration_ms\":30020,\"trigger\":\"idle\"}}],\"batch_id\":\"912392d3-4b18-4513-8a94-742a9f5a42d4\"}"}
+{"tag": "G", "t": "09:11:30", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "G", "t": "09:11:37", "status": 200, "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "G", "t": "09:11:37", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/8\"}"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "G", "t": "09:11:37", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "G", "t": "09:11:37", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "G", "t": "09:11:37", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "G", "t": "09:11:37", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "req": "{}"}
+{"tag": "G", "t": "09:11:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "G", "t": "09:11:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "G", "t": "09:11:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:11:25Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "G", "t": "09:11:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "G", "t": "09:11:38", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":1,\"mode\":\"feynman\"}}"}
+{"tag": "G", "t": "09:11:38", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:11:25Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "G", "t": "09:11:42", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:11:37.843Z\",\"meta\":{\"duration_ms\":42491}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:11:37.843Z\",\"meta\":{\"duration_ms\":42491,\"trigger\":\"page\"}},{\"e"}
+{"tag": "G", "t": "09:11:42", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "G", "t": "09:12:12", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"idle_tick\",\"page_path\":\"/check/1\",\"ts\":\"2026-10-22T01:12:07.889Z\",\"meta\":{\"duration_ms\":30007,\"trigger\":\"idle\"}}],\"batch_id\":\"62df4089-2448-41d2-89a4-b959a72ff4f6\"}"}
+{"tag": "G", "t": "09:12:12", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/check/8"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "H", "t": "09:14:19", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "H", "t": "09:14:19", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "req": "{}"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:12:07Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "H", "t": "09:14:19", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:12:07Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "H", "t": "09:14:19", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":5,\"mode\":\"quiz\"}}"}
+{"tag": "H", "t": "09:14:20", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/checks/5"}
+{"tag": "H", "t": "09:14:20", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/5", "res": "{\"check_id\":5,\"lp_id\":8,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"status\":\"running\",\"started_at\":\"2026-10-22T01:06:32Z\"}"}
+{"tag": "H", "t": "09:15:07", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"page_view\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:14:19.170Z\",\"meta\":{\"from\":\"/\"}},{\"event_type\":\"click\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:14:20.838Z\",\"meta\":{\"x\":275,\"y\":104,\"target_tag\":\"button\"}},{\"event_type"}
+{"tag": "H", "t": "09:15:07", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/check/1"}
+{"tag": "H", "t": "09:15:07", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/8\"}"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/assets/index-iVLZ92Rv.css"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/assets/index-Bn8kU1zR.js"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/settings"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/me"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "H", "t": "09:15:07", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/monitoring/status"}
+{"tag": "H", "t": "09:15:07", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "req": "{}"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/api/v1/settings", "res": "{\"items\":[]}"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/api/v1/me", "res": "{\"user_id\":1,\"nickname\":\"学习者\",\"level\":1,\"created_at\":\"2026-10-21T09:22:53Z\"}"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:14:22Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/api/v1/notifications?status=unread"}
+{"tag": "H", "t": "09:15:07", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":1,\"mode\":\"feynman\"}}"}
+{"tag": "H", "t": "09:15:07", "status": 200, "url": "http://127.0.0.1:8787/api/v1/monitoring/status", "res": "{\"last_event_at\":\"2026-10-22T01:14:22Z\",\"thresholds\":{\"idle_ms\":180000,\"strong_ms\":300000},\"hint_cooldown_ms\":600000,\"adjustable\":false}"}
+{"tag": "H", "t": "09:15:09", "method": "GET", "url": "http://127.0.0.1:8787/api/v1/checks/1"}
+{"tag": "H", "t": "09:15:09", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/1", "res": "{\"check_id\":1,\"lp_id\":1,\"mode\":\"feynman\",\"mode_source\":\"ai\",\"status\":\"running\",\"started_at\":\"2026-10-22T00:26:44Z\"}"}
+{"tag": "H", "t": "09:15:12", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:15:07.627Z\",\"meta\":{\"duration_ms\":48461}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/8\",\"ts\":\"2026-10-22T01:15:07.627Z\",\"meta\":{\"duration_ms\":48461,\"trigger\":\"page\"}},{\"e"}
+{"tag": "H", "t": "09:15:12", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":5,\"dropped\":[]}"}
+{"tag": "H", "t": "09:15:30", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"click\",\"page_path\":\"/check/1\",\"ts\":\"2026-10-22T01:15:13.755Z\",\"meta\":{\"x\":1210,\"y\":77,\"target_tag\":\"button\"}}],\"batch_id\":\"ce77e0db-a9ba-4010-886c-2e159ff4a238\"}"}
+{"tag": "H", "t": "09:15:30", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "D", "t": "09:18:06", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "req": "{}"}
+{"tag": "D", "t": "09:18:06", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/8/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":5,\"mode\":\"quiz\"}}"}
+{"tag": "D", "t": "09:18:11", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "D", "t": "09:18:39", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/5/abort", "req": "{}"}
+{"tag": "D", "t": "09:18:39", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/5/abort", "res": "{\"check_id\":5,\"status\":\"aborted\"}"}
+{"tag": "D", "t": "09:18:40", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/4/abort", "req": "{}"}
+{"tag": "D", "t": "09:18:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/4/abort", "res": "{\"check_id\":4,\"status\":\"aborted\"}"}
+{"tag": "D", "t": "09:18:40", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/3/abort", "req": "{}"}
+{"tag": "D", "t": "09:18:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/3/abort", "res": "{\"check_id\":3,\"status\":\"aborted\"}"}
+{"tag": "D", "t": "09:18:40", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/checks/2/abort", "req": "{}"}
+{"tag": "D", "t": "09:18:40", "status": 200, "url": "http://127.0.0.1:8787/api/v1/checks/2/abort", "res": "{\"check_id\":2,\"status\":\"aborted\"}"}
+{"tag": "D", "t": "09:18:41", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": ""}
+{"tag": "D", "t": "09:18:41", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "req": "{}"}
+{"tag": "D", "t": "09:18:41", "status": 422, "url": "http://127.0.0.1:8787/api/v1/points/1/checks", "res": "{\"code\":\"VALIDATION_ERROR\",\"message\":\"当前小点不在待检状态，无法开检（复习检走复习通道）\",\"details\":{\"lp_id\":1,\"from\":\"未学\"}}"}
+{"tag": "D", "t": "09:18:46", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "D", "t": "09:19:16", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "K", "t": "09:20:53", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/1/complete", "req": "{}"}
+{"tag": "K", "t": "09:20:53", "status": 200, "url": "http://127.0.0.1:8787/api/v1/points/1/complete", "res": "{\"lp_id\":1,\"status\":\"待检\"}"}
+{"tag": "K", "t": "09:21:25", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/9/complete", "req": "{}"}
+{"tag": "K", "t": "09:21:25", "status": 200, "url": "http://127.0.0.1:8787/api/v1/points/9/complete", "res": "{\"lp_id\":9,\"status\":\"待检\"}"}
+{"tag": "K", "t": "09:21:28", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": ""}
+{"tag": "K", "t": "09:21:28", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/plan\"}"}
+{"tag": "K", "t": "09:21:28", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": ""}
+{"tag": "K", "t": "09:21:28", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "req": "{}"}
+{"tag": "K", "t": "09:21:31", "status": 201, "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "res": "{\"check_id\":6,\"mode\":\"socratic\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"socratic\",\"opening\":\"你记得用中括号直接取字典的值，和调用get方法，在遇到不存在的键时会有什么不同吗？\"}}"}
+{"tag": "K", "t": "09:21:33", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/plan\",\"ts\":\"2026-10-22T01:21:28.256Z\",\"meta\":{\"duration_ms\":4259}},{\"event_type\":\"focus_loss\",\"page_path\":\"/plan\",\"ts\":\"2026-10-22T01:21:28.256Z\",\"meta\":{\"duration_ms\":4259,\"trigger\":\"page\"}},{\"event_typ"}
+{"tag": "K", "t": "09:21:33", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "K", "t": "09:22:03", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"idle_tick\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:21:58.322Z\",\"meta\":{\"duration_ms\":30017,\"trigger\":\"idle\"}}],\"batch_id\":\"a8ad2f5d-de5c-4838-9ade-2e77f3dad8d1\"}"}
+{"tag": "K", "t": "09:22:03", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "K", "t": "09:22:11", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/9\"}"}
+{"tag": "K", "t": "09:22:11", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "req": "{}"}
+{"tag": "K", "t": "09:22:11", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":6,\"mode\":\"socratic\"}}"}
+{"tag": "K", "t": "09:22:16", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:22:11.725Z\",\"meta\":{\"duration_ms\":43420}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:22:11.725Z\",\"meta\":{\"duration_ms\":43420,\"trigger\":\"page\"}},{\"e"}
+{"tag": "K", "t": "09:22:16", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":4,\"dropped\":[]}"}
+{"tag": "K", "t": "09:22:55", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/9\"}"}
+{"tag": "K", "t": "09:22:55", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "req": "{}"}
+{"tag": "K", "t": "09:22:55", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":6,\"mode\":\"socratic\"}}"}
+{"tag": "K", "t": "09:23:00", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:22:55.694Z\",\"meta\":{\"duration_ms\":43937}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:22:55.694Z\",\"meta\":{\"duration_ms\":43937,\"trigger\":\"page\"}},{\"e"}
+{"tag": "K", "t": "09:23:00", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":4,\"dropped\":[]}"}
+{"tag": "K", "t": "09:23:41", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/9\"}"}
+{"tag": "K", "t": "09:23:42", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "req": "{}"}
+{"tag": "K", "t": "09:23:42", "status": 409, "url": "http://127.0.0.1:8787/api/v1/points/9/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":6,\"mode\":\"socratic\"}}"}
+{"tag": "K", "t": "09:23:47", "method": "POST", "url": "http://127.0.0.1:8787/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:23:41.972Z\",\"meta\":{\"duration_ms\":46250}},{\"event_type\":\"focus_loss\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:23:41.972Z\",\"meta\":{\"duration_ms\":46250,\"trigger\":\"page\"}},{\"e"}
+{"tag": "K", "t": "09:23:47", "status": 202, "url": "http://127.0.0.1:8787/api/v1/events/batch", "res": "{\"accepted\":4,\"dropped\":[]}"}
+{"tag": "L", "t": "09:28:39", "method": "POST", "url": "/api/v1/points/9/checks", "req": "{}"}
+{"tag": "L", "t": "09:28:40", "status": 409, "url": "/api/v1/points/9/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":6,\"mode\":\"socratic\"}}"}
+{"tag": "L", "t": "09:28:44", "method": "POST", "url": "/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"page_view\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:28:39.955Z\",\"meta\":{\"from\":\"/\"}},{\"event_type\":\"click\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:28:41.577Z\",\"meta\":{\"x\":275,\"y\":104,\"target_tag\":\"button\"}}],\"batch_id\":\"cea39e4d-ef78-46ae-ae7e-5d80e330a6e4\"}"}
+{"tag": "L", "t": "09:28:45", "status": 202, "url": "/api/v1/events/batch", "res": "{\"accepted\":2,\"dropped\":[]}"}
+{"tag": "L", "t": "09:29:06", "method": "POST", "url": "/api/v1/checks/6/complete", "req": "{}"}
+{"tag": "L", "t": "09:29:09", "method": "POST", "url": "/api/v1/events/batch", "req": "{\"events\":[{\"event_type\":\"click\",\"page_path\":\"/check/9\",\"ts\":\"2026-10-22T01:29:06.353Z\",\"meta\":{\"x\":282,\"y\":318,\"target_tag\":\"button\"}}],\"batch_id\":\"f03e8d08-a352-4a34-a506-b35dcd07d97d\"}"}
+{"tag": "L", "t": "09:29:10", "status": 202, "url": "/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "L", "t": "09:29:15", "status": 200, "url": "/api/v1/checks/6/complete", "res": "{\"check_id\":6,\"result\":\"not_mastered\",\"judge_signals\":{\"consistency\":0.0,\"recall_completeness\":0.0,\"turns\":0,\"latency_ms\":9252},\"judge_summary\":\"无交互记录，未进行任何作答，无法判定掌握。\",\"lp_status\":\"未学\"}"}
+{"tag": "L", "t": "09:29:19", "method": "POST", "url": "/api/v1/monitoring/focus", "req": "{\"trigger\":\"switch_tab\",\"duration_ms\":0,\"page_path\":\"/check/9\"}"}
+{"tag": "M", "t": "09:30:56", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":4,\"dropped\":[]}"}
+{"tag": "M", "t": "09:30:57", "status": 201, "method": "POST", "url": "/api/v1/points/13/checks", "res": "{\"check_id\":7,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"Python mein strings ko format karne ke liye kon si method use hoti hai jo `%` operator par based hai?\",\"options\":[\"f-string\",\".format() method\",\"% formatting\",\"template strings\"]},{\"qid\":\"q2\",\"stem\":\"Kaun sa string formatting approach Python 3.6+ mein introduce hua aur sabse readable mana jata "}
+{"tag": "M", "t": "09:30:57", "status": 200, "method": "POST", "url": "/api/v1/checks/7/abort", "res": "{\"check_id\":7,\"status\":\"aborted\"}"}
+{"tag": "M", "t": "09:31:03", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "M", "t": "09:31:07", "status": 201, "method": "POST", "url": "/api/v1/points/13/checks", "res": "{\"check_id\":8,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"以下关于Python字符串格式化方式的说法，哪一个是正确的？\",\"options\":[\"A. f-string是Python 3.6之前引入的，性能较差\",\"B. 百分号格式化在多个变量时最容易出错，可读性最差\",\"C. str.format()方法不支持关键字参数\",\"D. f-string支持在{}里直接写表达式，是最简洁高效的方式\"]},{\"qid\":\"q2\",\"stem\":\"使用str.format()方法，以下哪种写法可以输出\\\"姓名：小明\\\"？\",\"options\":[\"A. \\\"姓名：{}\\\".format(\\\"小明\\\")\",\"B. \\\"姓名：%s\\\" % \\\"小明\\\""}
+{"tag": "M", "t": "09:31:08", "status": 200, "method": "POST", "url": "/api/v1/checks/8/abort", "res": "{\"check_id\":8,\"status\":\"aborted\"}"}
+{"tag": "M", "t": "09:31:13", "status": 201, "method": "POST", "url": "/api/v1/points/13/checks", "res": "{\"check_id\":9,\"mode\":\"feynman\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"feynman\",\"opening\":\"你能用自己的话简单介绍一下 Python 中字符串格式化的三种方式吗？试着说说它们各自的特点和区别。\"}}"}
+{"tag": "M", "t": "09:31:49", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "M", "t": "09:32:19", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "M", "t": "09:32:49", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}
+{"tag": "N", "t": "09:34:23", "status": 200, "method": "POST", "url": "/api/v1/points/256/complete", "res": "{\"lp_id\":256,\"status\":\"待检\"}"}
+{"tag": "N", "t": "09:34:25", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": ""}
+{"tag": "N", "t": "09:34:30", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "N", "t": "09:34:32", "status": 201, "method": "POST", "url": "/api/v1/points/256/checks", "res": "{\"check_id\":10,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"在 pandas 中，以下哪个方法用于对 DataFrame 进行分组聚合统计？\",\"options\":[\"filter()\",\"groupby()\",\"merge()\",\"join()\"]},{\"qid\":\"q2\",\"stem\":\"使用 groupby 后，以下哪个聚合函数可以计算每组的平均值？\",\"options\":[\"sum()\",\"count()\",\"mean()\",\"max()\"]},{\"qid\":\"q3\",\"stem\":\"若要按多个列进行分组统计，groupby 的正确写法是？\",\"options\":[\"df.groupby('列1', '列2')\",\"df.groupby(['列1', '列2'])\",\"d"}
+{"tag": "N", "t": "09:34:32", "status": 200, "method": "POST", "url": "/api/v1/checks/10/abort", "res": "{\"check_id\":10,\"status\":\"aborted\"}"}
+{"tag": "N", "t": "09:34:38", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "N", "t": "09:34:40", "status": 201, "method": "POST", "url": "/api/v1/points/256/checks", "res": "{\"check_id\":11,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"在 pandas 中，对 DataFrame 按「部门」列进行分组后，要计算每个部门的「薪资」总和，以下哪段代码是正确的？\",\"options\":[\"df.groupby('部门')['薪资'].sum()\",\"df.groupby('薪资')['部门'].sum()\",\"df.sum().groupby('部门')\",\"df.groupby('部门').mean()\"]},{\"qid\":\"q2\",\"stem\":\"使用 groupby 聚合时，如果需要对多个列分别应用不同的统计函数（例如「薪资」求和、「人数」计数），应使用以下哪种方式？\",\"options\":[\"df.groupby('部门').agg({'薪资': '"}
+{"tag": "N", "t": "09:34:40", "status": 200, "method": "POST", "url": "/api/v1/checks/11/abort", "res": "{\"check_id\":11,\"status\":\"aborted\"}"}
+{"tag": "N", "t": "09:34:45", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "N", "t": "09:34:49", "status": 201, "method": "POST", "url": "/api/v1/points/256/checks", "res": "{\"check_id\":12,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"在pandas中，以下哪个方法用于对DataFrame进行分组？\",\"options\":[\"groupby()\",\"split()\",\"combine()\",\"aggregate()\"]},{\"qid\":\"q2\",\"stem\":\"使用groupby进行聚合时，以下哪个不是pandas内置的聚合函数？\",\"options\":[\"sum()\",\"mean()\",\"concat()\",\"count()\"]},{\"qid\":\"q3\",\"stem\":\"代码 df.groupby('category')['sales'].sum() 的作用是什么？\",\"options\":[\"计算每个类别的平均销售额\",\"计算每个类别的销售额总和\","}
+{"tag": "N", "t": "09:34:50", "status": 200, "method": "POST", "url": "/api/v1/checks/12/abort", "res": "{\"check_id\":12,\"status\":\"aborted\"}"}
+{"tag": "N", "t": "09:34:56", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "N", "t": "09:35:00", "status": 201, "method": "POST", "url": "/api/v1/points/256/checks", "res": "{\"check_id\":13,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"在Python pandas中，使用groupby进行分组聚合时，以下哪个方法是计算每组的平均值？\",\"options\":[\"sum()\",\"mean()\",\"count()\",\"max()\"]},{\"qid\":\"q2\",\"stem\":\"groupby后若要同时对多列进行不同聚合操作，应使用的方法是？\",\"options\":[\"agg()\",\"apply()\",\"transform()\",\"filter()\"]},{\"qid\":\"q3\",\"stem\":\"以下代码片段中，df.groupby('部门')['销售额'].sum()返回的结果类型是？\",\"options\":[\"DataFrame\",\"Series\",\"Inde"}
+{"tag": "N", "t": "09:35:00", "status": 200, "method": "POST", "url": "/api/v1/checks/13/abort", "res": "{\"check_id\":13,\"status\":\"aborted\"}"}
+{"tag": "N", "t": "09:35:06", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "N", "t": "09:35:11", "status": 201, "method": "POST", "url": "/api/v1/points/256/checks", "res": "{\"check_id\":14,\"mode\":\"quiz\",\"mode_source\":\"ai\",\"content\":{\"mode\":\"quiz\",\"questions\":[{\"qid\":\"q1\",\"stem\":\"groupby 在数据处理中的基本含义是什么？\",\"options\":[\"筛选符合条件的数据\",\"按某列的值将数据分成若干组\",\"对数据进行排序\",\"合并多个数据表\"]},{\"qid\":\"q2\",\"stem\":\"假设有一个名为 sales 的数据表，想要按「城市」列分组并计算「销量」的总和，以下写法正确的是？\",\"options\":[\"sales.groupby('销量')['城市'].sum()\",\"sales.groupby('城市')['销量'].sum()\",\"sales['销量'].groupby('城市').sum()\",\"sales.sum().groupby('城市')['销量']\"]},{\"qid\":\""}
+{"tag": "N", "t": "09:35:12", "status": 200, "method": "POST", "url": "/api/v1/checks/14/abort", "res": "{\"check_id\":14,\"status\":\"aborted\"}"}
+{"tag": "P", "t": "09:36:05", "status": 409, "method": "POST", "url": "/api/v1/points/13/checks", "res": "{\"code\":\"CHECK_ALREADY_RUNNING\",\"message\":\"有一次检验还没完成\",\"details\":{\"check_id\":9,\"mode\":\"feynman\"}}"}
+{"tag": "P", "t": "09:36:08", "status": 200, "method": "POST", "url": "/api/v1/checks/9/turns", "res": ""}
+{"tag": "P", "t": "09:36:10", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":3,\"dropped\":[]}"}
+{"tag": "P", "t": "09:36:20", "status": 200, "method": "POST", "url": "/api/v1/checks/9/complete", "res": "{\"check_id\":9,\"result\":\"not_mastered\",\"judge_signals\":{\"consistency\":0.0,\"recall_completeness\":0.0,\"turns\":1,\"latency_ms\":4187},\"judge_summary\":\"AI提问后用户未作答，无任何内容可用于掌握度判定。\",\"lp_status\":\"未学\"}"}
+{"tag": "P", "t": "09:36:20", "status": 202, "method": "POST", "url": "/api/v1/events/batch", "res": "{\"accepted\":1,\"dropped\":[]}"}

@@ -35,16 +35,16 @@ onUnmounted(() => {
 }
 .toast {
   padding: 10px 14px;
-  border-radius: 6px;
-  color: #fff;
+  border-radius: var(--radius-lg);
+  color: var(--whiteheat);
 }
 .toast.error {
-  background: #ff4d4f;
+  background: var(--rust);
 }
 .toast.info {
-  background: var(--color-accent);
+  background: var(--anneal);
 }
 .toast.success {
-  background: #52c41a;
+  background: var(--accent-strong);
 }
 </style>

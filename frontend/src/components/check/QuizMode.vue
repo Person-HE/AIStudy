@@ -97,24 +97,24 @@ function pick(e: Event): void {
 .option {
   width: 100%;
   text-align: left;
-  border: 1px solid #d9d9d9;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-worn);
+  background: var(--surface-paper);
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .option[aria-pressed="true"] {
-  border-color: var(--color-primary, #1677ff);
-  background: var(--color-badge, #e6f4ff);
+  border-color: var(--accent-strong);
+  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
 }
 .feedback {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .feedback.ok {
-  color: #237804;
+  color: var(--accent-strong);
 }
 .feedback.bad {
-  color: #a8071a;
+  color: var(--rust);
 }
 </style>

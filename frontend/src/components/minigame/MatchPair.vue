@@ -87,8 +87,8 @@ function chooseOpt(e: Event): void {
 }
 .hint {
   margin: 0;
-  font-size: 12px;
-  color: #666;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 .cols {
   display: flex;
@@ -109,25 +109,25 @@ function chooseOpt(e: Event): void {
 .right-btn {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--color-primary, #1677ff);
-  background: var(--color-badge, #e6f4ff);
-  color: var(--color-primary, #1677ff);
-  border-radius: 8px;
+  border: 1px solid var(--accent-strong);
+  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
+  color: var(--accent-strong);
+  border-radius: var(--radius-worn);
   padding: 8px 10px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .right-btn {
-  background: #fff;
+  background: var(--surface-paper);
 }
 .feedback {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .feedback.ok {
-  color: #237804;
+  color: var(--accent-strong);
 }
 .feedback.bad {
-  color: #a8071a;
+  color: var(--rust);
 }
 </style>

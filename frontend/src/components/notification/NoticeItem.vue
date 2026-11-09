@@ -47,7 +47,7 @@ async function onClick() {
 <style scoped>
 .notice-item {
   list-style: none;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--color-border);
 }
 .notice-item:last-child {
   border-bottom: none;
@@ -58,7 +58,7 @@ async function onClick() {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--surface-paper);
   border: none;
   text-align: left;
   cursor: pointer;
@@ -66,8 +66,8 @@ async function onClick() {
 .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  background: var(--accent);
   flex: none;
 }
 .main {
@@ -78,20 +78,20 @@ async function onClick() {
 }
 .title {
   font-weight: 600;
-  color: var(--color-text);
-  font-size: 14px;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
 }
 .body {
-  color: var(--color-text-secondary, #666);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 .muted .title,
 .muted .body {
-  color: #999;
+  color: var(--text-faint);
 }
 .time {
-  color: #999;
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
   flex: none;
 }
 </style>

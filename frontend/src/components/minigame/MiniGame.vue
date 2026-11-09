@@ -43,7 +43,7 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 <style scoped>
 .bad-type {
   margin: 0;
-  font-size: 13px;
-  color: #a8071a;
+  font-size: var(--text-xs);
+  color: var(--rust);
 }
 </style>

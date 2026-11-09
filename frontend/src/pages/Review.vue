@@ -46,14 +46,14 @@ onMounted(() => {
       <UpcomingBar :items="state.upcoming" />
     </header>
 
-    <div class="due-tabs" role="tablist" aria-label="复习范围">
+    <div class="due-tabs k-tabs" role="tablist" aria-label="复习范围">
       <button
         v-for="tab in DUE_TABS"
         :key="tab.key"
         type="button"
         role="tab"
         :aria-selected="state.due === tab.key"
-        :class="state.due === tab.key ? 'tab on' : 'tab'"
+        :class="state.due === tab.key ? 'active' : ''"
         @click="board.load(tab.key as DueFilter)"
       >
         {{ tab.label }}
@@ -93,7 +93,7 @@ onMounted(() => {
     <p v-if="state.loading" class="muted loading" data-testid="loading">加载中…</p>
 
     <EmptyState v-if="empty" title="暂无到期复习" hint="去学点新内容">
-      <RouterLink class="cta" to="/plan">去计划</RouterLink>
+      <RouterLink class="cta k-btn primary" to="/plan">去计划</RouterLink>
     </EmptyState>
   </div>
 </template>
@@ -117,65 +117,42 @@ onMounted(() => {
 }
 .today-count {
   margin: 4px 0 0;
-  color: #8c8c8c;
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 .today-count b {
-  color: var(--color-primary);
+  color: var(--accent-strong);
   font-size: 22px;
 }
 .due-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .result-banner {
   padding: 10px 12px;
   margin-bottom: 10px;
-  border-radius: 8px;
-  background: var(--color-neutral);
+  background: var(--surface);
 }
 .result-banner p {
   margin: 0 0 4px;
 }
 .result-banner .verdict {
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 .relearn {
-  color: var(--color-primary);
-  font-size: 13px;
+  color: var(--anneal);
+  font-size: var(--text-xs);
   text-decoration: none;
-}
-.tab {
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  border-radius: 16px;
-  padding: 4px 16px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--color-text);
-}
-.tab.on {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
 }
 .muted {
-  color: #8c8c8c;
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 .fail {
-  color: #faad14;
+  color: var(--rust);
 }
 .cta {
-  border: none;
-  background: var(--color-primary);
-  color: #fff;
-  border-radius: 16px;
-  padding: 6px 18px;
-  font-size: 13px;
-  text-decoration: none;
+  margin-top: var(--space-2);
 }
 .loading {
   text-align: center;

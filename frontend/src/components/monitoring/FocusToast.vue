@@ -41,12 +41,12 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #fff;
-  color: var(--color-text);
-  border: 1px solid var(--color-primary);
-  border-radius: 8px;
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-worn);
   padding: 10px 12px;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-elev-2);
 }
 .toast-text {
   max-width: 260px;
@@ -54,7 +54,7 @@ onUnmounted(() => {
 .toast-close {
   border: none;
   background: none;
-  color: var(--color-muted);
+  color: var(--text-faint);
   cursor: pointer;
   font-size: 16px;
   line-height: 1;

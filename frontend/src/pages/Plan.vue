@@ -147,13 +147,13 @@ function onToggle(item: TodayItem, done: boolean) {
   font-weight: 600;
 }
 .form-error {
-  color: #d4380d;
-  font-size: 13px;
+  color: var(--rust);
+  font-size: var(--text-xs);
   margin: 0;
 }
 .muted {
-  color: #8c8c8c;
-  font-size: 13px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 .week-card ul {
   margin: 0;

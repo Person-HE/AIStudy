@@ -57,9 +57,9 @@ async function onToggleKp(kpId: number) {
 
 <template>
   <div class="kb-detail-page">
-    <header class="page-head">
+    <div class="kb-detail-head">
       <RouterLink to="/knowledge" class="back">← 知识库</RouterLink>
-    </header>
+    </div>
 
     <UploadZone
       v-if="kbId > 0"
@@ -69,7 +69,7 @@ async function onToggleKp(kpId: number) {
     />
     <p v-if="state.expandError" class="form-error" role="alert">{{ state.expandError }}</p>
 
-    <div class="tabs2" role="tablist">
+    <div class="tabs2 k-tabs" role="tablist">
       <button type="button" :class="{ active: tab === 'docs' }" @click="tab = 'docs'">资料</button>
       <button type="button" :class="{ active: tab === 'points' }" @click="tab = 'points'">知识点</button>
     </div>
@@ -107,3 +107,33 @@ async function onToggleKp(kpId: number) {
     </section>
   </div>
 </template>
+
+<style scoped>
+.kb-detail-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kb-detail-head {
+  margin: 8px 0 0;
+}
+.back {
+  color: var(--text-secondary);
+  font-size: 13px;
+  border-left: 2px solid var(--color-border);
+  padding-left: 8px;
+}
+.back:hover {
+  color: var(--accent-strong);
+  border-left-color: var(--accent-strong);
+  text-decoration: none;
+}
+.form-error {
+  color: var(--rust);
+  font-size: 13px;
+  margin: 0;
+}
+</style>

@@ -1,0 +1,93 @@
+0 verbose cli C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node.exe C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.7
+2 info using node@v22.22.2
+3 silly config load:file:C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\npmrc
+4 silly config load:file:D:\project\OpenAPP\AIStudy\frontend\.npmrc
+5 silly config load:file:C:\Users\LENOVO\.npmrc
+6 silly config load:file:D:\node_global\etc\npmrc
+7 verbose title npm install
+8 verbose argv "install" "--no-audit" "--no-fund" "--cache" "D:/project/OpenAPP/AIStudy/frontend/.npmcache4"
+9 verbose logfile logs-max:10 dir:D:\project\OpenAPP\AIStudy\frontend\.npmcache4\_logs\2026-10-18T11_47_12_813Z-
+10 verbose logfile D:\project\OpenAPP\AIStudy\frontend\.npmcache4\_logs\2026-10-18T11_47_12_813Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly idealTree buildDeps
+14 silly fetch manifest pinia@^2.2.2
+15 silly packumentCache full:https://registry.npmmirror.com/pinia cache-miss
+16 http fetch GET 200 https://registry.npmmirror.com/pinia 96ms (cache miss)
+17 silly packumentCache full:https://registry.npmmirror.com/pinia set size:80628 disposed:false
+18 silly fetch manifest typescript@^5.5.0
+19 silly packumentCache full:https://registry.npmmirror.com/typescript cache-miss
+20 http fetch GET 200 https://registry.npmmirror.com/npm 163ms
+21 http fetch GET 200 https://registry.npmmirror.com/typescript 594ms (cache miss)
+22 silly packumentCache full:https://registry.npmmirror.com/typescript set size:1737045 disposed:false
+23 silly fetch manifest vue@^3.5.0
+24 silly packumentCache full:https://registry.npmmirror.com/vue cache-miss
+25 http fetch GET 200 https://registry.npmmirror.com/vue 112ms (cache miss)
+26 silly packumentCache full:https://registry.npmmirror.com/vue set size:385556 disposed:false
+27 silly fetch manifest vue-router@^4.4.5
+28 silly packumentCache full:https://registry.npmmirror.com/vue-router cache-miss
+29 http fetch GET 200 https://registry.npmmirror.com/vue-router 49ms (cache miss)
+30 silly packumentCache full:https://registry.npmmirror.com/vue-router set size:135365 disposed:false
+31 silly placeDep ROOT pinia@2.3.1 OK for: aistudy-frontend@0.1.0 want: ^2.2.2
+32 silly placeDep ROOT vue-router@4.6.4 OK for: aistudy-frontend@0.1.0 want: ^4.4.5
+33 silly fetch manifest @vue/devtools-api@^6.6.3
+34 silly packumentCache full:https://registry.npmmirror.com/@vue%2fdevtools-api cache-miss
+35 silly fetch manifest vue-demi@^0.14.10
+36 silly packumentCache full:https://registry.npmmirror.com/vue-demi cache-miss
+37 silly fetch manifest @vue/devtools-api@^6.6.4
+38 silly packumentCache full:https://registry.npmmirror.com/@vue%2fdevtools-api cache-miss
+39 http fetch GET 200 https://registry.npmmirror.com/vue-demi 36ms (cache miss)
+40 silly packumentCache full:https://registry.npmmirror.com/vue-demi set size:41379 disposed:false
+41 http fetch GET 200 https://registry.npmmirror.com/@vue%2fdevtools-api 54ms (cache miss)
+42 silly packumentCache full:https://registry.npmmirror.com/@vue%2fdevtools-api set size:74464 disposed:false
+43 http fetch GET 200 https://registry.npmmirror.com/@vue%2fdevtools-api 628ms (cache miss)
+44 silly packumentCache full:https://registry.npmmirror.com/@vue%2fdevtools-api set size:74464 disposed:false
+45 silly packumentCache full:https://registry.npmmirror.com/@vue%2fdevtools-api dispose
+46 silly fetch manifest @vue/composition-api@^1.0.0-rc.1
+47 silly packumentCache full:https://registry.npmmirror.com/@vue%2fcomposition-api cache-miss
+48 http fetch GET 200 https://registry.npmmirror.com/@vue%2fcomposition-api 28ms (cache miss)
+49 silly packumentCache full:https://registry.npmmirror.com/@vue%2fcomposition-api set size:60414 disposed:false
+50 silly fetch manifest vue@^2.7.0 || ^3.5.11
+51 silly packumentCache full:https://registry.npmmirror.com/vue cache-hit
+52 silly fetch manifest vue@>= 2.5 < 2.7
+53 silly packumentCache full:https://registry.npmmirror.com/vue cache-hit
+54 silly fetch manifest typescript@>=4.4.4
+55 silly packumentCache full:https://registry.npmmirror.com/typescript cache-miss
+56 http cache https://registry.npmmirror.com/typescript 48ms (cache hit)
+57 silly packumentCache full:https://registry.npmmirror.com/typescript set size:15075932 disposed:false
+58 silly placeDep ROOT @vue/devtools-api@6.6.4 OK for: pinia@2.3.1 want: ^6.6.3
+59 silly placeDep ROOT vue-demi@0.14.10 OK for: pinia@2.3.1 want: ^0.14.10
+60 silly fetch manifest @rollup/rollup-openbsd-x64@4.64.9
+61 silly packumentCache full:https://registry.npmmirror.com/@rollup%2frollup-openbsd-x64 cache-miss
+62 http fetch GET 200 https://registry.npmmirror.com/@rollup%2frollup-openbsd-x64 21ms (cache miss)
+63 silly packumentCache full:https://registry.npmmirror.com/@rollup%2frollup-openbsd-x64 set size:18032 disposed:false
+64 silly placeDep ROOT @rollup/rollup-openbsd-x64@4.64.9 OK for: rollup@4.64.9 want: 4.64.9
+65 verbose stack TypeError: Invalid Version: 
+65 verbose stack     at new SemVer (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\semver\classes\semver.js:40:13)
+65 verbose stack     at compare (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\semver\functions\compare.js:5:32)
+65 verbose stack     at Object.gte (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\semver\functions\gte.js:4:30)
+65 verbose stack     at Node.canDedupe (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\node.js:1101:32)
+65 verbose stack     at PlaceDep.pruneDedupable (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\place-dep.js:426:14)
+65 verbose stack     at new PlaceDep (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\place-dep.js:278:14)
+65 verbose stack     at #buildDepStep (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:920:18)
+65 verbose stack     at async Arborist.buildIdealTree (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\build-ideal-tree.js:181:7)
+65 verbose stack     at async Promise.all (index 1)
+65 verbose stack     at async Arborist.reify (C:\Users\LENOVO\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\npm\node_modules\@npmcli\arborist\lib\arborist\reify.js:133:5)
+66 error Invalid Version: 
+67 silly unfinished npm timer reify 1792324033757
+68 silly unfinished npm timer reify:loadTrees 1792324033763
+69 silly unfinished npm timer idealTree:buildDeps 1792324033794
+70 silly unfinished npm timer idealTree:node_modules/rollup 1792324035572
+71 verbose cwd D:\project\OpenAPP\AIStudy\frontend
+72 verbose os Windows_NT 10.0.26200
+73 verbose node v22.22.2
+74 verbose npm  v10.9.7
+75 notice
+75 notice New major version of npm available! 10.9.7 -> 12.2.0
+75 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+75 notice To update run: npm install -g npm@12.2.0
+75 notice  { force: true, [Symbol(proc-log.meta)]: true }
+76 verbose exit 1
+77 verbose code 1
+78 error A complete log of this run can be found in: D:\project\OpenAPP\AIStudy\frontend\.npmcache4\_logs\2026-10-18T11_47_12_813Z-debug-0.log

@@ -39,15 +39,15 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgb(17 24 39 / 40%);
+  background: color-mix(in oklch, oklch(0% 0 0) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .overlay-card {
   position: relative;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--surface-paper);
+  border-radius: var(--radius-md);
   padding: 24px;
   max-width: 360px;
   text-align: center;
@@ -59,20 +59,20 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
   border: none;
   background: none;
   cursor: pointer;
-  color: var(--color-muted);
+  color: var(--text-faint);
   font-size: 18px;
 }
 .overlay-kind {
-  color: var(--color-muted);
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 .overlay-title {
   margin: 4px 0 8px;
   font-size: 18px;
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 .overlay-text {
-  color: var(--color-text);
+  color: var(--text-primary);
   margin: 0 0 16px;
 }
 .overlay-ctas {
@@ -81,25 +81,25 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
   justify-content: center;
 }
 .cta-learn {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   cursor: pointer;
 }
 .cta-play {
-  border: 1px solid var(--color-accent);
-  background: #fff;
-  color: var(--color-accent);
-  border-radius: 8px;
+  border: 1px solid var(--anneal);
+  background: var(--surface-paper);
+  color: var(--anneal);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   cursor: pointer;
 }
 .overlay-panel {
   position: relative;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--surface-paper);
+  border-radius: var(--radius-md);
   padding: 24px;
   max-width: 460px;
 }

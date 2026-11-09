@@ -27,7 +27,7 @@ const title = computed(() => (route.meta.title as string) ?? "建设中");
   margin: 24px auto;
 }
 .hint {
-  color: #8c8c8c;
+  color: var(--text-faint);
 }
 .nav-links {
   display: flex;
@@ -36,14 +36,14 @@ const title = computed(() => (route.meta.title as string) ?? "建设中");
   margin-top: 16px;
 }
 .nav-link {
-  color: var(--color-accent);
+  color: var(--anneal);
   text-decoration: none;
-  border: 1px solid var(--color-accent);
-  border-radius: 6px;
+  border: 1px solid var(--anneal);
+  border-radius: var(--radius-sm);
   padding: 4px 10px;
 }
 .nav-link:hover {
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--anneal);
+  color: var(--whiteheat);
 }
 </style>

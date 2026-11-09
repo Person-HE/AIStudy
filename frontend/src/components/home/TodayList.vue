@@ -1,12 +1,20 @@
 <script setup lang="ts">
 // 今日清单区块（T-111 区块①；frontend-design §3.1）：GET /today 点位卡片
-// （标题/估时/状态徽标），点击跳 /learn/{lp_id}（AC-002-1 按计划推进）。
+// （标题/估时/状态徽标），短按进 /learn/{lp_id}、长按揭锤痕（COMP-02 受锻索引卡，AC-002-1）。
 // 空态分流（§3.1）：无任何目标 → 主 CTA「开始诊断」跳 /diagnose；
 // 有目标但今日无点位 → 「生成计划」跳 /plan；加载/接口失败 → EmptyState 占位（不白屏）。
+import { useRouter } from "vue-router";
 import EmptyState from "../common/EmptyState.vue";
+import ForgedCard from "../common/ForgedCard.vue";
 import type { HomeState } from "../../services/home";
 
 defineProps<{ state: HomeState }>();
+
+const router = useRouter();
+
+function openPoint(to: string): void {
+  void router.push(to);
+}
 </script>
 
 <template>
@@ -21,19 +29,16 @@ defineProps<{ state: HomeState }>();
     <template v-else-if="state.today">
       <template v-if="state.today.items.length > 0">
         <template v-for="item in state.today.items" :key="item.checklist_item_id">
-          <RouterLink
+          <ForgedCard
             v-for="p in item.points"
             :key="p.lp_id"
-            class="point-card"
             :to="`/learn/${p.lp_id}`"
-            data-testid="today-point"
-          >
-            <span class="point-title">{{ p.title }}</span>
-            <span class="point-meta">
-              <span class="point-est">{{ p.est_minutes }} 分钟</span>
-              <span class="point-status" :class="{ done: p.status === '已掌握' }">{{ p.status }}</span>
-            </span>
-          </RouterLink>
+            :title="p.title"
+            :est-minutes="p.est_minutes"
+            :status="p.status"
+            testid="today-point"
+            @open="openPoint"
+          />
         </template>
       </template>
       <EmptyState v-else-if="state.today.goals.length === 0" title="还没有学习目标">
@@ -57,38 +62,5 @@ defineProps<{ state: HomeState }>();
 .block-head h2 {
   margin: 0;
   font-size: 16px;
-}
-.point-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: inherit;
-  text-decoration: none;
-}
-.point-title {
-  font-weight: 600;
-}
-.point-meta {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-.point-est {
-  color: var(--color-text-secondary, #666);
-  font-size: 12px;
-}
-.point-status {
-  font-size: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 2px 8px;
-}
-.point-status.done {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
 }
 </style>

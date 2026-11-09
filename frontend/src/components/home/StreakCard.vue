@@ -45,7 +45,7 @@ defineProps<{ state: HomeState }>();
   font-weight: 700;
 }
 .streak-state {
-  color: var(--color-text-secondary, #666);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 </style>

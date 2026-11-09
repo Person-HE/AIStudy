@@ -25,19 +25,19 @@ withDefaults(
 .bubble {
   max-width: 78%;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-worn);
   white-space: pre-wrap;
   word-break: break-word;
 }
 .is-user .bubble {
-  background: var(--color-primary);
-  color: #fff;
-  border-color: var(--color-primary);
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border-color: var(--accent-strong);
 }
 .is-ai .bubble {
-  background: var(--color-bg);
+  background: var(--surface-paper);
 }
 .cursor {
-  color: var(--color-accent);
+  color: var(--anneal);
 }
 </style>

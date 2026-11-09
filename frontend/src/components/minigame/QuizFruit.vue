@@ -94,25 +94,25 @@ function pickByAttrs(e: Event): void {
   margin: 0;
 }
 .fruit {
-  border: 1px solid var(--color-primary, #1677ff);
-  color: var(--color-primary, #1677ff);
-  background: var(--color-badge, #e6f4ff);
-  border-radius: 18px;
+  border: 1px solid var(--accent-strong);
+  color: var(--accent-strong);
+  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
+  border-radius: var(--radius-full);
   padding: 6px 14px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .fruit:active {
   transform: scale(0.97);
   transition: transform 0.3s; /* 按压反馈 300ms 级（rule 3；交互反馈非内容动效） */
 }
 .feedback {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .feedback.ok {
-  color: #237804;
+  color: var(--accent-strong);
 }
 .feedback.bad {
-  color: #a8071a;
+  color: var(--rust);
 }
 </style>

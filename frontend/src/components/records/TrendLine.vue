@@ -28,7 +28,7 @@ function coords(): string {
 <template>
   <div class="trend-line">
     <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-label="学习记录趋势">
-      <polyline v-if="points && points.length > 0" :points="coords()" fill="none" stroke="var(--color-accent)" stroke-width="2" />
+      <polyline v-if="points && points.length > 0" :points="coords()" fill="none" stroke="var(--accent-strong)" stroke-width="2" />
       <text v-else x="50%" y="50%" text-anchor="middle" class="trend-empty">暂无趋势数据</text>
     </svg>
     <p v-if="points && points.length > 0" class="trend-labels muted">
@@ -46,7 +46,7 @@ function coords(): string {
   display: block;
 }
 .trend-empty {
-  fill: #8c8c8c;
+  fill: var(--text-faint);
   font-size: 10px;
 }
 .trend-labels {
@@ -56,6 +56,6 @@ function coords(): string {
   font-size: 12px;
 }
 .muted {
-  color: #8c8c8c;
+  color: var(--text-secondary);
 }
 </style>

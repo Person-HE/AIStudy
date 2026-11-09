@@ -89,7 +89,7 @@ onUnmounted(() => {
 }
 .panel-tip {
   margin: 0 0 10px;
-  font-size: 12px;
-  color: #666;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 </style>

@@ -16,13 +16,13 @@ const session = useSessionStore();
 <style scoped>
 .banner {
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   margin-bottom: 12px;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .error {
-  background: #fff1f0;
-  border: 1px solid #ff4d4f;
-  color: #a8071a;
+  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
+  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
+  color: var(--rust);
 }
 </style>

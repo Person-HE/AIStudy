@@ -69,9 +69,9 @@ function pct(n: number): string {
 .medal {
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: #52c41a;
-  color: #fff;
+  border-radius: var(--radius-full);
+  background: var(--accent-strong);
+  color: var(--whiteheat);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,8 +83,8 @@ function pct(n: number): string {
 }
 .sub {
   margin: 0;
-  font-size: 13px;
-  color: #555;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 .not-mastered {
   display: flex;
@@ -93,34 +93,35 @@ function pct(n: number): string {
   gap: 6px;
 }
 .cta.relearn {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 18px;
   cursor: pointer;
 }
 .basis {
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
   padding-top: 10px;
   width: 100%;
 }
 .summary {
   margin: 0 0 4px;
-  font-size: 12px;
-  color: #666;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 .signals {
   margin: 0;
-  font-size: 12px;
-  color: #888;
+  font-size: var(--text-xs);
+  color: var(--text-faint);
 }
 .cta.back {
-  background: #fff;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 </style>

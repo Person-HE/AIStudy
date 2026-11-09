@@ -30,7 +30,7 @@ function send() {
       <span class="muted">{{ text.length }}/{{ MAX }}</span>
       <button
         type="button"
-        class="submit"
+        class="submit k-btn primary"
         :disabled="disabled || busy || text.trim().length === 0"
         data-testid="self-report-submit"
         @click="send"
@@ -50,9 +50,8 @@ function send() {
 .self-input {
   resize: vertical;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-worn);
   padding: 8px;
-  font-size: 13px;
   font: inherit;
 }
 .row {
@@ -61,21 +60,8 @@ function send() {
   justify-content: space-between;
   gap: 8px;
 }
-.submit {
-  border: none;
-  background: var(--color-primary);
-  color: #fff;
-  border-radius: 16px;
-  padding: 6px 16px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .muted {
-  color: #8c8c8c;
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 </style>

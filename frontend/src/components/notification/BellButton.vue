@@ -104,10 +104,10 @@ onBeforeUnmount(() => {
 .notice-bell {
   width: 100%;
   position: relative;
-  border: 1px solid var(--color-accent);
-  background: #fff;
-  color: var(--color-accent);
-  border-radius: 6px;
+  border: 1px solid var(--anneal);
+  background: var(--surface-paper);
+  color: var(--anneal);
+  border-radius: var(--radius-sm);
   padding: 8px;
   cursor: pointer;
 }
@@ -115,11 +115,11 @@ onBeforeUnmount(() => {
   position: absolute;
   top: -6px;
   right: -6px;
-  background: var(--color-badge);
-  color: #fff;
-  border-radius: 10px;
+  background: var(--accent);
+  color: var(--whiteheat);
+  border-radius: var(--radius-full);
   padding: 0 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .panel {
   position: absolute;
@@ -128,29 +128,29 @@ onBeforeUnmount(() => {
   width: 320px;
   max-height: 60vh;
   overflow: auto;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  background: var(--surface-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elev-2);
   z-index: 30;
 }
 .tabs {
   display: flex;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--color-border);
 }
 .tab {
   flex: 1;
   padding: 8px 0;
-  background: #fff;
+  background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: var(--color-text-secondary, #666);
+  color: var(--text-secondary);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .tab.active {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent-strong);
   font-weight: 600;
 }
 .list {
@@ -159,19 +159,19 @@ onBeforeUnmount(() => {
 }
 .push-row {
   padding: 10px 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
 }
 .push-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  color: var(--color-text);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
   cursor: pointer;
 }
 .push-hint {
   margin: 4px 0 0;
-  color: var(--color-text-secondary, #666);
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 </style>

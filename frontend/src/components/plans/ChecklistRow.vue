@@ -1,13 +1,21 @@
 <script setup lang="ts">
 // ChecklistRow（T-028 规则 4/5）：日清单行——勾选（done 灰）+ 点位 chips（跳 /learn/{lpId}）。
+// 点位 chip = COMP-02 受锻索引卡（compact 档）：短按进学习、长按揭锤痕（与首页同款）。
 import { RouterLink } from "vue-router";
+import ForgedCard from "../common/ForgedCard.vue";
+import { useRouter } from "vue-router";
 import type { TodayItem } from "../../services/plans";
 
 const props = defineProps<{ item: TodayItem }>();
 const emit = defineEmits<{ (e: "toggle", item: TodayItem, done: boolean): void }>();
+const router = useRouter();
 
 function onChange(e: Event) {
   emit("toggle", props.item, (e.target as HTMLInputElement).checked);
+}
+
+function openPoint(to: string): void {
+  void router.push(to); // 键盘 Space 短按=进学习（锚点默认 click 不含 Space）
 }
 </script>
 
@@ -17,17 +25,17 @@ function onChange(e: Event) {
       <input type="checkbox" :checked="item.done" @change="onChange" />
     </label>
     <div class="points">
-      <RouterLink
+      <ForgedCard
         v-for="p in item.points"
         :key="p.lp_id"
-        class="point-chip"
         :to="`/learn/${p.lp_id}`"
-        :title="`${p.status} · ${p.est_minutes} 分钟`"
-      >
-        {{ p.title }}
-        <span class="est">{{ p.est_minutes }}min</span>
-        <span class="status">{{ p.status }}</span>
-      </RouterLink>
+        :title="p.title"
+        :est-minutes="p.est_minutes"
+        :status="p.status"
+        unit="min"
+        compact
+        @open="openPoint"
+      />
     </div>
   </div>
 </template>
@@ -41,38 +49,21 @@ function onChange(e: Event) {
   border-bottom: 1px solid var(--color-border);
 }
 .checklist-row.done {
-  color: #8c8c8c;
-  background: var(--color-neutral);
+  color: var(--text-secondary);
+  background: var(--bg-base);
 }
-.checklist-row.done .point-chip {
+.checklist-row.done .point-chip,
+.checklist-row.done :deep(.forged-card) {
   opacity: 0.6;
   text-decoration: line-through;
 }
 .check input {
-  accent-color: var(--color-primary);
+  accent-color: var(--accent-strong);
 }
 .points {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.point-chip {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: 4px 8px;
-  text-decoration: none;
-  color: var(--color-text);
-  background: var(--color-bg);
-  font-size: 13px;
-}
-.est {
-  color: var(--color-accent);
-}
-.status {
-  color: #8c8c8c;
-  font-size: 12px;
-}
 </style>
+

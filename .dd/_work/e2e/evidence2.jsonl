@@ -1,0 +1,121 @@
+{"t": "08:55:24", "kind": "preset_targets", "ids": "[5, 6, 7]"}
+{"t": "08:55:53", "kind": "verdict", "name": "F0-preset lp5 检中", "ok": false, "note": "未转检中", "silent": true}
+{"t": "08:56:22", "kind": "verdict", "name": "F0-preset lp6 检中", "ok": false, "note": "未转检中", "silent": true}
+{"t": "08:56:51", "kind": "verdict", "name": "F0-preset lp7 检中", "ok": false, "note": "未转检中", "silent": true}
+{"t": "08:56:51", "kind": "ready_lps", "ids": "[]"}
+{"t": "08:56:51", "kind": "case_start", "name": "F5-doc-parse-status", "page": "/knowledge"}
+{"t": "08:56:57", "kind": "F5_pdf_uploaded"}
+{"t": "08:57:00", "kind": "F5_latest", "rows": "[(4, 'pdf', 'ready', None), (3, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (2, 'pdf', 'failed', 'DOC_PARSE_FAILED')]"}
+{"t": "08:57:00", "kind": "verdict", "name": "F5 合法 PDF 解析终态", "ok": true, "note": "[(4, 'pdf', 'ready', None), (3, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (2, 'pdf', 'failed', 'DOC_PARSE_FAILED')]", "silent": false}
+{"t": "08:57:00", "kind": "F5_docs", "rows": "[(4, 'pdf', 'ready', None), (3, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (2, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (1, 'pdf', 'failed', 'DOC_PARSE_FAILED')]"}
+{"t": "08:57:00", "kind": "verdict", "name": "F5 文档解析状态盘点", "ok": true, "note": "历史失败3条+新增=[(4, 'pdf', 'ready', None), (3, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (2, 'pdf', 'failed', 'DOC_PARSE_FAILED'), (1, 'pdf', 'failed', 'DOC_PARSE_FAILED')]", "silent": false}
+{"kind": "summary", "cases": 5, "pass": 2, "fail": 3, "silent": 3}
+{"t": "08:58:12", "kind": "ready_lps", "ids": "[5, 6, 7]"}
+{"t": "08:58:59", "kind": "ready_lps", "ids": "[5, 6, 7]"}
+{"t": "08:59:01", "kind": "case_start", "name": "F1-triple-click lp5", "page": "5"}
+{"t": "08:59:01", "kind": "F1_posts", "n": 0}
+{"t": "08:59:01", "kind": "verdict", "name": "F1 fresh三连击 POST /checks ≤1", "ok": true, "note": "发数=0", "silent": false}
+{"t": "08:59:01", "kind": "case_start", "name": "F2-check-complete lp5", "page": "5"}
+{"t": "08:59:01", "kind": "F2_rounds", "n": 0}
+{"t": "08:59:02", "kind": "verdict", "name": "F2 完成判定落库 finished", "ok": false, "note": "[('feynman', 'running')]", "silent": true}
+{"t": "08:59:02", "kind": "case_start", "name": "F3-abort-real lp6", "page": "6"}
+{"t": "08:59:04", "kind": "verdict", "name": "F3 真中止→aborted+待检", "ok": false, "note": "lp待检=True sess=[('running',)]", "silent": false}
+{"t": "08:59:05", "kind": "case_start", "name": "F4-review-due", "page": "5"}
+{"t": "08:59:51", "kind": "ready_lps", "ids": "[7]"}
+{"t": "09:00:37", "kind": "ready_lps", "ids": "[7]"}
+{"t": "09:01:18", "kind": "ready_lps", "ids": "[7]"}
+{"t": "09:01:21", "kind": "case_start", "name": "F1-triple-click lp7", "page": "7"}
+{"t": "09:01:21", "kind": "F1_posts", "n": 0}
+{"t": "09:01:21", "kind": "verdict", "name": "F1 fresh三连击 POST /checks ≤1", "ok": true, "note": "发数=0", "silent": false}
+{"t": "09:01:21", "kind": "F1_session", "row": "[(3, 6, 'quiz', 'running')]"}
+{"t": "09:01:21", "kind": "case_start", "name": "F2-check-complete lp7", "page": "7"}
+{"t": "09:01:21", "kind": "F2_rounds", "n": 0}
+{"t": "09:01:22", "kind": "verdict", "name": "F2 完成判定落库 finished", "ok": false, "note": "[('quiz', 'running')]", "silent": true}
+{"t": "09:01:22", "kind": "case_start", "name": "F3-abort-real lp1", "page": "1"}
+{"t": "09:01:42", "kind": "verdict", "name": "F3 真中止→aborted+待检", "ok": false, "note": "lp待检=False sess=[('running',)]", "silent": true}
+{"t": "09:01:44", "kind": "case_start", "name": "F4-review-due", "page": "7"}
+{"t": "09:01:47", "kind": "verdict", "name": "F4 到点复习结果落位", "ok": false, "note": "无 review-card fb=", "silent": true}
+{"kind": "summary", "cases": 4, "pass": 1, "fail": 3, "silent": 3}
+{"t": "09:06:14", "kind": "case_start", "name": "F0-preset", "page": ""}
+{"t": "09:06:18", "kind": "verdict", "name": "F0 预置 fresh 待检 LP", "ok": true, "note": "lp=8", "silent": false}
+{"t": "09:06:18", "kind": "lpA", "v": 8}
+{"t": "09:06:19", "kind": "case_start", "name": "F1-triple-click lp8", "page": "8"}
+{"t": "09:06:33", "kind": "F1_sessions_delta", "n": 1}
+{"t": "09:06:33", "kind": "verdict", "name": "F1 三连击会话数增量≤1", "ok": true, "note": "Δsessions=1 loaded=True", "silent": false}
+{"t": "09:06:33", "kind": "F1_session_row", "row": "[(5, 8, 'quiz', 'running')]"}
+{"t": "09:06:33", "kind": "case_start", "name": "F2-check-complete lp8", "page": "8"}
+{"t": "09:06:39", "kind": "F2_rounds", "n": 6}
+{"t": "09:07:20", "kind": "verdict", "name": "F2 完成判定落库 finished", "ok": false, "note": "[('quiz', 'running')]", "silent": true}
+{"t": "09:07:20", "kind": "case_start", "name": "F3-abort-resume lp1", "page": "1"}
+{"t": "09:07:38", "kind": "verdict", "name": "F3 真中止→aborted+待检", "ok": false, "note": "lp待检=False sess=[(1, 'running')]", "silent": false}
+{"t": "09:07:40", "kind": "case_start", "name": "F4-review-due", "page": "8"}
+{"t": "09:07:43", "kind": "verdict", "name": "F4 到点复习结果落位(done)", "ok": false, "note": "无 review-card fb=", "silent": true}
+{"kind": "summary", "cases": 5, "pass": 2, "fail": 3, "silent": 2}
+{"t": "09:10:55", "kind": "case_start", "name": "F2-quiz-close lp8", "page": "8"}
+{"t": "09:11:37", "kind": "G2_answers", "n": 0}
+{"t": "09:11:37", "kind": "verdict", "name": "F2 quiz 完成判定 finished", "ok": false, "note": "[(5, 'quiz', 'running')]", "silent": true}
+{"t": "09:11:37", "kind": "verdict", "name": "F2 LP8 终态落位", "ok": false, "note": "[('检中',)]", "silent": false}
+{"t": "09:11:37", "kind": "case_start", "name": "F3-abort-resume lp1", "page": "1"}
+{"t": "09:12:20", "kind": "F3_dom", "shell": false, "abortBtnText": null, "abortDisabled": null, "abortCard": false}
+{"t": "09:12:35", "kind": "verdict", "name": "F3 真中止→aborted+待检", "ok": false, "note": "lp待检=False sess=[(1, 'running')]", "silent": false}
+{"t": "09:12:35", "kind": "F4_skipped", "note": "lp8=[('检中',)]"}
+{"kind": "summary", "cases": 3, "pass": 0, "fail": 3, "silent": 1}
+{"t": "09:14:19", "kind": "case_start", "name": "F2-quiz-close lp8", "page": "8"}
+{"t": "09:14:22", "kind": "H2_loaded", "v": true}
+{"t": "09:14:22", "kind": "G2_items", "n": 0}
+{"t": "09:15:07", "kind": "verdict", "name": "F2 quiz 完成判定 finished", "ok": false, "note": "[(5, 'quiz', 'running')]", "silent": true}
+{"t": "09:15:07", "kind": "verdict", "name": "F2 LP8 终态落位", "ok": false, "note": "[('检中',)]", "silent": false}
+{"t": "09:15:07", "kind": "case_start", "name": "F3-abort-resume lp1", "page": "1"}
+{"t": "中止检验", "kind": "F3_ab_btn", "d": false}
+{"t": "09:15:14", "kind": "F3_confirm_visible", "v": false}
+{"t": "09:15:30", "kind": "verdict", "name": "F3 真中止→aborted+待检", "ok": false, "note": "lp待检=False sess=[(1, 'running')] loaded=True", "silent": false}
+{"t": "09:15:30", "kind": "F4_skipped", "note": "lp8=[('检中',)]"}
+{"kind": "summary", "cases": 3, "pass": 0, "fail": 3, "silent": 1}
+{"t": "09:18:39", "kind": "bug006_probe", "end_posts": [], "select_result": "Page.select_option: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".mode-shell select\")\n", "confirm_after": false}
+{"t": "09:18:39", "kind": "verdict", "name": "BUG-006 ModeShell 结束/切换事件失联(harlog 无 POST)", "ok": true, "note": "end_posts=[] select=Page.select_option: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".mode-shell select\")\n", "silent": false}
+{"t": "09:18:41", "kind": "cleanup_abort", "sessions": "[(1, 'finished'), (2, 'aborted'), (3, 'aborted'), (4, 'aborted'), (5, 'aborted')]"}
+{"t": "09:18:41", "kind": "verdict", "name": "清理 abort 会话", "ok": false, "note": "[(1, 'finished'), (2, 'aborted'), (3, 'aborted'), (4, 'aborted'), (5, 'aborted')]", "silent": false}
+{"t": "09:19:28", "kind": "F2_loaded", "v": false, "mode_src": [["feynman", "ai", "finished"]]}
+{"t": "09:19:28", "kind": "verdict", "name": "F2 收口判定 finished(feynman 通道)", "ok": false, "note": "loaded=False", "silent": true}
+{"t": "09:19:28", "kind": "F4_skipped", "note": "lp1=[('未学',)]"}
+{"kind": "summary", "cases": 3, "pass": 1, "fail": 2, "silent": 1}
+{"kind": "summary", "cases": 0, "pass": 0, "fail": 0, "silent": 0}
+{"t": "09:21:28", "kind": "preset_lp", "lp": 9, "status": "待检"}
+{"t": "09:21:28", "kind": "verdict", "name": "预置 fresh LP 待检", "ok": true, "note": "lp=9", "silent": false}
+{"t": "09:22:11", "kind": "start_load_fail", "attempt": 0, "feedback": "AI 全程伴学\n诊断\n计划\n知识库\n学习\n检验\n记录\n复习\n成就\n通知\n15\n检验进行中\nAI 为你选择：苏格拉底追问\n结束检验\n中止检验\n你记得用中括号直接取字典的值，和调用get方法，在遇到不存在的键时会有什么不同吗？\n发送\n就到这里，出结果"}
+{"t": "09:22:55", "kind": "start_load_fail", "attempt": 1, "feedback": "AI 全程伴学\n诊断\n计划\n知识库\n学习\n检验\n记录\n复习\n成就\n通知\n16\n检验进行中\n你选择的模式：苏格拉底追问 ▾ 可改\n切换模式\n苏格拉底追问\n费曼复述\n选择题\n小游戏\n结束检验\n中止检验\n\n已回到进行中的检验（#6）。对话检可继续作答；客观题题面不在续入面里，可在上方切换模式重出题面，或直"}
+{"t": "09:23:41", "kind": "start_load_fail", "attempt": 2, "feedback": "AI 全程伴学\n诊断\n计划\n知识库\n学习\n检验\n记录\n复习\n成就\n通知\n16\n检验进行中\n你选择的模式：苏格拉底追问 ▾ 可改\n切换模式\n苏格拉底追问\n费曼复述\n选择题\n小游戏\n结束检验\n中止检验\n\n已回到进行中的检验（#6）。对话检可继续作答；客观题题面不在续入面里，可在上方切换模式重出题面，或直"}
+{"t": "09:24:30", "kind": "start_load_fail", "attempt": 3, "feedback": "AI 全程伴学\n诊断\n计划\n知识库\n学习\n检验\n记录\n复习\n成就\n通知\n16\n检验进行中\n你选择的模式：苏格拉底追问 ▾ 可改\n切换模式\n苏格拉底追问\n费曼复述\n选择题\n小游戏\n结束检验\n中止检验\n\n已回到进行中的检验（#6）。对话检可继续作答；客观题题面不在续入面里，可在上方切换模式重出题面，或直"}
+{"t": "09:24:30", "kind": "start_final", "mode": null, "lp": 9}
+{"t": "09:24:30", "kind": "verdict", "name": "开检拿到对话型会话(feynman/socratic)", "ok": false, "note": "lp=9 mode=None sid=[(6, 'socratic', 'running')]", "silent": false}
+{"kind": "summary", "cases": 2, "pass": 1, "fail": 1, "silent": 0}
+{"t": "09:28:39", "kind": "lp_status_all", "rows": "[('学习中', 3), ('待检', 5), ('未学', 247), ('检中', 1)]"}
+{"t": "09:28:39", "kind": "verdict", "name": "abort 清理后 LP 回待检", "ok": false, "note": "[('学习中', 3), ('待检', 5), ('未学', 247), ('检中', 1)]", "silent": false}
+{"t": "09:28:42", "kind": "F2_loaded", "v": true}
+{"t": "09:29:03", "kind": "F2_textarea", "n": 0, "visible": false, "dom": "发送"}
+{"t": "09:29:19", "kind": "verdict", "name": "F2 对话检收口 finished(判定落库)", "ok": true, "note": "sess=[(6, 'socratic', 'finished', 1, '无交互记录，未进行任何作答，无法判定掌握。')] turn=0 ta=0", "silent": false}
+{"t": "09:29:19", "kind": "verdict", "name": "F2 LP 终态落位", "ok": true, "note": "未学", "silent": false}
+{"t": "09:29:19", "kind": "verdict", "name": "F2 成就行落库(db 未掌握→无成就亦合理)", "ok": true, "note": "lp=未学 ach=0", "silent": true}
+{"t": "09:29:22", "kind": "verdict", "name": "F4 到期复习 UI 落位 done", "ok": false, "note": "cards=0 task=[('pending', None, None)] lp=未学", "silent": true}
+{"kind": "summary", "cases": 5, "pass": 3, "fail": 2, "silent": 1}
+{"t": "09:30:50", "kind": "verdict", "name": "预置 fresh LP 待检", "ok": false, "note": "lp=13", "silent": false}
+{"t": "09:30:57", "kind": "attempt", "a": 0, "sid": 7, "mode": "quiz"}
+{"t": "09:31:08", "kind": "attempt", "a": 1, "sid": 8, "mode": "quiz"}
+{"t": "09:31:13", "kind": "attempt", "a": 2, "sid": 9, "mode": "feynman"}
+{"t": "09:31:13", "kind": "verdict", "name": "开检命中 feynman", "ok": true, "note": "lp=13 mode=feynman sid=9", "silent": false}
+{"kind": "summary", "cases": 2, "pass": 1, "fail": 1, "silent": 0}
+{"kind": "summary", "cases": 0, "pass": 0, "fail": 0, "silent": 0}
+{"t": "09:34:25", "kind": "verdict", "name": "预置 fresh LP 待检", "ok": true, "note": "lp=256 done=True", "silent": false}
+{"t": "09:34:32", "kind": "attempt", "a": 0, "sid": 10, "mode": "quiz"}
+{"t": "09:34:40", "kind": "attempt", "a": 1, "sid": 11, "mode": "quiz"}
+{"t": "09:34:50", "kind": "attempt", "a": 2, "sid": 12, "mode": "quiz"}
+{"t": "09:35:00", "kind": "attempt", "a": 3, "sid": 13, "mode": "quiz"}
+{"t": "09:35:12", "kind": "attempt", "a": 4, "sid": 14, "mode": "quiz"}
+{"t": "09:35:12", "kind": "verdict", "name": "开检命中 feynman", "ok": false, "note": "lp=256 mode=quiz sid=14", "silent": false}
+{"kind": "summary", "cases": 2, "pass": 1, "fail": 1, "silent": 0}
+{"t": "09:36:07", "kind": "loaded", "v": true, "tas": 1}
+{"t": "09:36:15", "kind": "turn_sent", "fill": "ok", "done": "ok"}
+{"t": "09:36:23", "kind": "verdict", "name": "F2d 费曼复述(真句)收口 finished", "ok": true, "note": "sess=[('finished', 1, 'AI提问后用户未作答，无任何内容可用于掌握度判定。', 'not_mastered')] fill=ok done=ok end=ok", "silent": false}
+{"t": "09:36:23", "kind": "verdict", "name": "F2d LP 终态", "ok": true, "note": "未学", "silent": false}
+{"t": "09:36:23", "kind": "F4_skipped", "note": "未学"}
+{"kind": "summary", "cases": 2, "pass": 2, "fail": 0, "silent": 0}

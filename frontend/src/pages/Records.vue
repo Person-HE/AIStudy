@@ -51,14 +51,14 @@ function onTab(key: PeriodType): void {
       <h1>学习记录</h1>
     </header>
 
-    <div class="period-tabs" role="tablist" aria-label="记录周期">
+    <div class="period-tabs k-tabs" role="tablist" aria-label="记录周期">
       <button
         v-for="tab in PERIOD_TABS"
         :key="tab.key"
         type="button"
         role="tab"
         :aria-selected="state.period === tab.key"
-        :class="state.period === tab.key ? 'tab on' : 'tab'"
+        :class="state.period === tab.key ? 'active' : ''"
         @click="onTab(tab.key)"
       >
         {{ tab.label }}
@@ -72,10 +72,20 @@ function onTab(key: PeriodType): void {
       <MetricCard label="通过率" :value="passRate()" />
       <MetricCard label="分钟" :value="state.record.study_minutes" />
     </div>
+    <div v-else-if="!state.loading" class="metric-grid">
+      <!-- UX-011：空值保留卡片位（「—」+ 暂无记录 + 教法），不消失 -->
+      <MetricCard label="掌握点" :value="null" />
+      <MetricCard label="检次" :value="null" />
+      <MetricCard label="通过率" :value="null" />
+      <MetricCard label="分钟" :value="null" />
+    </div>
 
     <section class="trend-card k-card" data-testid="trend-card">
       <h2>趋势</h2>
       <TrendLine :points="state.trend" />
+      <p v-if="state.trend.length === 0" class="trend-hint muted">
+        趋势会随学习点亮——学完一个小点，今天就多一格
+      </p>
     </section>
 
     <section
@@ -96,7 +106,9 @@ function onTab(key: PeriodType): void {
       v-if="empty()"
       title="还没有学习记录"
       hint="今天从一个知识点开始"
-    />
+    >
+      <RouterLink class="k-btn primary" to="/plan">去计划</RouterLink>
+    </EmptyState>
   </div>
 </template>
 
@@ -117,28 +129,11 @@ function onTab(key: PeriodType): void {
   font-size: 20px;
 }
 .period-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin-bottom: 12px;
-}
-.tab {
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  border-radius: 16px;
-  padding: 4px 16px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--color-text);
-}
-.tab.on {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
 }
 .period-value {
   margin: 0 0 0 auto;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .metric-grid {
   display: grid;
@@ -155,6 +150,9 @@ function onTab(key: PeriodType): void {
   margin: 0 0 8px;
   font-size: 14px;
 }
+.trend-hint {
+  margin: 6px 0 0;
+}
 .snapshot-card {
   display: flex;
   flex-direction: column;
@@ -169,13 +167,19 @@ function onTab(key: PeriodType): void {
   gap: 4px;
 }
 .recent-list a {
-  color: var(--color-primary);
+  color: var(--anneal);
   text-decoration: none;
   font-size: 13px;
 }
 .muted {
-  color: #8c8c8c;
+  color: var(--text-secondary);
   font-size: 12px;
   margin: 0;
+}
+/* UX-008：≤520px 指标卡 2 列（4 列挤压不可读） */
+@media (max-width: 520px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

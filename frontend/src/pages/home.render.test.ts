@@ -55,8 +55,10 @@ const boardSpy = {
     reviewCount: 0,
     reviewErr: "",
     loading: false,
+    ledger: { streakDays: null as number | null, nextDue: "" },
   }),
   loadAll: vi.fn(async () => {}),
+  loadLedger: vi.fn(async () => {}),
   startPolling: vi.fn(() => {}),
   stopPolling: vi.fn(() => {}),
 };

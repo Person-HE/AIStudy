@@ -66,10 +66,10 @@ watch(
 }
 .lv {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--accent-strong);
 }
 .bump {
-  animation: bump-once 0.6s ease;
+  animation: bump-once 0.6s var(--ease-spring-ios);
 }
 @keyframes bump-once {
   0% { transform: scale(1); }
@@ -78,19 +78,19 @@ watch(
 }
 .bar-track {
   height: 8px;
-  border-radius: 999px;
-  background: #eee;
+  border-radius: var(--radius-worn);
+  background: var(--bg-base);
   overflow: hidden;
 }
 .bar-fill {
   height: 100%;
-  background: var(--color-accent);
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  background: var(--accent);
+  border-radius: var(--radius-worn);
+  transition: width 0.3s var(--ease-standard);
 }
 .muted {
   margin: 0;
-  color: #8c8c8c;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 </style>

@@ -28,7 +28,7 @@ function overdue(): boolean {
       <span class="iv muted">{{ item.baseline_interval }}</span>
     </div>
     <div class="actions">
-      <RouterLink class="relearn" :to="`/learn/${item.lp.lp_id}`" data-testid="relearn-link">
+      <RouterLink class="relearn k-btn secondary" :to="`/learn/${item.lp.lp_id}`" data-testid="relearn-link">
         重新学
       </RouterLink>
       <SelfReport
@@ -60,20 +60,20 @@ function overdue(): boolean {
   flex: 1;
 }
 .due-chip {
-  font-size: 12px;
-  border-radius: 12px;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-worn);
   padding: 2px 10px;
   white-space: nowrap;
 }
 .due-chip.late {
   /* 逾期红标（AC-014-2；用「待复习」非「落后/超期」焦虑词） */
-  background: #fff1f0;
-  color: #ff4d4f;
-  border: 1px solid #ffccc7;
+  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
+  color: var(--rust);
+  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
 }
 .due-chip.ontime {
-  background: var(--color-neutral, #f5f5f5);
-  color: var(--color-text-secondary, #666);
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 .actions {
   display: flex;
@@ -81,15 +81,13 @@ function overdue(): boolean {
   gap: 6px;
 }
 .relearn {
-  color: var(--color-primary);
-  text-decoration: none;
-  font-size: 13px;
+  align-self: flex-start;
 }
 .grow {
   align-self: stretch;
 }
 .muted {
-  color: #8c8c8c;
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 </style>

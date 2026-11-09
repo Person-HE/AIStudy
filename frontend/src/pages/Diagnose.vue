@@ -183,26 +183,26 @@ onBeforeUnmount(() => flow.close());
 .goal-card textarea {
   flex: 1;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-worn);
   padding: 8px;
   font: inherit;
   resize: vertical;
 }
 .cta {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   cursor: pointer;
 }
 .cta:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 .form-error {
-  color: #d4380d;
-  font-size: 13px;
+  color: var(--rust);
+  font-size: var(--text-xs);
   margin: 6px 0 0;
 }
 .result-panel {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => flow.close());
 .assess {
   font-size: 28px;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--accent-strong);
   margin: 0;
 }
 .steps {
@@ -227,11 +227,11 @@ onBeforeUnmount(() => flow.close());
   gap: 6px;
 }
 .steps .active {
-  color: var(--color-primary);
+  color: var(--accent-strong);
   font-weight: 600;
 }
 .steps .past {
-  color: var(--color-accent);
+  color: var(--anneal);
 }
 .submit-test {
   align-self: flex-end;

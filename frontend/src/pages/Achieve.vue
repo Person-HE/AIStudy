@@ -50,11 +50,13 @@ onMounted(() => {
           <polygon points="50,18 79.6,69 20.4,69" class="radar-grid" />
           <polygon :points="radar.points" class="radar-fill" />
           <text x="50" y="14" text-anchor="middle" class="radar-label">memory {{ radar.axes[0].value }}</text>
+          <text x="50" y="24" text-anchor="middle" class="radar-sub">记性</text>
           <text x="84" y="80" text-anchor="middle" class="radar-label">logic {{ radar.axes[1].value }}</text>
+          <text x="84" y="90" text-anchor="middle" class="radar-sub">推理</text>
           <text x="16" y="80" text-anchor="middle" class="radar-label">focus {{ radar.axes[2].value }}</text>
+          <text x="16" y="90" text-anchor="middle" class="radar-sub">专注</text>
         </svg>
       </div>
-      <p class="muted role-exp" >累计 {{ expText }} exp</p>
     </section>
 
     <BadgeWall :badges="state.badges" />
@@ -94,18 +96,15 @@ onMounted(() => {
   stroke: var(--color-border);
 }
 .radar-fill {
-  fill: rgba(19, 194, 194, 0.25);
-  stroke: var(--color-accent);
+  fill: color-mix(in oklch, var(--accent) 25%, transparent);
+  stroke: var(--accent-strong);
 }
 .radar-label {
-  fill: #8c8c8c;
+  fill: var(--text-faint);
   font-size: 8px;
 }
-.role-exp {
-  margin: 0;
-  font-size: 12px;
-}
-.muted {
-  color: #8c8c8c;
+.radar-sub {
+  fill: var(--text-faint);
+  font-size: 7px;
 }
 </style>

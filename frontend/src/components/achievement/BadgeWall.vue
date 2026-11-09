@@ -62,17 +62,17 @@ const cells = computed(() =>
   gap: 4px;
   padding: 10px 6px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
-  font-size: 12px;
+  border-radius: var(--radius-worn);
+  background: var(--surface-paper);
+  font-size: var(--text-xs);
   text-align: center;
 }
 .badge.earned {
-  border-color: var(--color-badge);
-  color: var(--color-badge);
+  border-color: var(--accent);
+  color: var(--accent-strong);
 }
 .badge.locked {
-  color: #bfbfbf;
+  color: var(--text-faint);
 }
 .badge-icon {
   width: 22px;
@@ -82,5 +82,10 @@ const cells = computed(() =>
 }
 .locked-hint {
   font-size: 10px;
+}
+@media (max-width: 520px) {
+  .badge-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

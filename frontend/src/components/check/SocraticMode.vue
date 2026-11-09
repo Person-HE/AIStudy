@@ -41,7 +41,7 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 }
 .signals {
   margin: 4px 0 0;
-  font-size: 12px;
-  color: #666;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 </style>

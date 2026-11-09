@@ -36,7 +36,10 @@ it("ModeShell：mode_source=ai → 「AI 为你选择：xxx」不可改；离线
   expect(ai).not.toContain("▼ 可改");
   expect(ai).not.toContain("▾ 可改");
   const off = await render(ModeShell, { mode: "quiz", modeSource: "user", offline: true });
-  expect(off).toMatch(/end"\s+type="button"\s+disabled|disabled[^>]*结束检验/);
+  // COMP-03 结构性变化（UX-005）：结束检验=StrikeButton（label 在 strike-label span）；中止=k-btn danger
+  expect(off).toMatch(/class="strike[^"]*"[^>]*type="button" disabled/);
+  expect(off).toMatch(/class="k-btn danger[^"]*"[^>]*disabled/);
+  expect(off).toContain("结束检验");
 });
 
 it("四模式视图：quiz 题面来自题集/socratic SSEChat 音带/feynman 复述框+讲完了/game MiniGame 分派", async () => {

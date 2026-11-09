@@ -62,22 +62,22 @@ function submit() {
 .field textarea,
 .field input {
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-worn);
   padding: 8px;
   font: inherit;
 }
 .cta {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   cursor: pointer;
   align-self: flex-start;
 }
 .diag-ref {
-  font-size: 12px;
-  color: var(--color-accent);
+  font-size: var(--text-xs);
+  color: var(--anneal);
   margin: 0;
 }
 </style>

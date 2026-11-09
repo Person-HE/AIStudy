@@ -57,21 +57,21 @@ function nextLink(): string {
   align-items: center;
   gap: 4px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-full);
   padding: 2px 10px;
-  font-size: 12px;
-  color: var(--color-primary);
+  font-size: var(--text-xs);
+  color: var(--accent-strong);
   text-decoration: none;
-  background: var(--color-bg);
+  background: var(--surface-paper);
 }
 .dot b {
   font-size: 11px;
-  color: var(--color-accent);
+  color: var(--anneal);
 }
 .none {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .muted {
-  color: #8c8c8c;
+  color: var(--text-faint);
 }
 </style>

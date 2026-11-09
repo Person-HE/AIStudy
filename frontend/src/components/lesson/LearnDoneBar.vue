@@ -1,12 +1,17 @@
 <script setup lang="ts">
-// LearnDoneBar（T-046 规则 4）：底栏「学完了」→ complete（study_seconds 采样聚合喂入）；
-// 学完回执 chip 即时更新（lp.status 经流层置「待检」）；离线禁用带文案（AC-001-2）。
+// LearnDoneBar（T-046 规则 4）：底栏「学完了」= COMP-03 锤击确认件（05-设计文档 §8）——
+// 按住蓄力松手才 POST complete（study_seconds 采样聚合喂入），误触物理切断；
+// 学完回执 chip 即时更新（lp.status 经流层置「待检」）；离线禁用带文案（AC-001-2）；
+// complete 失败 → error 态 rust 面可重试（completeError 由 Learn 页传入）。
+import StrikeButton from "../common/StrikeButton.vue";
+
 const props = defineProps<{
   lpStatus: string;
   completing: boolean;
   studySeconds: number; // 0 → 缺省交给后端 est×60
   estMinutes: number;
   offline: boolean;
+  error?: boolean; // 上次 complete 失败（completeError 非空）
 }>();
 
 const emit = defineEmits<{ (e: "complete"): void }>();
@@ -19,14 +24,15 @@ const emit = defineEmits<{ (e: "complete"): void }>();
       props.studySeconds > 0 ? "（含视频采样）" : ""
     }}</span>
     <p v-if="props.offline" class="off-note">离线中：标记学完需联网</p>
-    <button
-      class="cta done-btn"
-      type="button"
+    <p v-else-if="props.error" class="off-note err" role="alert">标记学完失败，请重试</p>
+    <StrikeButton
+      class="done-strike"
+      label="学完了"
+      :state="props.error ? 'error' : 'idle'"
       :disabled="props.offline || props.completing || props.lpStatus !== '学习中'"
-      @click="emit('complete')"
-    >
-      学完了
-    </button>
+      hint=""
+      @strike="emit('complete')"
+    />
   </div>
 </template>
 
@@ -38,32 +44,25 @@ const emit = defineEmits<{ (e: "complete"): void }>();
   padding: 10px 14px;
 }
 .chip.status {
-  background: var(--color-badge, #e6f4ff);
-  color: var(--color-primary, #1677ff);
-  border-radius: 10px;
+  background: color-mix(in oklch, var(--accent) 14%, var(--surface-paper));
+  color: var(--accent-strong);
+  border-radius: var(--radius-worn);
   padding: 2px 10px;
   font-size: 12px;
 }
 .sampled {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
 }
 .off-note {
   margin: 0;
   font-size: 12px;
-  color: #874d00;
+  color: var(--ember-deep);
 }
-.done-btn {
+.off-note.err {
+  color: var(--rust);
+}
+.done-strike {
   margin-left: auto;
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 18px;
-  cursor: pointer;
-}
-.done-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>

@@ -32,21 +32,21 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 .bar {
   height: 14px;
   border-radius: 4px;
-  background: repeating-linear-gradient(45deg, #f5f5f5, #f5f5f5 8px, #efefef 8px, #efefef 16px);
+  background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 8px, var(--bg-base) 8px, var(--bg-base) 16px);
 }
 .w70 { width: 70%; }
 .w50 { width: 50%; }
 .w60 { width: 60%; }
 .hint {
-  color: var(--color-accent);
-  font-size: 13px;
+  color: var(--anneal);
+  font-size: var(--text-xs);
   margin: 4px 0 0;
 }
 .cta.retry {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 6px 14px;
   cursor: pointer;
 }

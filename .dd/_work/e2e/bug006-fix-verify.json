@@ -1,0 +1,336 @@
+[
+ {
+  "method": "GET",
+  "url": "/api/v1/settings",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/notifications?status=unread",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/me",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/records?period=day&value=2026-10-22",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/achievement",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/reviews?due=today",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/today",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:05"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/events/batch",
+  "status": 202,
+  "post": "{\"events\":[{\"event_type\":\"page_view\",\"page_path\":\"/\",\"ts\":\"2026-10-22T03:06:05.606Z\",\"meta\":{\"from\":\"/\"}}],\"batch_id\":\"e",
+  "kind": "net",
+  "t": "11:06:10"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/points/1/checks",
+  "status": 201,
+  "post": "{\"mode\":\"quiz\"}",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "cid": 15,
+  "kind": "A_create",
+  "t": "11:06:12"
+ },
+ {
+  "name": "A1 预置 user-quiz 会话",
+  "ok": true,
+  "note": "[('quiz', 'user', 'running')]",
+  "kind": "verdict",
+  "t": "11:06:12"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/settings",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/me",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/notifications?status=unread",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/points/1/checks",
+  "status": 409,
+  "post": "{}",
+  "kind": "net",
+  "t": "11:06:12"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:13"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/checks/15",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:13"
+ },
+ {
+  "name": "A2 rival 续入后 ModeShell 呈现（结束/中止/切换三钮 enabled）",
+  "ok": true,
+  "note": "{\"shell\": true, \"sel\": true, \"chip\": \"你选择的模式：选择题 ▾ 可改\", \"end\": true, \"abort\": true, \"end_txt\": \"结束检验\", \"abort_txt\": \"中止检验\"}",
+  "kind": "verdict",
+  "t": "11:06:13"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/points/1/checks",
+  "status": 200,
+  "post": "{\"mode\":\"feynman\"}",
+  "kind": "net",
+  "t": "11:06:17"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/events/batch",
+  "status": 202,
+  "post": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/\",\"ts\":\"2026-10-22T03:06:12.447Z\",\"meta\":{\"duration_ms\":6843}},{\"event_ty",
+  "kind": "net",
+  "t": "11:06:17"
+ },
+ {
+  "name": "B1 切换模式 chip=费曼复述（mode-change 事件已送达处理器）",
+  "ok": true,
+  "note": "chip=你选择的模式：费曼复述 ▾ 可改",
+  "kind": "verdict",
+  "t": "11:06:18"
+ },
+ {
+  "name": "B2 DB 会话更新为 feynman/user",
+  "ok": true,
+  "note": "[('feynman', 'user', 'running')]",
+  "kind": "verdict",
+  "t": "11:06:18"
+ },
+ {
+  "name": "C1 中止确认卡出现（abort-request 事件已送达处理器）",
+  "ok": true,
+  "note": "",
+  "kind": "verdict",
+  "t": "11:06:18"
+ },
+ {
+  "name": "C2 确认中止落地 aborted + LP 回待检",
+  "ok": true,
+  "note": "sess=[('aborted', None)] lp=[('待检',)]",
+  "kind": "verdict",
+  "t": "11:06:18"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/checks/15/abort",
+  "status": 200,
+  "post": "{}",
+  "kind": "net",
+  "t": "11:06:18"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/plans?week=2026-W43",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:18"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/goals",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:18"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/today",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:18"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/events/batch",
+  "status": 202,
+  "post": "{\"events\":[{\"event_type\":\"click\",\"page_path\":\"/check/1\",\"ts\":\"2026-10-22T03:06:18.224Z\",\"meta\":{\"x\":1210,\"y\":77,\"target_",
+  "kind": "net",
+  "t": "11:06:22"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/points/1/checks",
+  "status": 201,
+  "post": "{\"mode\":\"quiz\"}",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/notifications?status=unread",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/settings",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/me",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/points/1/checks",
+  "status": 409,
+  "post": "{}",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/monitoring/status",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:24"
+ },
+ {
+  "method": "GET",
+  "url": "/api/v1/checks/16",
+  "status": 200,
+  "post": "",
+  "kind": "net",
+  "t": "11:06:25"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/events/batch",
+  "status": 202,
+  "post": "{\"events\":[{\"event_type\":\"dwell\",\"page_path\":\"/plan\",\"ts\":\"2026-10-22T03:06:24.685Z\",\"meta\":{\"duration_ms\":12196}},{\"eve",
+  "kind": "net",
+  "t": "11:06:30"
+ },
+ {
+  "method": "POST",
+  "url": "/api/v1/checks/16/complete",
+  "status": 200,
+  "post": "{}",
+  "kind": "net",
+  "t": "11:06:37"
+ },
+ {
+  "name": "D1 结束检验 → complete → 判定落库 finished（end-request 事件已送达处理器）",
+  "ok": true,
+  "note": "sess=[('finished', 'not_mastered', '无作答记录与交互轮次，缺乏任何可量化的掌握信号。')] lp=[('未学',)]",
+  "kind": "verdict",
+  "t": "11:06:38"
+ }
+]

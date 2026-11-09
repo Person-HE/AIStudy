@@ -77,22 +77,22 @@ function submit(): void {
   padding: 8px 0;
 }
 .inline-error {
-  background: #fff1f0;
-  border: 1px solid #ff4d4f;
-  color: #a8071a;
-  border-radius: 8px;
+  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
+  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
+  color: var(--rust);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   margin-bottom: 8px;
 }
 .err-text {
   margin: 0 0 4px;
 }
 .cta.retry {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
   cursor: pointer;
 }
@@ -103,30 +103,30 @@ function submit(): void {
 }
 .restate textarea {
   flex: 1;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-worn);
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   resize: vertical;
 }
 .restate textarea:disabled {
-  background: #f5f5f5;
+  background: var(--surface);
 }
 .cta.done {
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 16px;
   cursor: pointer;
 }
 .cta.done:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 .signals {
   margin: 6px 0 0;
-  font-size: 12px;
-  color: #666;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 </style>

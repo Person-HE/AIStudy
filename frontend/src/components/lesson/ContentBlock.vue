@@ -59,8 +59,8 @@ const hasModes = props.content !== null && props.content.points.length > 0;
 .formula {
   margin: 4px 0 0;
   padding: 10px;
-  background: #f7f7f9;
-  border-radius: 6px;
+  background: var(--surface);
+  border-radius: var(--radius-worn);
   overflow-x: auto;
 }
 .formula code {
@@ -71,10 +71,10 @@ const hasModes = props.content !== null && props.content.points.length > 0;
 .example {
   margin: 4px 0 0;
   padding: 8px 12px;
-  background: #fafcff;
-  border-left: 3px solid var(--color-primary);
-  color: #444;
-  font-size: 13px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent-strong);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 .plain {
   font-size: 15px;

@@ -33,13 +33,13 @@ onUnmounted(() => {
 <style scoped>
 .banner {
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   margin-bottom: 12px;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .offline {
-  background: #fff7e6;
-  border: 1px solid var(--color-badge);
-  color: #874d00;
+  background: color-mix(in oklch, var(--accent) 8%, var(--surface-paper));
+  border: 1px solid var(--accent);
+  color: var(--ember-deep);
 }
 </style>

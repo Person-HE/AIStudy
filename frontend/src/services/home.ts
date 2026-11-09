@@ -43,11 +43,21 @@ export interface HomeState {
   reviewCount: number;
   reviewErr: string;
   loading: boolean;
+  /** 锻造账簿（UX-012；契约 §13）：锤击/连续/下一炉——真实数据源，缺省 -- */
+  ledger: LedgerState;
+}
+
+export interface LedgerState {
+  /** 连续有学习记录天数（GET /records/range day 序列，口径=后端 _streak_days）；null=未取得 */
+  streakDays: number | null;
+  /** 下一炉到期时间（GET /reviews/upcoming 首条 due_at 的 MM/DD HH:mm）；空=暂无 */
+  nextDue: string;
 }
 
 export interface HomeBoard {
   state: HomeState;
   loadAll: (at?: Date) => Promise<void>;
+  loadLedger: () => Promise<void>;
   startPolling: () => void;
   stopPolling: () => void;
 }
@@ -64,6 +74,7 @@ export function createHomeBoard(inject: Partial<HomeDeps> = {}, base: Date = new
     reviewCount: 0,
     reviewErr: "",
     loading: false,
+    ledger: { streakDays: null, nextDue: "" },
   });
 
   async function loadToday(): Promise<void> {
@@ -120,6 +131,62 @@ export function createHomeBoard(inject: Partial<HomeDeps> = {}, base: Date = new
     state.loading = false;
   }
 
+  // ------------------------------------------------------------------ #
+  // 锻造账簿（UX-012；契约 §13「今日锤击 {n} 次 / 连续 {d} 天 / 下一炉 {t}」）：
+  // 连续天数=GET /records/range day 序列，活动日（任一指标>0）按后端
+  // _streak_days 同口径从最近活动日向前数相邻链；下一炉=GET /reviews/upcoming
+  // 首条 due_at（dueLabel 同款 MM/DD HH:mm）。失败保留 null/空（零假数据）。
+  // ------------------------------------------------------------------ #
+  function streakDaysOf(items: { period_value: string; checks_done: number; study_minutes: number; points_mastered: number }[]): number {
+    const active = items
+      .filter((it) => it.checks_done > 0 || it.study_minutes > 0 || it.points_mastered > 0)
+      .map((it) => it.period_value)
+      .sort();
+    if (active.length === 0) return 0;
+    let streak = 1;
+    let cur = new Date(`${active[active.length - 1]}T00:00:00`);
+    for (let i = active.length - 2; i >= 0; i--) {
+      const prior = new Date(`${active[i]}T00:00:00`);
+      const diff = Math.round((cur.getTime() - prior.getTime()) / 86_400_000);
+      if (diff === 1) {
+        streak += 1;
+        cur = prior;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  async function loadLedger(): Promise<void> {
+    const from = periodValue("day", new Date(base.getFullYear(), base.getMonth(), base.getDate() - 91));
+    try {
+      const out = (await deps.get("/api/v1/records/range", {
+        period: "day" as PeriodType,
+        from,
+        to: periodValue("day", base),
+      })) as {
+        items?: { period_value: string; checks_done: number; study_minutes: number; points_mastered: number }[];
+      };
+      state.ledger.streakDays = streakDaysOf(out.items ?? []);
+    } catch {
+      state.ledger.streakDays = null;
+    }
+    try {
+      const up = (await deps.get("/api/v1/reviews/upcoming")) as { items?: { due_at: string }[] };
+      const first = up.items?.[0];
+      if (first?.due_at) {
+        const d = new Date(first.due_at);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        state.ledger.nextDue = `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } else {
+        state.ledger.nextDue = "";
+      }
+    } catch {
+      state.ledger.nextDue = "";
+    }
+  }
+
   let timer = 0;
   function startPolling(): void {
     if (timer) return; // 幂等不叠计时器
@@ -132,5 +199,5 @@ export function createHomeBoard(inject: Partial<HomeDeps> = {}, base: Date = new
     timer = 0;
   }
 
-  return { state, loadAll, startPolling, stopPolling };
+  return { state, loadAll, loadLedger, startPolling, stopPolling };
 }

@@ -1,0 +1,134 @@
+﻿........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 31%]
+........................................................................ [ 42%]
+........................................................................ [ 52%]
+........................................................................ [ 63%]
+........................................................................ [ 73%]
+........................................................................ [ 84%]
+........................................................................ [ 94%]
+...................................                                      [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.9-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+app\__init__.py                             0      0   100%
+app\ai_core\__init__.py                     3      0   100%
+app\ai_core\llm.py                        184     35    81%
+app\ai_core\schemas.py                     43      5    88%
+app\ai_core\templates.py                   12      0   100%
+app\config\__init__.py                     47      4    91%
+app\config\constants.py                    66      1    98%
+app\core\__init__.py                        0      0   100%
+app\core\auth_middleware.py                51      0   100%
+app\core\backup.py                         64      4    94%
+app\core\cascade.py                        18      0   100%
+app\core\db.py                             73      3    96%
+app\core\error_codes.py                    75      1    99%
+app\core\errors.py                         70      2    97%
+app\core\exporter.py                       52      0   100%
+app\core\filestore.py                      43      4    91%
+app\core\hooks.py                          31      0   100%
+app\core\idempotent.py                     10      0   100%
+app\core\logging.py                        64      2    97%
+app\core\migrate.py                        28      0   100%
+app\core\notify.py                         48      0   100%
+app\core\status_machine.py                 22      0   100%
+app\core\vapid.py                          46      4    91%
+app\core\webpush.py                        97     13    87%
+app\jobs\__init__.py                        0      0   100%
+app\jobs\queue.py                          32      0   100%
+app\jobs\tasks\__init__.py                  0      0   100%
+app\jobs\tasks\backup.py                   64      7    89%
+app\jobs\tasks\decompose.py               136     11    92%
+app\jobs\tasks\expand_doc.py               84      5    94%
+app\jobs\tasks\gen_media.py               150      7    95%
+app\jobs\tasks\health_print.py             32      2    94%
+app\jobs\tasks\notice_dispatch.py          77      3    96%
+app\jobs\tasks\parse_doc.py                66      6    91%
+app\jobs\tasks\purge_soft_deleted.py       39      2    95%
+app\jobs\tasks\review_dispatch.py          28      0   100%
+app\jobs\tasks\review_schedule.py          33      0   100%
+app\jobs\types.py                          17      0   100%
+app\jobs\worker.py                         66      2    97%
+app\main.py                               138      6    96%
+app\modules\__init__.py                     0      0   100%
+app\modules\achievement\__init__.py         1      0   100%
+app\modules\achievement\router.py           8      0   100%
+app\modules\achievement\service.py        109      7    94%
+app\modules\admin\__init__.py               0      0   100%
+app\modules\admin\health.py                70      5    93%
+app\modules\admin\router.py                12      0   100%
+app\modules\admin\service.py               38      0   100%
+app\modules\check\__init__.py               0      0   100%
+app\modules\check\abort.py                 22      1    95%
+app\modules\check\answers.py               51      1    98%
+app\modules\check\complete.py             100      7    93%
+app\modules\check\router.py                30      7    77%
+app\modules\check\schema.py                48      0   100%
+app\modules\check\service.py               98      5    95%
+app\modules\check\turns.py                110     10    91%
+app\modules\data\__init__.py                0      0   100%
+app\modules\data\clear.py                  16      1    94%
+app\modules\data\delete_records.py         47      4    91%
+app\modules\data\restore.py                30      1    97%
+app\modules\data\router.py                 25      0   100%
+app\modules\data\service.py                23      4    83%
+app\modules\diagnostics\__init__.py         0      0   100%
+app\modules\diagnostics\router.py          19      0   100%
+app\modules\diagnostics\schema.py          25      0   100%
+app\modules\diagnostics\service.py        104      4    96%
+app\modules\events\__init__.py              0      0   100%
+app\modules\events\router.py                9      0   100%
+app\modules\events\schema.py               14      0   100%
+app\modules\events\service.py              95      3    97%
+app\modules\files\__init__.py               0      0   100%
+app\modules\files\router.py                21      2    90%
+app\modules\files\service.py                7      0   100%
+app\modules\goals\__init__.py               0      0   100%
+app\modules\goals\router.py                18      0   100%
+app\modules\goals\schema.py                41      0   100%
+app\modules\goals\service.py               79      3    96%
+app\modules\jobs\__init__.py                0      0   100%
+app\modules\jobs\router.py                 20      0   100%
+app\modules\kbs\__init__.py                 0      0   100%
+app\modules\kbs\router.py                  59     15    75%
+app\modules\kbs\schema.py                  62      0   100%
+app\modules\kbs\service.py                 88      1    99%
+app\modules\monitoring\__init__.py          0      0   100%
+app\modules\monitoring\router.py           15      0   100%
+app\modules\monitoring\schema.py           18      0   100%
+app\modules\monitoring\service.py          92      6    93%
+app\modules\notifications\__init__.py       0      0   100%
+app\modules\notifications\router.py        11      0   100%
+app\modules\notifications\schema.py        14     14     0%
+app\modules\notifications\service.py       41      0   100%
+app\modules\plans\__init__.py               0      0   100%
+app\modules\plans\router.py                15      0   100%
+app\modules\plans\schema.py                34      0   100%
+app\modules\plans\service.py               51      2    96%
+app\modules\points\__init__.py              0      0   100%
+app\modules\points\qa.py                   89      3    97%
+app\modules\points\router.py               26      0   100%
+app\modules\points\schema.py               13      0   100%
+app\modules\points\service.py             123      8    93%
+app\modules\push\__init__.py                0      0   100%
+app\modules\push\router.py                 22      2    91%
+app\modules\push\schema.py                  8      0   100%
+app\modules\push\service.py                30      0   100%
+app\modules\records\__init__.py             0      0   100%
+app\modules\records\router.py              11      0   100%
+app\modules\records\service.py            151      6    96%
+app\modules\review\__init__.py              0      0   100%
+app\modules\review\complete.py             55      2    96%
+app\modules\review\router.py               18      0   100%
+app\modules\review\service.py              35      0   100%
+app\modules\users\__init__.py               0      0   100%
+app\modules\users\router.py                18      0   100%
+app\modules\users\schema.py                20      0   100%
+app\modules\users\service.py               47      1    98%
+-----------------------------------------------------------
+TOTAL                                    4565    254    94%
+Coverage JSON written to file cov.json
+683 passed in 78.31s (0:01:18)

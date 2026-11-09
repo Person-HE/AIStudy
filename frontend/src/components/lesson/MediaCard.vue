@@ -94,18 +94,18 @@ function onDislike(): void {
   font-size: 14px;
 }
 .dislike {
-  border: 1px solid #eee;
-  background: #fff;
-  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--surface-paper);
+  border-radius: var(--radius-worn);
   padding: 2px 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
-  color: #888;
+  color: var(--text-faint);
 }
 .player video {
   width: 100%;
-  border-radius: 8px;
-  background: #000;
+  border-radius: var(--radius-md);
+  background: oklch(22% 0.012 60);
 }
 .failed {
   display: flex;
@@ -114,15 +114,15 @@ function onDislike(): void {
 }
 .err-text {
   margin: 0;
-  color: #a8071a;
-  font-size: 13px;
+  color: var(--rust);
+  font-size: var(--text-xs);
 }
 .cta.retry {
   align-self: flex-start;
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  background: var(--accent-strong);
+  color: var(--whiteheat);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-sm);
   padding: 6px 14px;
   cursor: pointer;
 }

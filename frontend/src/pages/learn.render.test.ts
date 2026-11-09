@@ -75,7 +75,10 @@ it("LearnDoneBar：chip 即时更新；学习中可点；离线禁用带文案",
     offline: false,
   });
   expect(done).toContain("已学习 1 分钟（含视频采样）");
-  expect(done).toMatch(/学完了\s*<button|学完了\s*<\/button>/);
+  // COMP-03 结构性变化（UX-005 落锤件）：学完了=StrikeButton——label 在 strike-label span、按钮收尾
+  expect(done).toMatch(/class="strike[^"]*"/);
+  expect(done).toMatch(/<span class="strike-label"[^>]*>学完了<\/span><\/button>/);
+  expect(done).not.toMatch(/<button[^>]*>学完了/); // 不再是裸按钮直排文本
   expect(done).not.toMatch(/disabled/);
   // 学完回执后（chip 待检）：按钮禁用防重（complete 非幂等——B3）
   const afterDone = await render(bar, {

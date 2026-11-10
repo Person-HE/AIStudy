@@ -19,6 +19,7 @@ import ResultPanel from "../components/check/ResultPanel.vue";
 import EmptyState from "../components/common/EmptyState.vue";
 import StrikeButton from "../components/common/StrikeButton.vue";
 import { createCheckFlow, type CheckMode } from "../services/check";
+import { createPlanBoard, type PointBrief } from "../services/plans";
 import { useSessionStore } from "../stores/session";
 
 const route = useRoute();
@@ -27,20 +28,35 @@ const session = useSessionStore();
 const flow = createCheckFlow();
 const state = flow.state;
 
-// 无 lpId（UX-002）：从今日清单挑一块料的空态（判定在模板分流）
+// 无 lpId（UX-002）：从今日清单挑一块料的空态（判定在模板分流）。
+// 空态三态收敛（读 /today，不造数据）：有学过的料→直接深链开检；都检完→推「诊断」
+// 发新料而非再推计划；清单拉不到/离线→保持原「去计划」兜底（load 失败静默回落）。
 const noLp = computed(() => {
   const lp = Number(route.params.lpId);
   return !(Number.isFinite(lp) && lp > 0);
 });
+const board = createPlanBoard();
+const todayReady = computed(() => board.state.today !== null && !board.state.loading);
+const eligible = computed<PointBrief[]>(() => {
+  const t = board.state.today;
+  if (!t) return [];
+  return t.items.flatMap((c) => c.points).filter((p) => p.status !== "未学");
+});
+const nextEligible = computed<PointBrief | null>(() => eligible.value[0] ?? null);
 
 onMounted(async () => {
   const lpId = Number(route.params.lpId);
   if (Number.isFinite(lpId) && lpId > 0) {
     await flow.enter(lpId);
+  } else {
+    void board.load().catch(() => {}); // 仅为空态指引；失败回落旧文案
   }
 });
 
-onBeforeUnmount(() => flow.close());
+onBeforeUnmount(() => {
+  flow.close();
+  board.stopAll(); // 若挂进 pending 目标轮询，离页即停
+});
 
 const offline = computed(() => session.offline);
 
@@ -76,9 +92,31 @@ function onRecheck(): void {
 
 <template>
   <div class="check-page">
-    <!-- UX-002：未选点位 → 三合一空态（骨架条不在此态出现） -->
+    <!-- UX-002：未选点位 → 空态三态收敛（骨架条不在此态出现） -->
     <EmptyState
-      v-if="noLp"
+      v-if="noLp && todayReady && eligible.length > 0"
+      title="今天有学过的料可检"
+      hint="检验一次 = 锤一次——从今日清单挑一个学过的点位"
+      data-testid="check-ready"
+    >
+      <RouterLink class="k-btn primary" :to="`/check/${nextEligible?.lp_id}`">
+        检 {{ nextEligible?.title }}
+      </RouterLink>
+      <RouterLink class="k-btn secondary" to="/plan">回今日清单</RouterLink>
+    </EmptyState>
+
+    <EmptyState
+      v-else-if="noLp && todayReady"
+      title="今天没有可检的料"
+      hint="已学的点位都检验过了——新目标可从「诊断」发起；到期复习会进「复习」页提醒"
+      data-testid="check-all-done"
+    >
+      <RouterLink class="k-btn primary" to="/diagnose">去诊断</RouterLink>
+    </EmptyState>
+
+    <!-- 兜底：清单未到（离线/失败/加载中）维持原三合一 -->
+    <EmptyState
+      v-else-if="noLp"
       title="先选一块要检验的料"
       hint="检验一次 = 锤一次——从今日清单挑一个学过的点位"
       data-testid="check-empty"
@@ -259,5 +297,12 @@ function onRecheck(): void {
 .end-wrap {
   display: flex;
   justify-content: flex-start;
+}
+/* 空态双 CTA（检下一块/回清单、去诊断/回清单）行距 */
+.check-page :deep(.cta) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
 }
 </style>

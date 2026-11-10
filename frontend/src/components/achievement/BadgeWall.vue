@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 徽章墙（T-063 规则 3）：以服务端 badges 字符串数组回读；未解锁灰显+锁 icon；
 // 未解锁不显示达成进度（反焦虑红线，AC-011-2）。
+// 走时台化：小刻牌——plate 底 + hairline 边；earned 黄铜描边 + 铬印勾徽，locked 整牌降显 0.45。
 import { computed } from "vue";
 
 const props = defineProps<{ badges: string[] }>();
@@ -49,30 +50,36 @@ const cells = computed(() =>
 <style scoped>
 .badge-wall {
   list-style: none;
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 .badge {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 10px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  background: var(--surface-paper);
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-plate);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-plate);
+  color: var(--c-ink);
   font-size: var(--text-xs);
   text-align: center;
 }
 .badge.earned {
-  border-color: var(--accent);
-  color: var(--accent-strong);
+  border-color: rgba(149, 112, 31, 0.6);
+  color: var(--c-ink);
+}
+.badge.earned .badge-icon {
+  color: var(--c-primary);
 }
 .badge.locked {
-  color: var(--text-faint);
+  color: var(--c-ink-2);
+  opacity: 0.45;
 }
 .badge-icon {
   width: 22px;
@@ -81,7 +88,8 @@ const cells = computed(() =>
   stroke: currentColor;
 }
 .locked-hint {
-  font-size: 10px;
+  color: var(--c-ink-2);
+  letter-spacing: 0.02em;
 }
 @media (max-width: 520px) {
   .badge-wall {

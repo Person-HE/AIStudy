@@ -2,7 +2,8 @@
 // ModeShell（T-056 rule 2）：检页顶栏——mode chip + 中止/结束检验动作位。
 // mode_source=user：「你选择的模式 ▾ 可改」（R3 覆盖入口；切换=POST 开检更新同一
 // check_id，T-051 rule 5）；mode_source=ai：「AI 为你选择：{mode}」（不可改——flows §6.1）。
-// 「结束检验」= COMP-03 锤击确认件（05-设计文档 §8 落点清单：check 页主提交按钮）。
+// 「结束检验」= COMP-03 表冠落锤件（05-设计文档 §10 落点清单：check 页主提交按钮）。
+// 走时台化：检台檐板——模式签条（user=黄铜缘选中签 / ai=刻字签）+ 右端动作位。
 import StrikeButton from "../common/StrikeButton.vue";
 import type { CheckMode } from "../../services/check";
 
@@ -36,10 +37,11 @@ function label(mode: string): string {
   <header class="mode-shell k-card">
     <div class="left">
       <template v-if="props.modeSource === 'user'">
-        <span class="chip user-chip">你选择的模式：{{ label(props.mode) }} ▾ 可改</span>
+        <span class="chip is-await user-chip">你选择的模式：{{ label(props.mode) }} ▾ 可改</span>
         <label class="mode-select">
           <span class="visually-hidden">切换模式</span>
           <select
+            class="input"
             :value="props.mode"
             :disabled="props.busy"
             @change="emit('mode-change', ($event.target as HTMLSelectElement).value as CheckMode)"
@@ -74,37 +76,40 @@ function label(mode: string): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  flex-wrap: wrap;
 }
+
 .left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
-.chip {
-  border-radius: var(--radius-worn);
-  padding: 3px 10px;
-  font-size: 12px;
-}
+
 .user-chip {
-  background: color-mix(in oklch, var(--accent) 14%, var(--surface-paper));
-  color: var(--accent-strong);
+  border-color: rgba(149, 112, 31, 0.55);
 }
+
 .ai-chip {
-  background: color-mix(in oklch, var(--anneal) 14%, var(--surface-paper));
-  color: var(--anneal);
+  border-style: dashed;
 }
+
 .mode-select select {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  font-size: 12px;
-  padding: 3px 6px;
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
 }
+
 .right {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--space-2);
 }
+
+.right .k-btn {
+  padding: var(--space-2) var(--space-3);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

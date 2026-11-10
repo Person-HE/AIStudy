@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// 计划页 /plan（T-028；frontend-design §3.3、interaction-spec §3）。
-// 三栏语义落位：目标卡（含拆解占位/失败重试）｜今日清单置顶（勾选+LP chips 跳学习）｜周视（plans 摘要）。
-// 看板状态机在 services/plans.ts（轮询/勾选回滚/重拆；逻辑视图分离同 T-027 口径）。
+// 计划页 /plan（T-028；frontend-design §3.3、interaction-spec §3）——走时台「工单台」：
+// 版序：今日清单置顶（勾选 + 小点工位卡跳学习）｜目标轮系（发起单 + 拆解占位/失败重试）｜
+// 周视铭牌（plans 摘要读数）。看板状态机在 services/plans.ts（轮询/勾选回滚/重拆；逻辑视图分离同 T-027 口径）。
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import GoalCreateCard from "../components/plans/GoalCreateCard.vue";
@@ -48,9 +48,17 @@ function onToggle(item: TodayItem, done: boolean) {
 
 <template>
   <div class="plan-page">
+    <!-- 标题行 -->
+    <div class="page-head">
+      <div class="head-copy">
+        <h1 class="block-title">工单台</h1>
+        <p class="block-hint">目标拆成小点排进轮系，勾完今天的学习工序</p>
+      </div>
+    </div>
+
     <!-- 规则 5：今日段置顶 -->
     <section class="today-col k-card">
-      <p class="col-title">今日 · {{ state.today?.date ?? state.week }}</p>
+      <p class="col-title block-title">今日 · {{ state.today?.date ?? state.week }}</p>
       <template v-if="state.today && state.today.items.length > 0">
         <ChecklistRow
           v-for="item in state.today.items"
@@ -64,7 +72,8 @@ function onToggle(item: TodayItem, done: boolean) {
 
     <div class="cols">
       <!-- 目标卡：ready 出卡片；pending/running 骨架；failed 重试（规则 1/2/3/4） -->
-      <section class="goals-col">
+      <section class="goals-col k-card">
+        <p class="col-title block-title">目标轮系</p>
         <GoalCreateCard
           v-if="state.goals.length === 0 || diagnosticId !== null"
           :diagnostic-id="diagnosticId"
@@ -72,17 +81,17 @@ function onToggle(item: TodayItem, done: boolean) {
         />
         <p v-if="state.formError" class="form-error">{{ state.formError }}</p>
 
-        <div v-for="g in readyGoals" :key="g.goal_id" class="goal-card k-card">
+        <div v-for="g in readyGoals" :key="g.goal_id" class="goal-card">
           <p class="goal-desc">{{ g.description }}</p>
-          <p class="muted">目标 #{{ g.goal_id }} · 拆解完成</p>
+          <p class="goal-meta read">目标 #{{ g.goal_id }} · 拆解完成</p>
         </div>
 
-        <div v-for="g in pendingish" :key="g.goal_id" class="goal-card k-card">
+        <div v-for="g in pendingish" :key="g.goal_id" class="goal-card">
           <p class="goal-desc">{{ g.description }}</p>
           <DecomposePlaceholder :decompose="g.decompose" />
         </div>
 
-        <div v-for="g in failedGoals" :key="g.goal_id" class="goal-card k-card">
+        <div v-for="g in failedGoals" :key="g.goal_id" class="goal-card">
           <p class="goal-desc">{{ g.description }}</p>
           <DecomposePlaceholder :decompose="g.decompose" @retry="onRetry(g.goal_id)" />
         </div>
@@ -91,19 +100,17 @@ function onToggle(item: TodayItem, done: boolean) {
       <!-- 周视：GET /plans?week 摘要（规则 4）；有未就绪目标时创建入口常驻 -->
       <aside class="side-col">
         <div class="week-card k-card">
-          <p class="col-title">本周（{{ state.week }}）</p>
-          <ul>
+          <p class="col-title block-title">本周（{{ state.week }}）</p>
+          <ul class="week-list">
             <li v-for="p in state.plans" :key="p.plan_id">
-              {{ p.week_start }} · {{ p.checklist_count }} 项
+              <span class="read">{{ p.week_start }} · {{ p.checklist_count }} 项</span>
             </li>
           </ul>
           <p v-if="state.plans.length === 0" class="muted">暂无周计划</p>
         </div>
-        <GoalCreateCard
-          v-if="state.goals.length > 0 && diagnosticId === null"
-          :diagnostic-id="null"
-          @submit="onCreate"
-        />
+        <div v-if="state.goals.length > 0 && diagnosticId === null" class="side-form k-card">
+          <GoalCreateCard :diagnostic-id="null" @submit="onCreate" />
+        </div>
       </aside>
     </div>
   </div>
@@ -113,50 +120,113 @@ function onToggle(item: TodayItem, done: boolean) {
 .plan-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* 今日段：置顶铭牌 */
+.today-col {
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.col-title {
+  margin: 0 0 var(--space-1);
+}
+
+/* 两列工位：目标轮系 + 周视侧栏 */
 .cols {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
-.today-col,
-.goals-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.today-col {
-  flex: 1.2;
-}
+
 .goals-col {
   flex: 1;
-}
-.side-col {
-  width: 260px;
+  padding: var(--space-4) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
-.col-title {
-  font-weight: 600;
-  margin: 0;
+
+.goal-card {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--c-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
+
 .goal-desc {
   margin: 0;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
   font-weight: 600;
 }
-.form-error {
-  color: var(--rust);
-  font-size: var(--text-xs);
+
+.goal-meta {
   margin: 0;
-}
-.muted {
-  color: var(--text-faint);
   font-size: var(--text-xs);
 }
-.week-card ul {
+
+/* 周视侧栏 */
+.side-col {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.week-card {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.week-list {
+  list-style: none;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-list li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--c-hairline);
+}
+
+.week-list li:last-child {
+  border-bottom: none;
+}
+
+.week-list .read {
+  font-size: var(--text-xs);
+}
+
+.side-form {
+  padding: var(--space-4);
+}
+
+/* ≤768 单列自适应 */
+@media (max-width: 768px) {
+  .cols {
+    flex-direction: column;
+  }
+
+  .side-col {
+    width: 100%;
+  }
 }
 </style>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// MediaCard（T-046 规则 2）：video/animation 卡片——
-// queued/running → AsyncPlaceholder(progress)+2s 精轮询由流层完成；ready → 原生 video 播放器
-// （30s 采样 emit sample 喂 study_seconds——T-047 rule 5；dislike 埋点按 B5 修正：
-// 事件类型只能是 tracker 8 白名单，本组件仅 UI 反馈位 + 页面点击域负责 click 采集，
-// 不发明 media_dislike 类事件）；failed → 重试按钮（码表文案）。
+// MediaCard（T-046 规则 2）：video/说明动态画卡——
+// queued/running → AsyncPlaceholder(progress)（2s 轮询由流层完成）；ready → 原生 video 播放器
+// （30s 采样 emit sample 喂 study_seconds）；dislike 位仅 UI 反馈（事件类型只认
+// tracker 白名单，点击采集由页面级委托承接）；failed → 重试按钮（码表文案）。
+// 走时台化：放映位=图纸框（hairline 边 + plate 底），题头签 + 不满意反馈签条。
 import AsyncPlaceholder from "../common/AsyncPlaceholder.vue";
 import { ERROR_CODES } from "../../services/errors";
 import type { MediaBlock, MediaType } from "../../services/learn";
@@ -72,58 +72,61 @@ function onDislike(): void {
       <p class="err-text">{{
         (props.block.error_code && ERROR_CODES[props.block.error_code]) || "生成失败，可重试"
       }}</p>
-      <button class="cta retry" type="button" @click="emit('retry')">重试</button>
+      <button class="btn retry" type="button" @click="emit('retry')">重试</button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .media-card {
-  padding: 12px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .media-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .media-title {
-  font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
 }
+
 .dislike {
-  border: 1px solid var(--color-border);
-  background: var(--surface-paper);
-  border-radius: var(--radius-worn);
-  padding: 2px 10px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-surface);
+  border-radius: var(--radius-plate);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
   cursor: pointer;
-  color: var(--text-faint);
+  color: var(--c-ink-2);
+  transition: border-color var(--dur-1) var(--ease-soft), color var(--dur-1) var(--ease-soft);
 }
+
+.dislike:hover {
+  border-color: rgba(149, 112, 31, 0.55);
+  color: var(--c-primary);
+}
+
 .player video {
   width: 100%;
-  border-radius: var(--radius-md);
-  background: oklch(22% 0.012 60);
+  border: 1px solid var(--c-hairline);
+  background: #26211A;
 }
+
 .failed {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .err-text {
   margin: 0;
-  color: var(--rust);
+  color: var(--c-danger);
   font-size: var(--text-xs);
-}
-.cta.retry {
-  align-self: flex-start;
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  cursor: pointer;
 }
 </style>

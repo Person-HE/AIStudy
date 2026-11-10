@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// LearnDoneBar（T-046 规则 4）：底栏「学完了」= COMP-03 锤击确认件（05-设计文档 §8）——
+// LearnDoneBar（T-046 规则 4）：底栏「学完了」= COMP-03 表冠落锤件（05-设计文档 §10）——
 // 按住蓄力松手才 POST complete（study_seconds 采样聚合喂入），误触物理切断；
 // 学完回执 chip 即时更新（lp.status 经流层置「待检」）；离线禁用带文案（AC-001-2）；
-// complete 失败 → error 态 rust 面可重试（completeError 由 Learn 页传入）。
+// complete 失败 → error 态锈红面可重试（completeError 由 Learn 页传入）。
+// 走时台化：落锤底座条——状态签条（字面量）+ 工时读数（mono）+ 右端表冠落锤位。
 import StrikeButton from "../common/StrikeButton.vue";
 
 const props = defineProps<{
@@ -20,7 +21,7 @@ const emit = defineEmits<{ (e: "complete"): void }>();
 <template>
   <div class="done-bar k-card">
     <span class="chip status">{{ props.lpStatus }}</span>
-    <span class="sampled">已学习 {{ Math.floor(props.studySeconds / 60) || props.estMinutes }} 分钟{{
+    <span class="sampled mono">已学习 {{ Math.floor(props.studySeconds / 60) || props.estMinutes }} 分钟{{
       props.studySeconds > 0 ? "（含视频采样）" : ""
     }}</span>
     <p v-if="props.offline" class="off-note">离线中：标记学完需联网</p>
@@ -40,28 +41,25 @@ const emit = defineEmits<{ (e: "complete"): void }>();
 .done-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
-.chip.status {
-  background: color-mix(in oklch, var(--accent) 14%, var(--surface-paper));
-  color: var(--accent-strong);
-  border-radius: var(--radius-worn);
-  padding: 2px 10px;
-  font-size: 12px;
-}
+
 .sampled {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
+
 .off-note {
   margin: 0;
-  font-size: 12px;
-  color: var(--ember-deep);
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
+
 .off-note.err {
-  color: var(--rust);
+  color: var(--c-danger);
 }
+
 .done-strike {
   margin-left: auto;
 }

@@ -1,259 +1,423 @@
-/* 全局 tokens（锻铁工坊设计契约 05-设计文档.md §7 整文件替换；UX 阶段 UX-003/009/010 落地）：
-   - 铁温度谱 OKLCH（accent-strong 可提交 / anneal 链接提示 / rust 错误 / whiteheat 仅淬火幕）
-   - 排版 1.25 比率 / 8pt 间距 / 圆角五档（0/1/2/4/999）
-   - 阴影 3~5 层环境铁暖 + 1px 内高光；弹簧三参数族
-   - 旧 --color-* 七值废止：改名 --legacy-bridge-* 仅作派生桥，其余页面被动继承新谱
-   - 知识区白底高对比红线不变：.k-card 白纸面、零动效 */
-:root {
-  /* 铁温度谱（OKLCH 沿 L 轴） */
-  --bg-base: oklch(95% 0.006 80);
-  --surface: oklch(97.6% 0.004 80);
-  --surface-paper: oklch(100% 0 0);
-  --text-primary: oklch(22% 0.012 60);
-  --text-secondary: color-mix(in oklch, var(--text-primary) 62%, var(--bg-base));
-  --text-faint: color-mix(in oklch, var(--text-primary) 38%, var(--bg-base));
-  --accent: oklch(58% 0.19 42);
-  --accent-strong: oklch(49% 0.17 42);
-  --anneal: oklch(56% 0.055 250);
-  --ember-deep: oklch(45% 0.14 35);
-  --whiteheat: oklch(98.5% 0.028 90);
-  --rust: oklch(50% 0.16 25);
-  --focus-ring: var(--accent-strong);
-  /* 排版 1.25 / 间距 8pt / 圆角锻件棱角 + 磨圆记号 */
-  --ratio: 1.25;
-  --text-xs: 0.75rem;
-  --text-sm: 1rem;
-  --text-md: 1.25rem;
-  --text-lg: 1.563rem;
-  --text-xl: 1.953rem;
-  --text-display: 2.441rem;
-  --leading-body: 1.65;
-  --leading-head: 1.2;
-  --measure: 32em;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 32px;
-  --space-5: 64px;
-  --space-6: 128px;
-  --radius-sm: 0px;
-  --radius-md: 1px;
-  --radius-lg: 2px;
-  --radius-worn: 4px;
-  --radius-full: 999px;
-  /* 阴影 3~5 层环境铁暖 + 1px 内高光 */
-  --shadow-elev-1: 0 1px 2px rgba(46, 32, 24, 0.06), 0 2px 8px rgba(46, 32, 24, 0.05);
-  --shadow-elev-2: 0 2px 4px rgba(46, 32, 24, 0.05), 0 8px 16px rgba(46, 32, 24, 0.07),
-    0 24px 48px rgba(46, 32, 24, 0.05);
-  --pressed-inset: inset 0 2px 4px rgba(46, 32, 24, 0.14);
-  --hairline: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  --grain-opacity: 0.06;
-  /* 动效（弹簧三参数：stiffness / damping / mass） */
-  --motion-fast: 120ms;
-  --motion-base: 200ms;
-  --motion-medium: 280ms;
-  --motion-slow: 400ms;
-  --motion-cinematic: 600ms;
-  --heat-strike: 600ms;
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring-ios: cubic-bezier(0.5, 1.15, 0.4, 1);
-  --spring-press: stiffness 300 / damping 20 / mass 1;
-  --spring-list: stiffness 170 / damping 26 / mass 1;
-  --spring-layer: stiffness 120 / damping 20 / mass 1;
-  --spring-thumb: stiffness 1000 / damping 80 / mass 1;
-  --spring-ledger: stiffness 80 / damping 24 / mass 1;
-  /* 状态变量阈值表（契约 §7：只许以 -- 命名注入，禁散落组件） */
-  --press-window: 300ms; /* 长按揭痕 / 蓄力到阈值 80% 的窗口 */
-  --drag-deadzone: 12px; /* 拖窗死区 */
-  --drag-lane-step: 28px; /* 相邻杆中心换窗步进 */
-  --peek-delay: 180ms; /* 拖窗停驻预览延迟 */
-  --cooldown-lock: 240ms; /* 落锤冷却锁 */
-  --reveal-breath: 1.2s; /* 无进度时显影呼吸节拍 */
+/* 走时台 · 设计令牌（05-设计文档 §10 工艺系统逐字落盘）
+   色板七色按 WCAG 实算（墨/背景 13.69｜次墨/背景 5.27｜主强调/面 4.44）；
+   字阶 12/15/19/24/30/37（比例 1.25）；间距八档基准 4。 */
 
-  /* 派生桥（旧 --color-* 名称只许其余页面被动继承，新代码一律用上面的新 token） */
-  --color-primary: var(--accent-strong); /* 主操作=可执行铁温 */
-  --color-accent: var(--anneal); /* 链接与提示=回炉蓝 */
-  --color-badge: var(--accent); /* 徽章金废止（禁入新板）→ 热面铁温 */
-  --color-text: var(--text-primary);
-  --color-bg: var(--surface-paper);
-  --color-neutral: var(--bg-base);
-  --color-border: color-mix(in oklch, var(--text-primary) 14%, var(--bg-base));
+:root{
+  --c-bg:#F3EDE0;
+  --c-surface:#FFFCF3;
+  --c-plate:#EDE4D2;
+  --c-ink:#26211A;
+  --c-ink-2:#6B6050;
+  --c-primary:#95701F;
+  --c-brass-deep:#745312;
+  --c-ok:#2F6D55;
+  --c-danger:#A2261F;
+  --c-hairline:rgba(38, 33, 26, 0.14);
+  --c-mark:rgba(38, 33, 26, 0.55);
+  --c-glass:rgba(95, 130, 149, 0.16);
+
+  --text-xs:12px;
+  --text-sm:15px;
+  --text-md:19px;
+  --text-lg:24px;
+  --text-xl:30px;
+  --text-2xl:37px;
+
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-12:48px;
+  --space-16:64px;
+
+  --radius-plate:2px;
+  --radius-pill:999px;
+
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+
+  --ease-soft:cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-settle:cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap:cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-press:cubic-bezier(0.5, 1.15, 0.4, 1);
+
+  --dur-1:120ms;
+  --dur-2:240ms;
+  --dur-3:400ms;
+  --dur-4:1200ms;
+
+  --shadow-plate:0 1px 2px rgba(38, 33, 26, 0.08), 0 6px 16px rgba(38, 33, 26, 0.06);
+  --shadow-capsule:0 2px 4px rgba(38, 33, 26, 0.10), 0 8px 20px rgba(38, 33, 26, 0.18);
+
+  --rail-w:200px;
+  /* 走时台派生变量（基线 tokens §53-57 根级占位；单 rAF ticker 写入） */
+  --gauge-t:0;
+  --spoke-deg:0deg;
+  --sweep-x:0;
+  --crown-t:0;
+  --pallet-t:0;
+
+  --z-mast:40;
+  --z-overlay:80;
 }
 
-* {
-  box-sizing: border-box;
+/* ------------------------------------------------------------------ */
+/* 基础                                                               */
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after{
+  box-sizing:border-box;
 }
 
-body {
-  margin: 0;
-  color: var(--text-primary);
-  background: var(--bg-base);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei",
-    sans-serif;
-  /* 中文排版三件套（契约 §7：强制在全局 body） */
-  font-synthesis: none;
-  text-autospace: normal;
-  line-height: var(--leading-body);
-  font-variant-numeric: tabular-nums; /* 数字量具刻度 */
+html{
+  font-size:var(--text-sm);
 }
 
-/* 默认链接=回炉蓝（替代浏览器默认蓝下划线；hover 划线作可供性） */
-a {
-  color: var(--anneal);
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-
-/* 原生控件全局基线（UX-003 一致性红线兜底）：磨圆记号 4px、继承字体 */
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  border-radius: var(--radius-worn);
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--c-bg);
+  color:var(--c-ink);
+  font-family:var(--font-sans);
+  line-height:1.7;
 }
 
-/* 知识区白底卡片（红线不变）：纯纸面、锻件棱角 1px、无动效 */
-.k-card {
-  background: var(--surface-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+/* 日差纸铝面：feTurbulence 细噪点 0.05 静态叠影（原子层，无动效；遮罩暗内等多种视图配置） */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:var(--z-overlay);
+  opacity:0.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 按钮语义层（UX-003/UX-010：主钮=accent-strong 实底 radius 0 锻件棱角；
-   次钮=描边；破坏=rust 文字钮；全站唯一主钮语言） */
-.k-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 8px var(--space-3);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
-}
-.k-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.k-btn.primary {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border-color: var(--accent-strong);
-}
-.k-btn.primary:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--accent-strong) 88%, oklch(0% 0 0));
-  text-decoration: none;
-}
-.k-btn.primary:active:not(:disabled) {
-  box-shadow: var(--pressed-inset);
-}
-.k-btn.secondary {
-  background: var(--surface-paper);
-  color: var(--text-primary);
-  border-color: var(--color-border);
-}
-.k-btn.secondary:hover:not(:disabled) {
-  border-color: var(--text-faint);
-  background: var(--surface);
-  text-decoration: none;
-}
-.k-btn.secondary:active:not(:disabled) {
-  box-shadow: var(--pressed-inset);
-}
-.k-btn.danger {
-  background: transparent;
-  color: var(--rust);
-  border-color: transparent;
-}
-.k-btn.danger:hover:not(:disabled) {
-  border-color: var(--rust);
-  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
-  text-decoration: none;
-}
-.k-btn.danger[data-confirm="true"] {
-  background: var(--rust);
-  color: var(--whiteheat);
-  border-color: var(--rust);
+a{
+  color:inherit;
+  text-underline-offset:3px;
 }
 
-/* 金属面（激励区专用；知识区禁用——红线）：SVG 噪点 grain 0.06 */
-.metal {
-  position: relative;
-  box-shadow: var(--shadow-elev-1), var(--hairline);
-}
-.metal::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+h1,h2,h3,p,ul,ol,figure{
+  margin:0;
 }
 
-/* 焦点双环（契约 §14：色 + offset 2px） */
-:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+button{
+  font-family:inherit;
+  font-size:inherit;
+  line-height:inherit;
 }
 
-/* 下划线式 tab（UX-004：非按钮拟态） */
-.k-tabs {
-  display: flex;
-  gap: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
-.k-tabs button {
-  appearance: none;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 6px 2px;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.k-tabs button:hover {
-  color: var(--text-primary);
-}
-.k-tabs button.active {
-  color: var(--text-primary);
-  font-weight: 600;
-  border-bottom-color: var(--accent-strong);
+input,textarea{
+  font-family:inherit;
+  font-size:inherit;
+  color:var(--c-ink);
 }
 
-/* 主色/辅助色工具类（沿用旧类名，色值已由派生桥承接新谱） */
-.c-primary {
-  color: var(--color-primary);
-}
-.c-accent {
-  color: var(--color-accent);
-}
-.bg-primary {
-  background: var(--color-primary);
-  color: var(--whiteheat);
+/* 全局键盘焦点：黄铜 2px 描边 + 纸色外环（全站可达） */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid var(--c-primary);
+  outline-offset:2px;
 }
 
-/* 降级一：全站动效时长压至 0.01ms，状态反馈保留（契约 §11） */
-@media (prefers-reduced-motion: reduce) {
+/* ------------------------------------------------------------------ */
+/* 共享件（面/钮/签条/栅格）                                            */
+/* ------------------------------------------------------------------ */
+
+.plate{
+  background:var(--c-surface);
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-plate);
+  box-shadow:var(--shadow-plate);
+}
+
+.panel{
+  background:var(--c-surface);
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-plate);
+  box-shadow:var(--shadow-plate);
+  padding:var(--space-4) var(--space-6);
+}
+
+.block-title{
+  font-size:var(--text-lg);
+  line-height:1.4;
+  letter-spacing:0.01em;
+}
+
+.block-title::before{
+  content:"";
+  display:inline-block;
+  width:var(--space-3);
+  height:3px;
+  background:var(--c-primary);
+  margin-right:var(--space-2);
+  vertical-align:4px;
+}
+
+.block-hint{
+  font-size:var(--text-xs);
+  color:var(--c-ink-2);
+}
+
+.mono{
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums;
+}
+
+.read{
+  color:var(--c-mark);
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums;
+}
+
+.muted{
+  font-size:var(--text-xs);
+  color:var(--c-ink-2);
+}
+
+/* 状态签条：字面量沿用后端契约（未学/学习中/需复习/待检 等） */
+.chip{
+  display:inline-block;
+  font-family:var(--font-num);
+  font-size:var(--text-xs);
+  line-height:1.6;
+  padding:0 var(--space-2);
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-pill);
+  color:var(--c-ink-2);
+  background:var(--c-surface);
+}
+
+.chip.is-doing{
+  color:var(--c-ok);
+  border-color:rgba(47, 109, 85, 0.4);
+}
+
+.chip.is-await{
+  color:var(--c-primary);
+  border-color:rgba(149, 112, 31, 0.4);
+}
+
+.chip.is-ok{
+  color:var(--c-ok);
+  border-color:rgba(47, 109, 85, 0.4);
+}
+
+.chip.is-failed{
+  color:var(--c-danger);
+  border-color:rgba(162, 38, 31, 0.4);
+}
+
+/* 按钮语义层：镍黄铜实底主钮／纸面描边次钮／锈红破坏钮              */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-2);
+  font-size:var(--text-sm);
+  padding:var(--space-2) var(--space-4);
+  border-radius:var(--radius-plate);
+  border:1px solid var(--c-hairline);
+  background:var(--c-surface);
+  color:var(--c-ink);
+  cursor:pointer;
+  text-decoration:none;
+  transition:box-shadow var(--dur-1) var(--ease-soft), background-color var(--dur-1) var(--ease-soft), border-color var(--dur-1) var(--ease-soft);
+}
+
+.btn:hover{
+  background:#FBF6E8;
+  box-shadow:var(--shadow-plate);
+}
+
+.btn[disabled]:not([data-confirm="true"]),
+.btn.is-disabled{
+  opacity:0.45;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+
+.btn-primary{
+  background:var(--c-primary);
+  border-color:var(--c-primary);
+  color:var(--c-surface);
+}
+
+.btn-primary:hover{
+  background:var(--c-brass-deep);
+  border-color:var(--c-brass-deep);
+  box-shadow:var(--shadow-plate);
+}
+
+.btn-danger{
+  background:var(--c-surface);
+  border-color:rgba(162, 38, 31, 0.55);
+  color:var(--c-danger);
+}
+
+.btn-danger:hover{
+  background:rgba(162, 38, 31, 0.08);
+  box-shadow:var(--shadow-plate);
+}
+
+/* 语义 tab 行 */
+.tabs{
+  display:flex;
+  gap:var(--space-2);
+  border-bottom:1px solid var(--c-hairline);
+  padding-bottom:0;
+}
+
+.tabs button{
+  font-size:var(--text-sm);
+  color:var(--c-ink-2);
+  background:transparent;
+  border:none;
+  border-bottom:2px solid transparent;
+  padding:var(--space-2) var(--space-3);
+  cursor:pointer;
+  transition:color var(--dur-1) var(--ease-soft), border-color var(--dur-1) var(--ease-soft);
+}
+
+.tabs button:hover{
+  color:var(--c-ink);
+}
+
+.tabs button.active{
+  color:var(--c-ink);
+  border-bottom-color:var(--c-primary);
+}
+
+.tabs button[disabled]{
+  opacity:0.45;
+  cursor:not-allowed;
+}
+
+/* 表单件 */
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-1);
+}
+
+.field-label{
+  font-size:var(--text-xs);
+  color:var(--c-ink-2);
+}
+
+.input{
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-plate);
+  background:var(--c-surface);
+  padding:var(--space-2) var(--space-3);
+  color:var(--c-ink);
+}
+
+.input:focus-visible{
+  outline:2px solid var(--c-primary);
+  outline-offset:1px;
+}
+
+.input[disabled]{
+  opacity:0.5;
+}
+
+/* 顶部细条（离线/错误横幅） */
+.banner{
+  display:flex;
+  align-items:center;
+  gap:var(--space-2);
+  font-size:var(--text-xs);
+  padding:var(--space-2) var(--space-3);
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-plate);
+  margin-bottom:var(--space-3);
+}
+
+.banner.is-offline{
+  background:var(--c-plate);
+  color:var(--c-ink-2);
+}
+
+.banner.is-error{
+  background:rgba(162, 38, 31, 0.07);
+  border-color:rgba(162, 38, 31, 0.45);
+  color:var(--c-danger);
+}
+
+/* 错误文本 */
+.form-error{
+  font-size:var(--text-xs);
+  color:var(--c-danger);
+  margin:0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 测试锁定标记类（锻铁工坊遗留锚点：k-card/k-btn；布局中性，仅附着走时台语义） */
+/* ------------------------------------------------------------------ */
+
+.k-card{
+  background:var(--c-surface);
+  border:1px solid var(--c-hairline);
+  border-radius:var(--radius-plate);
+  box-shadow:var(--shadow-plate);
+}
+
+.k-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-2);
+  font-size:var(--text-sm);
+  padding:var(--space-2) var(--space-4);
+  border-radius:var(--radius-plate);
+  border:1px solid var(--c-hairline);
+  background:var(--c-surface);
+  color:var(--c-ink);
+  cursor:pointer;
+  text-decoration:none;
+}
+
+.k-btn[disabled]:not([data-confirm="true"]){
+  opacity:0.45;
+  cursor:not-allowed;
+}
+
+.k-btn.danger{
+  background:var(--c-surface);
+  border-color:rgba(162, 38, 31, 0.55);
+  color:var(--c-danger);
+}
+
+.k-btn.danger:hover{
+  background:rgba(162, 38, 31, 0.08);
+}
+
+.k-btn.primary{
+  background:var(--c-primary);
+  border-color:var(--c-primary);
+  color:var(--c-surface);
+}
+
+.k-btn.primary:hover{
+  background:var(--c-brass-deep);
+  border-color:var(--c-brass-deep);
+}
+
+/* reduced-motion：全部动效贴近 0ms，状态色与描边保留 */
+@media (prefers-reduced-motion: reduce){
   *,
   *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  *::after{
+    transition-duration:0.01ms !important;
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
   }
 }

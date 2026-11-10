@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// MatchPair（T-057 rule 1）：概念-解释配对游戏化——配对题转为选择 answer_index
+// MatchPair（T-057 rule 1）：概念-解释配对——配对题转为选择 answer_index
 // （左列=题集 stem，右列=题集 options 倒序展开，pairEntries 映射服务端判定键）。
 // 选中左列题面后点右列解释 → emit('answer',{qid, answer_index})，由父级发 POST answers。
+// 走时台化：双列对牌——左列概念签（选中=黄铜缘按下位），右列解释签（冷面）；
+// 配对反馈=中性「配对了/配错了」（零数值激励——rule 3）。
 import { ref } from "vue";
 import EmptyState from "../../components/common/EmptyState.vue";
 import { pairEntries, type GameQuestion } from "./match";
@@ -83,51 +85,68 @@ function chooseOpt(e: Event): void {
 .match-pair {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .hint {
   margin: 0;
   font-size: var(--text-xs);
-  color: var(--text-secondary);
+  color: var(--c-ink-2);
 }
+
 .cols {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
+
 .left,
 .right {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .left-btn,
 .right-btn {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--accent-strong);
-  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
-  color: var(--accent-strong);
-  border-radius: var(--radius-worn);
-  padding: 8px 10px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border-radius: var(--radius-plate);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
   font-size: var(--text-xs);
+  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
-.right-btn {
-  background: var(--surface-paper);
+
+.left-btn[aria-pressed="true"] {
+  border-color: var(--c-primary);
+  background: var(--c-plate);
 }
+
+.left-btn:hover,
+.right-btn:hover {
+  border-color: rgba(149, 112, 31, 0.55);
+  box-shadow: var(--shadow-plate);
+}
+
 .feedback {
   margin: 0;
   font-size: var(--text-xs);
+  font-family: var(--font-num);
 }
+
 .feedback.ok {
-  color: var(--accent-strong);
+  color: var(--c-ok);
 }
+
 .feedback.bad {
-  color: var(--rust);
+  color: var(--c-danger);
 }
 </style>

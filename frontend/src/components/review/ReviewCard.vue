@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// ReviewCard（T-075 规则 2；frontend §3.8）：LP title + due chip（逾期红标非焦虑词）+
+// ReviewCard（T-075 规则 2；frontend §3.8）：LP title + due chip（过期档红签非焦虑词）+
 // CTA 重新学（/learn/{lpId}，复用 learn/check 混合流在 learn 内）+ SelfReport 提交；
 // kept/decayed 判定结果由页级横幅展示（complete 后本项移出列表）。
+// 走时台化：卡面 k-card；due 签条=chip 语义（late 档用锈红 tokens 值）；
+// 档位读数（iv）mono tabular。
 import { RouterLink } from "vue-router";
 import SelfReport from "./SelfReport.vue";
 import { dueLabel, isOverdue, type ReviewItem } from "../../services/review";
@@ -25,10 +27,10 @@ function overdue(): boolean {
       <span class="due-chip" :class="overdue() ? 'late' : 'ontime'" data-testid="due-chip">
         {{ overdue() ? "待复习" : "今日" }} · {{ dueLabel(item.due_at) }}
       </span>
-      <span class="iv muted">{{ item.baseline_interval }}</span>
+      <span class="iv muted mono">{{ item.baseline_interval }}</span>
     </div>
     <div class="actions">
-      <RouterLink class="relearn k-btn secondary" :to="`/learn/${item.lp.lp_id}`" data-testid="relearn-link">
+      <RouterLink class="relearn k-btn" :to="`/learn/${item.lp.lp_id}`" data-testid="relearn-link">
         重新学
       </RouterLink>
       <SelfReport
@@ -45,40 +47,44 @@ function overdue(): boolean {
 .review-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 .head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .title {
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   flex: 1;
 }
 .due-chip {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
-  border-radius: var(--radius-worn);
-  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  line-height: 1.8;
   white-space: nowrap;
 }
 .due-chip.late {
-  /* 逾期红标（AC-014-2；用「待复习」非「落后/超期」焦虑词） */
-  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
-  color: var(--rust);
-  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
+  /* 过期档红签（AC-014-2；用「待复习」，焦虑词不入字面量） */
+  background: rgba(162, 38, 31, 0.07);
+  color: var(--c-danger);
+  border: 1px solid rgba(162, 38, 31, 0.45);
 }
 .due-chip.ontime {
-  background: var(--surface);
-  color: var(--text-secondary);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  border: 1px solid var(--c-hairline);
 }
 .actions {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .relearn {
   align-self: flex-start;
@@ -86,8 +92,11 @@ function overdue(): boolean {
 .grow {
   align-self: stretch;
 }
+.iv {
+  font-variant-numeric: tabular-nums;
+}
 .muted {
-  color: var(--text-faint);
   font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
 </style>

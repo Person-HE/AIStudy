@@ -1,9 +1,11 @@
 <script setup lang="ts">
-// SSEChat（T-045 规则 1；frontend-design §4）：诊断/答疑/检对话共用壳。
+// SSEChat（T-045 规则 1）：诊断/答疑/检对话共用壳。
 // 职责（视图+环内交互）：消息流渲染（token 增量=streaming 尾气泡+闪烁光标）、
-// error 事件内嵌卡片（InlineError+重试；OUT_OF_KB_SCOPE 帧顶层 suggestions 列表）、
+// error 事件内嵌卡片（重试；OUT_OF_KB_SCOPE 帧顶层 suggestions 列表）、
 // 发送中禁用输入。流生命周期由父级流服务驱动（Diagnose/qa/check 各自组装）；
 // 断线重连 Last-Event-ID：父级重开时回传 handle.lastEventId（sse.ts 已承载请求头）。
+// 走时台化：对话=报时问答单——气泡即报时签（surface 冷面 + hairline），光标 blink 由 ChatBubble 承担；
+// 输入区=发问孔位（input + 主钮），error 卡=检修单（banner.is-error 语义，历史不截断）。
 import { ref } from "vue";
 import ChatBubble from "../diagnosis/ChatBubble.vue";
 import { ERROR_CODES } from "../../services/errors";
@@ -54,19 +56,20 @@ function send(): void {
       />
     </div>
 
-    <!-- InlineError：不截断历史（贴在流下方）；越范围附建议库列表（AC-008-2） -->
-    <div v-if="props.error" class="inline-error" role="alert">
+    <!-- 检修单：不截断历史（贴在流下方）；越范围附建议库列表（AC-008-2） -->
+    <div v-if="props.error" class="inline-error banner is-error">
       <p class="err-text">
         {{ props.error.message || ERROR_CODES[props.error.code] || "出错了，请重试" }}
       </p>
       <ul v-if="props.error.suggestions?.length" class="suggestions">
         <li v-for="s in props.error.suggestions" :key="s.kb_id">{{ s.name }}</li>
       </ul>
-      <button class="cta retry" type="button" @click="emit('retry')">重试</button>
+      <button class="btn retry-btn" type="button" @click="emit('retry')">重试</button>
     </div>
 
     <div class="chat-input">
       <input
+        class="input"
         type="text"
         :placeholder="props.inputPlaceholder ?? '输入你的问题…'"
         :disabled="props.sending || props.disabled"
@@ -76,7 +79,7 @@ function send(): void {
         @keydown.enter.prevent="send"
       />
       <button
-        class="cta send"
+        class="btn btn-primary send-btn"
         type="button"
         :disabled="props.sending || props.disabled"
         @click="send"
@@ -88,72 +91,48 @@ function send(): void {
 </template>
 
 <style scoped>
+.ssechat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 0;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
-.messages :deep(.cursor) {
-  animation: ssechat-blink 1s step-end infinite; /* 规则 1 光标闪烁（仅光标，内容区无动效） */
-}
-@keyframes ssechat-blink {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
+
 .inline-error {
-  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
-  color: var(--rust);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  font-size: var(--text-xs);
+  align-items: flex-start;
 }
+
 .err-text {
-  margin: 0 0 4px;
+  margin: 0;
 }
+
 .suggestions {
-  margin: 0 0 8px;
-  padding-left: 18px;
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: 20px;
   font-size: var(--text-xs);
 }
-.cta.retry {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 4px 12px;
-  cursor: pointer;
+
+.retry-btn {
+  padding: var(--space-1) var(--space-3);
 }
+
 .chat-input {
   display: flex;
-  gap: 8px;
-  padding-top: 4px;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
 }
-.chat-input input {
+
+.chat-input .input {
   flex: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  padding: 8px 10px;
-  font-size: var(--text-sm);
 }
+
 .chat-input input:disabled {
-  background: var(--surface);
-}
-.cta.send {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 8px 16px;
-  cursor: pointer;
-}
-.cta.send:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  opacity: 0.5;
 }
 </style>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// QuizFruit（T-057 rule 1）：选项=摘果子；题面=题集 stem，果子=题集 options。
+// QuizFruit（T-057 rule 1）：选项=摘果签；题面=题集 stem，果签=题集 options。
 // 选中即通过 emit('answer') 交给父级（GameMode→check flow→POST answers {qid, answer_index}），
-// 组件自身不发网；对错反馈 reads answers prop（即时 300ms 级 chip，无积分货币——rule 3）。
+// 组件自身不发网；对错反馈 reads answers prop（即时中性签条，零数值激励——rule 3）。
+// 走时台化：果签=黄铜描边小签（按下内旋一笔），题面=刻字题头。
 import { computed } from "vue";
 import EmptyState from "../../components/common/EmptyState.vue";
 
@@ -71,48 +72,68 @@ function pickByAttrs(e: Event): void {
 .fruit-questions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .q-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-hairline);
 }
+
 .stem {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
 }
+
 .fruits {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .fruit {
-  border: 1px solid var(--accent-strong);
-  color: var(--accent-strong);
-  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
-  border-radius: var(--radius-full);
-  padding: 6px 14px;
+  border: 1px solid rgba(149, 112, 31, 0.55);
+  color: var(--c-brass-deep);
+  background: var(--c-surface);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-4);
   cursor: pointer;
   font-size: var(--text-xs);
+  transition: box-shadow var(--dur-1) var(--ease-soft), transform var(--dur-2) var(--ease-press);
 }
+
+.fruit:hover {
+  box-shadow: var(--shadow-plate);
+}
+
 .fruit:active {
   transform: scale(0.97);
-  transition: transform 0.3s; /* 按压反馈 300ms 级（rule 3；交互反馈非内容动效） */
 }
+
+.fruit[aria-pressed="true"] {
+  background: var(--c-plate);
+}
+
 .feedback {
   font-size: var(--text-xs);
+  font-family: var(--font-num);
 }
+
 .feedback.ok {
-  color: var(--accent-strong);
+  color: var(--c-ok);
 }
+
 .feedback.bad {
-  color: var(--rust);
+  color: var(--c-danger);
 }
 </style>

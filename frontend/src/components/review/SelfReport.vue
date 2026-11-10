@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // SelfReport（T-075 规则 2）：自评输入（≤500）+ 提交——契约体 self_report 文本，判定在后端 AI。
+// 走时台化：输入件沿用 tokens .input（纸面 hairline 边），计数 mono tabular，主钮 .k-btn.primary。
 import { ref, computed } from "vue";
 
 const props = defineProps<{ busy?: boolean; disabled?: boolean; maxLength?: number }>();
@@ -19,7 +20,7 @@ function send() {
   <div class="self-report">
     <textarea
       v-model="text"
-      class="self-input"
+      class="self-input input"
       :maxlength="MAX"
       rows="3"
       placeholder="说说这次复习你记住了多少（≤500 字）"
@@ -27,7 +28,7 @@ function send() {
       data-testid="self-report-input"
     ></textarea>
     <div class="row">
-      <span class="muted">{{ text.length }}/{{ MAX }}</span>
+      <span class="muted mono">{{ text.length }}/{{ MAX }}</span>
       <button
         type="button"
         class="submit k-btn primary"
@@ -45,23 +46,22 @@ function send() {
 .self-report {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .self-input {
   resize: vertical;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  padding: 8px;
-  font: inherit;
+  width: 100%;
+  display: block;
+  line-height: 1.6;
 }
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .muted {
-  color: var(--text-faint);
   font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
 </style>

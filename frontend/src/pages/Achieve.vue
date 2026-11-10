@@ -67,20 +67,23 @@ onMounted(() => {
 .achieve-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 8px 0 40px;
+  padding: var(--space-2) 0 var(--space-8);
 }
 .page-head {
-  margin: 8px 0 12px;
+  margin: var(--space-2) 0 var(--space-3);
 }
 .page-head h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 .role-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-6);
 }
 .radar {
   flex: 1;
@@ -93,18 +96,18 @@ onMounted(() => {
 }
 .radar-grid {
   fill: none;
-  stroke: var(--color-border);
+  stroke: var(--c-hairline);
 }
 .radar-fill {
-  fill: color-mix(in oklch, var(--accent) 25%, transparent);
-  stroke: var(--accent-strong);
+  fill: rgba(149, 112, 31, 0.25);
+  stroke: var(--c-primary);
 }
 .radar-label {
-  fill: var(--text-faint);
+  fill: var(--c-mark);
   font-size: 8px;
 }
 .radar-sub {
-  fill: var(--text-faint);
+  fill: var(--c-ink-2);
   font-size: 7px;
 }
 </style>

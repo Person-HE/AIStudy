@@ -24,26 +24,37 @@ const title = computed(() => (route.meta.title as string) ?? "建设中");
 <style scoped>
 .placeholder {
   max-width: 720px;
-  margin: 24px auto;
+  margin: var(--space-6) auto;
+  padding: var(--space-6);
+}
+.placeholder h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.4;
 }
 .hint {
-  color: var(--text-faint);
+  color: var(--c-ink-2);
+  font-size: var(--text-xs);
+  margin: var(--space-2) 0 0;
 }
 .nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 .nav-link {
-  color: var(--anneal);
+  color: var(--c-ink-2);
   text-decoration: none;
-  border: 1px solid var(--anneal);
-  border-radius: var(--radius-sm);
-  padding: 4px 10px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-3);
+  font-family: var(--font-num);
+  font-size: var(--text-xs);
+  line-height: 2;
 }
 .nav-link:hover {
-  background: var(--anneal);
-  color: var(--whiteheat);
+  color: var(--c-primary);
+  border-color: rgba(149, 112, 31, 0.4);
 }
 </style>

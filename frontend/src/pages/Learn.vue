@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 学习页 /learn/:lpId（T-046；frontend-design §3.5、frontend §2、interaction-spec §5；**非 /lesson/{lpId}**）。
-// 布局：顶部=小点标题+估时+状态 chip｜主区=媒体卡（video/animation）+四模式课件｜
-// 右侧栏=AI 答疑面板（SSEChat 组装）｜底栏=LearnDoneBar（COMP-03 蓄力提交）。
+// 布局：顶部=小点标题+估时读数+状态签条｜主区=影像画卡×2+四模式静场课件｜
+// 右侧栏=AI 答疑面板（SSEChat 组装）｜底栏=LearnDoneBar（COMP-03 落锤提交）。
 // 状态机在 services/learn.ts（逻辑/视图分离，diagnosis/plans 同口径）。
 // UX-001（已批准案单）：无 lpId 且无续学位 → EmptyState 三合一（标题+说明+「去计划」主钮），
-// 不再整页空白（rules 六则之六）。
+// 不再整页空白（rules 六则之六）。整页按「静场课程板」呈现：正文区零装饰、状态改由字面量签条表达。
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SSEChat from "../components/common/SSEChat.vue";
@@ -35,12 +35,20 @@ onMounted(async () => {
   if (Number.isFinite(lpId) && lpId > 0) {
     await flow.enter(lpId);
   } else {
-    // 无 ：lpId（恢复位）：localStorage last_lp_id → 有则续学，无则空态
+    // 无 lpId（恢复位）：localStorage last_lp_id → 有则续学，无则空态
     const last = localStorage.getItem("last_lp_id");
     if (last && Number.isFinite(Number(last)) && Number(last) > 0) {
       await flow.enter(Number(last));
     }
   }
+});
+
+// 状态签条档位（纯展示换皮：字面量 → chip 变体；文案仍以后端字面量为真源）
+const lpChip = computed(() => {
+  const s = state.lesson?.lp.status ?? "";
+  if (s === "学习中") return "chip is-doing";
+  if (s === "待检" || s === "需复习") return "chip is-await";
+  return "chip";
 });
 
 async function onDone() {
@@ -67,7 +75,7 @@ onBeforeUnmount(() => flow.closeQA());
     <!-- UX-001：未选点位（无 lpId 且无续学位且不在加载/错误/课件态）→ 三合一空态 -->
     <EmptyState
       v-if="!hasLp && !state.loading && !state.lesson && !state.lessonError"
-      title="这炉还没点火"
+      title="这摆还没上弦"
       hint="先做一次水平诊断，或从今日计划里挑一个点位开始"
       data-testid="learn-empty"
     >
@@ -81,16 +89,16 @@ onBeforeUnmount(() => flow.closeQA());
         status="running"
       />
 
-      <div v-else-if="state.lessonError" class="err" role="alert">
+      <div v-else-if="state.lessonError" class="err banner is-error" role="alert">
         {{ state.lessonError }}
       </div>
 
       <template v-else-if="state.lesson">
-        <!-- 顶部：小点标题+估时+状态 chip -->
+        <!-- 顶部：小点标题 + 状态签条 + 估时读数 -->
         <header class="head k-card">
-          <h2 class="title">{{ state.lesson.lp.title }}</h2>
-          <span class="chip">{{ state.lesson.lp.status }}</span>
-          <span class="est">{{ state.lesson.lp.est_minutes }}min 估时</span>
+          <h2 class="title block-title">{{ state.lesson.lp.title }}</h2>
+          <span :class="lpChip">{{ state.lesson.lp.status }}</span>
+          <span class="est read">{{ state.lesson.lp.est_minutes }}min 估时</span>
         </header>
 
         <div class="body">
@@ -108,13 +116,13 @@ onBeforeUnmount(() => flow.closeQA());
             <!-- 原文区：pending → 占位（轮询由流层承接）；ready → 四模式；failed → 重试 -->
             <template v-if="state.lesson.text.status === 'pending'">
               <AsyncPlaceholder variant="text" status="pending" />
-              <button class="k-btn secondary retry-text" :disabled="session.offline" @click="flow.retryText">
+              <button class="k-btn retry-text" :disabled="session.offline" @click="flow.retryText">
                 原文迟迟未好? 重新生成
               </button>
             </template>
-            <div v-else-if="state.lesson.text.status === 'failed'" class="text-failed">
+            <div v-else-if="state.lesson.text.status === 'failed'" class="text-failed banner is-error">
               <p>原文生成失败，可重试；不影响其他学习</p>
-              <button class="k-btn secondary" :disabled="session.offline" @click="flow.retryText">重试</button>
+              <button class="k-btn" :disabled="session.offline" @click="flow.retryText">重试</button>
             </div>
             <ContentBlock
               v-else-if="state.lesson.text.status === 'ready'"
@@ -126,7 +134,7 @@ onBeforeUnmount(() => flow.closeQA());
 
           <!-- 右侧栏：AI 答疑面板（SSEChat 组装） -->
           <aside class="qa-col">
-            <button class="k-btn secondary qa-toggle" :disabled="session.offline" @click="flow.toggleQA()">
+            <button class="k-btn qa-toggle" :disabled="session.offline" @click="flow.toggleQA()">
               {{ state.qaOpen ? "收起答疑" : "有疑问" }}
             </button>
             <div v-if="state.qaOpen" class="qa-panel k-card">
@@ -163,11 +171,11 @@ onBeforeUnmount(() => flow.closeQA());
       <!-- 无 lpId 但 last_lp_id 存在而 enter 失败/无 lesson：错误条兜底（不再裸白屏） -->
       <div
         v-else-if="!state.loading"
-        class="err"
+        class="err banner is-error err-row"
         role="alert"
       >
         <span>课件没能载入，稍后再试</span>
-        <RouterLink class="k-btn secondary" to="/plan">去计划</RouterLink>
+        <RouterLink class="k-btn" to="/plan">去计划</RouterLink>
       </div>
     </template>
   </div>
@@ -177,90 +185,91 @@ onBeforeUnmount(() => flow.closeQA());
 .learn-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
+
+/* 顶部铭牌：标题 + 状态签条 + 估时读数 */
 .head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
+
 .title {
-  margin: 0;
-  font-size: 18px;
+  margin-right: var(--space-1);
 }
-.chip {
-  background: color-mix(in oklch, var(--accent) 14%, var(--surface-paper));
-  color: var(--accent-strong);
-  border-radius: var(--radius-worn);
-  padding: 2px 10px;
-  font-size: 12px;
-}
+
 .est {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
+
+/* 两列工位：静场课程板 + 答疑栏 */
 .body {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
+
 .main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
+  /* 静场 课程板：正文区不做 hover 装饰扩张，状态由字面量签条与刻线表达 */
 }
-.main :deep(.media-card),
-.main :deep(.content) {
-  background: var(--surface-paper);
-}
-.text-failed {
-  padding: 12px;
-  background: color-mix(in oklch, var(--ember-deep) 8%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--ember-deep) 35%, var(--surface-paper));
-  border-radius: var(--radius-worn);
-  font-size: 13px;
-  color: var(--ember-deep);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.text-failed p {
-  margin: 0;
-}
+
 .retry-text {
   align-self: flex-start;
 }
+
+.text-failed {
+  align-items: center;
+}
+
+.text-failed p {
+  margin: 0;
+}
+
 .qa-col {
   width: 300px;
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .qa-panel {
-  padding: 12px;
-}
-.qa-off {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--ember-deep);
-}
-.err {
-  padding: 12px;
-  background: color-mix(in oklch, var(--rust) 7%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--rust) 45%, var(--surface-paper));
-  color: var(--rust);
-  border-radius: var(--radius-worn);
+  padding: var(--space-3);
   display: flex;
-  gap: 10px;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.qa-off {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--c-hairline);
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
+}
+
+.err {
+  /* banner.is-error 提供门色；此处只调首行内距对位 */
+  margin-bottom: 0;
+}
+
+.err-row {
   justify-content: space-between;
 }
+
+/* ≤768 单列自适应 */
 @media (max-width: 768px) {
   .body {
     flex-direction: column;
   }
+
   .qa-col {
     width: 100%;
   }

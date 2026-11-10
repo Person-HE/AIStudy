@@ -102,60 +102,95 @@ onMounted(() => {
 .review-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 8px 0 40px;
+  padding: var(--space-2) 0 var(--space-8);
 }
 .page-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin: 8px 0 12px;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
 }
 .page-head h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 .today-count {
-  margin: 4px 0 0;
-  color: var(--text-faint);
+  margin: var(--space-1) 0 0;
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
 .today-count b {
-  color: var(--accent-strong);
-  font-size: 22px;
+  color: var(--c-primary);
+  font-size: var(--text-lg);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
 }
 .due-tabs {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--c-hairline);
   margin-bottom: var(--space-3);
 }
+.due-tabs button {
+  font-size: var(--text-sm);
+  color: var(--c-ink-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.due-tabs button:hover {
+  color: var(--c-ink);
+}
+.due-tabs button.active {
+  color: var(--c-ink);
+  border-bottom-color: var(--c-primary);
+}
 .result-banner {
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.result-banner.kept {
+  border-color: rgba(47, 109, 85, 0.45);
+}
+.result-banner.decayed {
+  border-color: rgba(162, 38, 31, 0.45);
 }
 .result-banner p {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
 }
 .result-banner .verdict {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--c-ink);
 }
 .relearn {
-  color: var(--anneal);
+  color: var(--c-primary);
   font-size: var(--text-xs);
   text-decoration: none;
+  align-self: flex-start;
+}
+.relearn:hover {
+  text-decoration: underline;
 }
 .muted {
-  color: var(--text-faint);
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
 .fail {
-  color: var(--rust);
+  color: var(--c-danger);
 }
 .cta {
   margin-top: var(--space-2);
 }
 .loading {
   text-align: center;
-  padding: 12px 0;
+  padding: var(--space-3) 0;
 }
 </style>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // ContentBlock（T-046 规则 1；frontend-design §3.5）：四模式课件渲染——
 // title 大字 / overview / points×（heading+body+formula(code 块)+example）/ summary。
-// 知识区视觉：白底 .k-card、无装饰动效（红线：内容区禁游戏化动效）；
+// 走时台化：课件=刻度与铭牌的静板——墨字 1.7 行距、formula 落 plate 底 code 位、
+// example=黄铜左缘注签；知识区白底、零装饰（红线：内容区禁装饰呈现）；
 // 非四模式 JSON（纯文本历史数据）回退 plain 段落。
 import type { LessonContent } from "../../services/learn";
 
@@ -17,7 +18,7 @@ const hasModes = props.content !== null && props.content.points.length > 0;
 <template>
   <div v-if="props.status === 'ready'" class="content k-card">
     <template v-if="hasModes && props.content">
-      <h3 class="mode-title">{{ props.content.title }}</h3>
+      <h3 class="mode-title block-title">{{ props.content.title }}</h3>
       <p class="overview">{{ props.content.overview }}</p>
       <section v-for="(p, i) in props.content.points" :key="i" class="point">
         <h4 class="point-heading">{{ `${i + 1}. ${p.heading}` }}</h4>
@@ -34,15 +35,16 @@ const hasModes = props.content !== null && props.content.points.length > 0;
 
 <style scoped>
 .content {
-  padding: 16px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
+
 .mode-title {
   margin: 0;
-  font-size: 20px;
 }
+
 .overview,
 .point-body,
 .plain,
@@ -50,33 +52,41 @@ const hasModes = props.content !== null && props.content.points.length > 0;
   margin: 0;
   line-height: 1.7;
   white-space: pre-wrap;
+  color: var(--c-ink);
+  font-size: var(--text-sm);
 }
+
 .point-heading,
 .summary-heading {
-  margin: 8px 0 0;
-  font-size: 15px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
 }
+
 .formula {
-  margin: 4px 0 0;
-  padding: 10px;
-  background: var(--surface);
-  border-radius: var(--radius-worn);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  background: var(--c-plate);
+  border: 1px solid var(--c-hairline);
   overflow-x: auto;
 }
+
 .formula code {
-  font-feat: monospace;
-  font-family: Consolas, Menlo, monospace;
-  font-size: 13px;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  color: var(--c-ink);
 }
+
 .example {
-  margin: 4px 0 0;
-  padding: 8px 12px;
-  background: var(--surface);
-  border-left: 3px solid var(--accent-strong);
-  color: var(--text-secondary);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-plate);
+  border-left: 3px solid var(--c-primary);
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
+
 .plain {
-  font-size: 15px;
+  font-size: var(--text-sm);
 }
 </style>

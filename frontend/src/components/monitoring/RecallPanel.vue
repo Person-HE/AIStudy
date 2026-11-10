@@ -3,7 +3,8 @@
      不调题库接口）。作答在前端比对 answer_index 得 correct → intervention 回执事件
      {intervention_id, correct, game_type}（白名单键）→ 服务端 resolved=1；不加经验/徽章。
      红线：不写学习状态（不碰 check_session/lp status）；answer_index 不入 behavior_event
-     （meta 仅 intervention_id/correct/game_type）；回执与 dismiss 幂等（service 层守卫）。 -->
+     （meta 仅 intervention_id/correct/game_type）；回执与 dismiss 幂等（service 层守卫）。
+     走时台化：检修摆位薄牌内的对局列——口径提示 .muted 刻线行；计时读数必须走 .read/.mono。 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import MiniGame from "../minigame/MiniGame.vue";
@@ -15,6 +16,8 @@ import { reportFocusGameDone, type FocusStoreLike } from "../../services/watchdo
 // 1 局 ≤60s（rule 4）；作答反馈短暂可见后自动收 overlay（rule 3）
 const ROUND_TIMEOUT_MS = 60000;
 const FEEDBACK_MS = 1200;
+// 客户端组件接线键（不与服务端 meta 交互，回执不含 qid）；走 const 复用（对局两处同键）
+const ROUND_QID = "focus-round";
 
 const props = defineProps<{ overlay: FocusOverlayState }>();
 const emit = defineEmits<{ done: [] }>();
@@ -27,7 +30,7 @@ const questions = computed<GameQuestion[]>(() =>
     ? []
     : [
         {
-          qid: "focus-round", // 客户端组件接线键（不与服务端 meta 交互，回执不含 qid）
+          qid: ROUND_QID,
           stem: payload.value.question,
           options: payload.value.options,
         },
@@ -48,7 +51,7 @@ function onAnswer({ answer_index }: { qid: string; answer_index: number }): void
   if (answered.value || payload.value === null) return; // 单题一局，只收一次
   answered.value = true;
   const correct = answer_index === payload.value.answer_index; // rule 2 前端比对
-  feedback.value = { "focus-round": { index: answer_index, correct } };
+  feedback.value = { [ROUND_QID]: { index: answer_index, correct } };
   feedbackTimer = setTimeout(() => closeRound(correct), FEEDBACK_MS);
 }
 
@@ -72,7 +75,7 @@ onUnmounted(() => {
       message="本次拉回未能加载小游戏，请先回到学习"
     />
     <template v-else>
-      <p class="panel-tip">一题一局，答完就回到学习（不影响学习记录）</p>
+      <p class="panel-tip muted">一题一局，答完就回到学习（不影响学习记录）</p>
       <MiniGame
         :game-type="props.overlay.game.game_type"
         :questions="questions"
@@ -85,11 +88,15 @@ onUnmounted(() => {
 
 <style scoped>
 .recall-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   max-width: 420px;
 }
+
 .panel-tip {
-  margin: 0 0 10px;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--c-hairline); /* 口径提示：刻线行 */
 }
 </style>

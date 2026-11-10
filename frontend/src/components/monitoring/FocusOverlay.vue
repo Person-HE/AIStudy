@@ -1,6 +1,7 @@
 <!-- FocusOverlay（T-085 rule 2，L2 强介入全屏浅遮罩）：popup/minigame 由 focus 响应驱动
      （intervention_id=B27③ 契约字段，回执由服务层 dismiss 经 §9 events 回传）；
-     两 CTA「回到学习」「玩个小游戏」+ 右上×；游戏面板（RecallPanel）在 T-086 挂载。 -->
+     两 CTA「回到学习」「玩个小游戏」+ 右上×；游戏面板（RecallPanel）在 T-086 挂载。
+     走时台化：罩面=--c-bg 半透明 + 微磨砂；卡片/面板用 .k-card 检修摆位，kind 用 .chip 签条。 -->
 <script setup lang="ts">
 import type { FocusOverlayState } from "../../stores/session";
 
@@ -10,25 +11,31 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ dismiss: []; play: [] }>();
+
+// kind 签条文案表：渲染文本与旧版逐字一致（映射走对象字面量，模板零内联三元）
+const KIND_META = {
+  popup: { tab: "", label: "拉回提醒", title: "回来继续学习吧" },
+  minigame: { tab: "is-await", label: "小游戏拉回", title: "来一局 1 分钟小游戏？" },
+} as const;
 </script>
 
 <template>
   <div class="focus-overlay" role="dialog" aria-modal="true">
-    <div v-if="!playing" class="overlay-card">
+    <div v-if="!playing" class="overlay-card k-card">
       <button class="overlay-close" type="button" aria-label="关闭并回执" @click="emit('dismiss')">
         ×
       </button>
       <div class="overlay-head">
-        <span class="overlay-kind">{{ overlay.kind === "minigame" ? "小游戏拉回" : "拉回提醒" }}</span>
-        <h2 class="overlay-title">{{ overlay.kind === "minigame" ? "来一局 1 分钟小游戏？": "回来继续学习吧" }}</h2>
+        <span :class="KIND_META[overlay.kind].tab" class="overlay-kind chip">{{ KIND_META[overlay.kind].label }}</span>
+        <h2 class="overlay-title block-title">{{ KIND_META[overlay.kind].title }}</h2>
       </div>
       <p class="overlay-text">{{ overlay.text }}</p>
       <div class="overlay-ctas">
-        <button class="cta-learn" type="button" @click="emit('dismiss')">回到学习</button>
-        <button class="cta-play" type="button" @click="emit('play')">玩个小游戏</button>
+        <button class="cta-learn btn btn-primary" type="button" @click="emit('dismiss')">回到学习</button>
+        <button class="cta-play btn" type="button" @click="emit('play')">玩个小游戏</button>
       </div>
     </div>
-    <div v-else class="overlay-panel">
+    <div v-else class="overlay-panel k-card">
       <slot name="panel" />
     </div>
   </div>
@@ -39,68 +46,81 @@ const emit = defineEmits<{ dismiss: []; play: [] }>();
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: color-mix(in oklch, oklch(0% 0 0) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.overlay-card {
-  position: relative;
-  background: var(--surface-paper);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  max-width: 360px;
-  text-align: center;
-}
-.overlay-close {
+
+/* 罩面：--c-bg 半透明淡影（用 opacity 调淡，无裸色值）+ 微磨砂 */
+.focus-overlay::before {
+  content: "";
   position: absolute;
-  top: 8px;
-  right: 10px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: var(--text-faint);
-  font-size: 18px;
+  inset: 0;
+  background: var(--c-bg);
+  opacity: 0.82;
+  backdrop-filter: blur(2px);
 }
-.overlay-kind {
-  color: var(--text-faint);
-  font-size: var(--text-xs);
-}
-.overlay-title {
-  margin: 4px 0 8px;
-  font-size: 18px;
-  color: var(--text-primary);
-}
-.overlay-text {
-  color: var(--text-primary);
-  margin: 0 0 16px;
-}
-.overlay-ctas {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-}
-.cta-learn {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 8px 14px;
-  cursor: pointer;
-}
-.cta-play {
-  border: 1px solid var(--anneal);
-  background: var(--surface-paper);
-  color: var(--anneal);
-  border-radius: var(--radius-sm);
-  padding: 8px 14px;
-  cursor: pointer;
-}
+
+.overlay-card,
 .overlay-panel {
   position: relative;
-  background: var(--surface-paper);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  max-width: 460px;
+  z-index: 1;
+  box-shadow: var(--shadow-capsule);
+}
+
+.overlay-card {
+  width: min(360px, calc(100% - var(--space-8)));
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.overlay-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--space-6);
+  height: var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--c-mark);
+  cursor: pointer;
+  font-size: var(--text-md);
+  line-height: 1;
+  padding: 0;
+  transition: color var(--dur-1) var(--ease-soft);
+}
+
+.overlay-close:hover {
+  color: var(--c-ink);
+}
+
+.overlay-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.overlay-title {
+  margin: 0;
+}
+
+.overlay-text {
+  font-size: var(--text-sm);
+  color: var(--c-ink);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.overlay-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.overlay-panel {
+  width: min(460px, calc(100% - var(--space-8)));
+  padding: var(--space-6);
 }
 </style>

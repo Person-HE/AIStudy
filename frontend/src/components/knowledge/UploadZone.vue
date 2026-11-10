@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // 上传区组件（T-035 规则 2；frontend-design §3.4）：三源 tab——PDF 拖拽/笔记/链接。
 // 本地预检：仅 .pdf + ≤20MB（AC-006-2 提前提示），离线时上传按钮禁用（验收 3）。
+// 走时台化：三签tab（tabs 语义）+ 放置场（hairline 虚线刻缘、拖入黄铜标注），
+// 笔记/链接走 field/input 刻线表单；上传走黄铜主钮。
 import { computed, ref } from "vue";
 import { MAX_PDF_BYTES } from "../../services/kbs";
 import { ERROR_CODES } from "../../services/errors";
@@ -86,7 +88,7 @@ function submit() {
 
 <template>
   <div class="upload-zone k-card" v-bind="{ 'aria-disabled': !online }">
-    <div class="tabs k-tabs" role="tablist">
+    <div class="tabs" role="tablist">
       <button type="button" :class="{ active: tab === 'pdf' }" @click="tab = 'pdf'">上传 PDF</button>
       <button type="button" :class="{ active: tab === 'note' }" @click="tab = 'note'">粘贴笔记</button>
       <button type="button" :class="{ active: tab === 'link' }" @click="tab = 'link'">贴链接</button>
@@ -116,6 +118,7 @@ function submit() {
     <div v-else-if="tab === 'note'">
       <textarea
         v-model="noteText"
+        class="input note-input"
         name="note-content"
         placeholder="粘贴学习笔记，立即入库"
         :disabled="!canSubmit"
@@ -124,6 +127,7 @@ function submit() {
     <div v-else>
       <input
         v-model="linkUrl"
+        class="input link-input"
         type="text"
         name="link-url"
         placeholder="https://…"
@@ -133,7 +137,7 @@ function submit() {
     </div>
 
     <p v-if="localError" class="upload-error" role="alert">{{ localError }}</p>
-    <button v-if="tab !== 'pdf'" type="button" class="k-btn primary" :disabled="!canSubmit" @click="submit">
+    <button v-if="tab !== 'pdf'" type="button" class="btn btn-primary k-btn primary" :disabled="!canSubmit" @click="submit">
       {{ uploading ? "上传中…" : "上传" }}
     </button>
   </div>
@@ -143,73 +147,69 @@ function submit() {
 .upload-zone {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  position: relative;
 }
+
 .tabs {
-  margin-bottom: 2px;
+  margin-bottom: var(--space-1);
 }
+
 .dropzone {
-  /* 放置目标：1px 铁温虚线边界 + 落点高亮（拖放可供性） */
+  /* 放置场：hairline 虚线刻缘 + 拖入黄铜描边（拖放可供性；hover 非唯一反馈） */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 20px 12px;
-  border: 1px dashed var(--accent-strong);
-  border-radius: var(--radius-worn);
-  background: var(--surface);
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  border: 1px dashed var(--c-hairline);
+  border-radius: var(--radius-plate);
+  background: var(--c-surface);
   cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
+
 .dropzone:hover,
 .dropzone.dragover {
-  background: color-mix(in oklch, var(--accent) 8%, var(--surface));
-  border-style: solid;
+  border-color: rgba(149, 112, 31, 0.55);
+  box-shadow: var(--shadow-plate);
 }
+
 .dropzone.disabled {
-  border-color: var(--color-border);
-  background: var(--bg-base);
+  border-color: var(--c-hairline);
+  background: var(--c-plate);
   cursor: not-allowed;
 }
+
 .dz-mark {
-  font-size: 20px;
-  color: var(--accent-strong);
+  font-size: var(--text-lg);
+  color: var(--c-primary);
   line-height: 1;
 }
+
 .dz-text {
-  font-size: 13px;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--c-ink-2);
 }
+
 .dz-input {
-  /* file input 藏进放置区（label 承担点击目标），保留键盘可达 */
+  /* file input 藏进放置场（label 承担点击目标），保留键盘可达 */
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-.upload-zone {
-  position: relative;
-}
-.muted {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.upload-zone textarea,
-.upload-zone input[name="link-url"] {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  padding: 8px 10px;
-  font: inherit;
+
+.note-input,
+.link-input {
   resize: vertical;
-  background: var(--surface-paper);
-  color: var(--text-primary);
 }
+
 .upload-error {
-  color: var(--rust);
-  font-size: 13px;
+  color: var(--c-danger);
+  font-size: var(--text-xs);
   margin: 0;
 }
 </style>

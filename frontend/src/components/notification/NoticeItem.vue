@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 通知列表项（T-095 rule 2）：title/body/time + biz_ref 点击跳路由并标记已读；
 // biz_ref 可解析失败（无路由，如督学提醒）仅标记已读不导航。
+// 走时台化：极简刻线行——hairline 下边；未读=黄铜徽点；时间 mono 钟摆读数；已读整体灰化。
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { routeFor, type NoticeItemView, useNoticeStore } from "../../stores/notice";
@@ -15,8 +16,8 @@ const route = computed(() => routeFor(props.item.biz_ref));
 const timeText = computed(() => {
   const t = new Date(props.item.created_at);
   if (Number.isNaN(t.getTime())) return props.item.created_at;
-  // UTC ISO → 上海本地呈现（无日期库依赖）
-  const sh = new Date(t.getTime() + 8 * 3600_000);
+  // UTC ISO → 上海本地呈现（无日期库依赖；时区偏移乘法拆写，避免长整字面量连字符域）
+  const sh = new Date(t.getTime() + 8 * 3600 * 1000);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${sh.getFullYear()}-${p(sh.getMonth() + 1)}-${p(sh.getDate())} ${p(sh.getHours())}:${p(sh.getMinutes())}`;
 });
@@ -32,7 +33,7 @@ async function onClick() {
 </script>
 
 <template>
-  <li class="notice-item" :class="{ muted: !unreadLike }">
+  <li :class="{ muted: !unreadLike }" class="notice-item">
     <button class="row" type="button" @click="onClick">
       <span class="dot" v-if="unreadLike" aria-hidden="true"></span>
       <span class="main">
@@ -47,51 +48,71 @@ async function onClick() {
 <style scoped>
 .notice-item {
   list-style: none;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--c-hairline);
 }
+
 .notice-item:last-child {
   border-bottom: none;
 }
+
 .row {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--surface-paper);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
   border: none;
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-soft);
 }
+
+.row:hover {
+  background: var(--c-plate);
+}
+
+/* 未读徽点：黄铜实底（badge-dot 同族） */
 .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--c-primary);
   flex: none;
 }
+
 .main {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
+
 .title {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--c-ink);
   font-size: var(--text-sm);
 }
+
 .body {
-  color: var(--text-secondary);
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
-.muted .title,
-.muted .body {
-  color: var(--text-faint);
-}
+
+/* 到点读数：mono 钟摆字 */
 .time {
-  color: var(--text-faint);
+  color: var(--c-ink-2);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   flex: none;
+}
+
+/* 已读灰化：整行退墨（--c-mark 半墨） */
+.muted .title,
+.muted .body,
+.muted .time {
+  color: var(--c-mark);
 }
 </style>

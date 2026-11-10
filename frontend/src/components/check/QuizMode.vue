@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // QuizMode（T-056 rule 1）：题面+选项（开检响应 content.questions），逐题 POST answers
 // （通过 emit('answer') 由检 flow 收口），correct 即时反馈（answers prop chip）。
+// 走时台化：题牌列——题干 15 字 + 选项刻线按键（aria-pressed=按下的指针位），
+// 对错反馈=中性「答对了/答错了」签（零数值激励——红线）。
 import EmptyState from "../common/EmptyState.vue";
 
 export interface CheckQuestion {
@@ -69,52 +71,75 @@ function pick(e: Event): void {
 </template>
 
 <style scoped>
+.quiz-mode {
+  padding: var(--space-3) var(--space-4);
+}
+
 .questions {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  list-style: none;
-  padding: 12px 14px;
-  margin: 0;
-}
-.q-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.stem {
-  margin: 0;
-  font-size: 14px;
-}
-.options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
+  gap: var(--space-4);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
+.q-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-hairline);
+}
+
+.stem {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
 .option {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  background: var(--surface-paper);
-  padding: 8px 10px;
-  font-size: var(--text-xs);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-plate);
+  background: var(--c-surface);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--c-ink);
   cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
+
+.option:hover {
+  border-color: rgba(149, 112, 31, 0.55);
+  box-shadow: var(--shadow-plate);
+}
+
 .option[aria-pressed="true"] {
-  border-color: var(--accent-strong);
-  background: color-mix(in oklch, var(--accent) 10%, var(--surface-paper));
+  border-color: var(--c-primary);
+  background: var(--c-plate);
 }
+
 .feedback {
   font-size: var(--text-xs);
+  font-family: var(--font-num);
 }
+
 .feedback.ok {
-  color: var(--accent-strong);
+  color: var(--c-ok);
 }
+
 .feedback.bad {
-  color: var(--rust);
+  color: var(--c-danger);
 }
 </style>

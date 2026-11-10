@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // 今日清单区块（T-111 区块①；frontend-design §3.1）：GET /today 点位卡片
-// （标题/估时/状态徽标），短按进 /learn/{lp_id}、长按揭锤痕（COMP-02 受锻索引卡，AC-002-1）。
+// （标题/估时/状态chip），锚点原生 click 进 /learn/{lp_id}（COMP-02 工位卡，AC-002-1）。
+// 走时台化：工位牌列——surface 牌面 + 状态签条字面量 armed；today 清单不放光程
+// （ plans 契约体无 mastery 读数，ForgedCard sweep 停 0 不编数字，C8 零假）。
 // 空态分流（§3.1）：无任何目标 → 主 CTA「开始诊断」跳 /diagnose；
 // 有目标但今日无点位 → 「生成计划」跳 /plan；加载/接口失败 → EmptyState 占位（不白屏）。
 import { useRouter } from "vue-router";
@@ -57,10 +59,11 @@ function openPoint(to: string): void {
 .today-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .block-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 </style>

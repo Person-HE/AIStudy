@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // UpcomingBar（T-075 规则 1/2；frontend §3.8）：upcoming 迷你 7 天条（GET /reviews/upcoming.items
 // {lp_id,title,due_at}）；按 due 日聚合计数渲染 MM/DD·N 徽标条；首页徽标复用。
+// 走时台化：日程签条——pill 刻签（hairline 细边 + mono MM/DD 读数 + 黄铜计数）。
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { isOverdue, type UpcomingItem } from "../../services/review";
@@ -46,7 +47,7 @@ function nextLink(): string {
 .upcoming-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .bar-title {
@@ -55,23 +56,31 @@ function nextLink(): string {
 .dot {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  padding: 2px 10px;
+  gap: var(--space-1);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
-  color: var(--accent-strong);
+  line-height: 1.8;
+  color: var(--c-primary);
   text-decoration: none;
-  background: var(--surface-paper);
+  background: var(--c-surface);
+  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+}
+.dot:hover {
+  border-color: rgba(149, 112, 31, 0.55);
+  box-shadow: var(--shadow-plate);
 }
 .dot b {
-  font-size: 11px;
-  color: var(--anneal);
+  color: var(--c-brass-deep);
 }
 .none {
   font-size: var(--text-xs);
 }
 .muted {
-  color: var(--text-faint);
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
 </style>

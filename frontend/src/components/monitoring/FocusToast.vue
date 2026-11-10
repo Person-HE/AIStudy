@@ -1,5 +1,6 @@
-<!-- FocusToast（T-085 rule 2，L1 小提示右下角）：文案=focus 响应 reason（后端常量组），
-     3s 自动消失、右上×可关；组件不得自造文案、不含 intervention_id（none/hint 不建 log）。 -->
+<!-- FocusToast（T-085 rule 2，L1 提示右上浮签）：文案=focus 响应 reason（后端常量组），
+     3s 自动消失、右上×可关；组件不得自造文案、不含 intervention_id（none/hint 不建 log）。
+     走时台化：surface 小牌 + 类型左缘黄铜刻条，与 toast 堆叠同侧（顶右）。 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
@@ -26,7 +27,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="visible" class="focus-toast" role="status" :data-remaining="remaining">
+  <div :data-remaining="remaining" v-if="visible" class="focus-toast k-card" role="status">
     <span class="toast-text">{{ props.text }}</span>
     <button class="toast-close" type="button" aria-label="关闭提醒" @click="close">×</button>
   </div>
@@ -35,28 +36,39 @@ onUnmounted(() => {
 <style scoped>
 .focus-toast {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  top: var(--space-4);
+  right: var(--space-4);
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: var(--surface-paper);
-  color: var(--text-primary);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-worn);
-  padding: 10px 12px;
-  box-shadow: var(--shadow-elev-2);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--c-primary); /* 类型左缘刻条：拉回提示=黄铜 */
+  font-size: var(--text-xs);
+  color: var(--c-ink);
 }
+
 .toast-text {
   max-width: 260px;
 }
+
 .toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
   border: none;
   background: none;
-  color: var(--text-faint);
+  color: var(--c-mark);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--text-md);
   line-height: 1;
+  padding: 0;
+  transition: color var(--dur-1) var(--ease-soft);
+}
+
+.toast-close:hover {
+  color: var(--c-ink);
 }
 </style>

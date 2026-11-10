@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // SocraticMode（T-056 rule 1）：SSEChat 组装（turns 流；每轮 done 帧实时信号小字依据位）。
 // opening=AI 首轮问题（开检响应下发，入场即首气泡）；后续每轮输入 → POST /turns。
+// 走时台化：追问台——报时问答单（SSEChat）+ 信号依据小字（mono 刻字行）。
 import SSEChat from "../common/SSEChat.vue";
 import type { CheckMsg, CheckChatError } from "../../services/check";
 
@@ -28,7 +29,7 @@ const emit = defineEmits<{ (e: "retry"): void }>();
       input-placeholder="谈谈你的理解…"
       @retry="emit('retry')"
     />
-    <p v-if="props.signals" class="signals">
+    <p v-if="props.signals" class="signals mono">
       实时信号：一致度 {{ Math.round(props.signals.consistency * 100) }}% · 完整度
       {{ Math.round(props.signals.recall_completeness * 100) }}%
     </p>
@@ -37,11 +38,12 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 
 <style scoped>
 .socratic {
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
 }
+
 .signals {
-  margin: 4px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
-  color: var(--text-secondary);
+  color: var(--c-ink-2);
 }
 </style>

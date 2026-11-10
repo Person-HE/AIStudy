@@ -1,19 +1,18 @@
 <script setup lang="ts">
-// AsyncPlaceholder（T-045 规则 2；frontend-design §4 #51）→ COMP-04 加热显影件（05-设计文档 §8）：
-// 等待=材料受热：ghost 骨架层（text 3 横条 / media 画幅+显影底 / chat 气泡条）之上覆显影遮罩，
-// 真实进度（jobs payload p）自左向右显影，色温三段（0 冷灰 / 0.5 红热 / 1 白热）；
-// 无进度 → 1.2s 呼吸微升节拍（--reveal-breath，--ease-standard）；failed → 冻结已显影深度
-// （重试不归零，C10.1）+ rust 一句 +「回炉重试」。
-// 旧档保留：>3s「AI 正在思考…」；≥10s「可稍后刷新」+ emit("poll")（2s 间隔至卸载）。
-// 不阻塞学习（#51 定位）：本组件是占位视图，轮询节流由父级与 sse/流服务分工。
-import { onMounted, onUnmounted, ref, watch } from "vue";
+// AsyncPlaceholder = COMP-04 轮系牌（05-设计文档 §11）：等待=轮系牌慢转 + 真实已耗时读数。
+// - 摆轮 20s/转（--pallet-t 0..1 → rotate 120deg，rAF 驱动，reduced-motion 停正点不走）；
+// - 已耗时读数 1s 步进（真实计时，aria-live=polite）；3s 出「AI 正在思考…」；≥10s 出
+//   「可稍后刷新」并进入自动轮询回调位 emit("poll")（2s 间隔至卸载——与 T-046 媒体轮询同节奏）；
+// - 无进度不画光程（C8 零假）；failed → 光程冻结不归零 + 码表文案 + 重试（emit retry）。
+// 不阻塞学习：本组件是占位视图，真实轮询节流由父级与流服务分工（旧档保留）。
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { ERROR_CODES } from "../../services/errors";
 
 const props = withDefaults(
   defineProps<{
     variant: "text" | "media" | "chat";
     status?: "pending" | "queued" | "running" | "failed";
-    /** 进度 0~100（jobs 轮询 payload.progress；无进度隐藏条） */
+    /** 进度 0~100（jobs 轮询 payload.progress；无进度隐藏光程） */
     progress?: number | null;
     /** failed 态的错误码（文案走码表镜像） */
     errorCode?: string;
@@ -23,17 +22,21 @@ const props = withDefaults(
 
 const emit = defineEmits<{ (e: "retry"): void; (e: "poll"): void }>();
 
-const THINK_MS = 3000; // 规则 2：3s 档
-const OVERTIME_MS = 10000; // 规则 2：10s 档
-const POLL_MS = 2000; // 自动轮询回调位间隔（与 T-046 媒体轮询节奏同源）
+const THINK_MS = 3000; // 3s 档
+const OVERTIME_MS = 10000; // 10s 档
+const POLL_MS = 2000; // 自动轮询回调位间隔
 
 const thinking = ref(false);
 const overtime = ref(false);
+const read = ref("已耗时 00:00 · 读取中");
 let t1: number | undefined;
 let t2: number | undefined;
 let poller: number | undefined;
+let raf = 0;
+let rafStart = 0;
+const timers: number[] = [];
 
-// 显影深度（状态真源 revealDepth §10）：只升不降——failed 冻结、重试从冻结续显（C10.1）
+// 显影深度（状态真源 sweepT）：真实进度单向抬升，failed 冻结不回零
 const depth = ref(
   typeof props.progress === "number" && Number.isFinite(props.progress)
     ? Math.min(1, Math.max(0, props.progress / 100))
@@ -48,15 +51,45 @@ watch(
   },
 );
 
-// 色温三段（C5）：0 冷灰 → 0.5 红热 → 1 白热
-function heatClass(): string {
-  if (depth.value >= 1) return "hot-3";
-  if (depth.value >= 0.5) return "hot-2";
-  return "hot-1";
+// 色温三段（0 冷灰 / 0.5 红热 / 1 白热）
+const heatName = computed(() => (depth.value >= 1 ? "hot-3" : depth.value >= 0.5 ? "hot-2" : "hot-1"));
+
+function reduced(): boolean {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+// 摆轮：单 rAF 写轮内 --pallet-t（组件级，不占根 gauge ticker）
+function palletStep(now: number): void {
+  const elapsed = ((now - rafStart) / 20000) % 1; // 20s/转（基线 app.js 同参）
+  palletEl.style.setProperty("--pallet-t", elapsed.toFixed(4));
+  raf = window.requestAnimationFrame(palletStep);
+}
+
+let palletEl: HTMLElement | null = null;
+function setPallet(el: unknown): void {
+  palletEl = (el as HTMLElement) ?? null;
+}
+
+function tickRead(sec: number): void {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  read.value = `已耗时 ${pad(m)}:${pad(s)} · ${overtime.value ? "可稍后刷新" : "读取中"}`;
 }
 
 onMounted(() => {
   if (props.status === "failed") return;
+  // 摆轮慢转（真实现场动画层；reduced-motion 停正点、等待转文字读数）
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function" && !reduced()) {
+    rafStart = performance.now();
+    raf = window.requestAnimationFrame(palletStep);
+  }
+  let sec = 0;
+  const timer = window.setInterval(() => {
+    sec += 1;
+    tickRead(sec);
+  }, 1000);
+  timers.push(timer);
   t1 = window.setTimeout(() => (thinking.value = true), THINK_MS);
   t2 = window.setTimeout(() => {
     overtime.value = true;
@@ -64,16 +97,35 @@ onMounted(() => {
     poller = window.setInterval(() => emit("poll"), POLL_MS);
   }, OVERTIME_MS);
 });
+
 onUnmounted(() => {
   if (t1 !== undefined) window.clearTimeout(t1);
   if (t2 !== undefined) window.clearTimeout(t2);
   if (poller !== undefined) window.clearInterval(poller);
+  for (const h of timers) window.clearInterval(h);
+  timers.length = 0;
+  if (raf) window.cancelAnimationFrame(raf);
+  raf = 0;
 });
 </script>
 
 <template>
-  <!-- 占位=ghost 骨架 + 显影底：白底 k-card、静态条纹（内容区无游戏化动效——红线 4） -->
-  <div v-if="props.status !== 'failed'" class="skeleton placeholder reveal" aria-busy="true">
+  <!-- 读取中：轮系牌 + 骨架 + 真实已耗时读数（终态动效仅 rAF 驱动、静止内容） -->
+  <div v-if="props.status !== 'failed'" class="comp-04 placeholder skeleton" data-comp="comp-04" aria-busy="true">
+    <div class="pallet-row">
+      <span :ref="(el) => setPallet(el)" class="pallet" aria-hidden="true">
+        <svg viewBox="0 0 44 44">
+          <g class="teeth">
+            <path d="M22 6 L28 14 L16 14 Z" />
+            <path d="M36.1 30 L27.6 33.6 L33.6 20.6 Z" />
+            <path d="M7.9 30 L10.4 20.6 L16.4 33.6 Z" />
+          </g>
+          <circle cx="22" cy="22" r="3" class="pin" />
+        </svg>
+      </span>
+      <p class="pallet-read" aria-live="polite">{{ read }}<span v-if="thinking"> · AI 正在思考…</span></p>
+    </div>
+
     <div v-if="props.variant === 'text'" class="rows">
       <div class="bar w80"></div>
       <div class="bar w60"></div>
@@ -82,118 +134,148 @@ onUnmounted(() => {
     <div v-else-if="props.variant === 'media'" class="canvas-frame">
       <div class="bar canvas"></div>
       <div v-if="props.progress !== null" class="progress">
-        <span class="progress-fill" :class="heatClass()" :style="{ width: `${Math.max(0, Math.min(100, depth * 100))}%` }"></span>
+        <span class="progress-fill" :class="heatName" :style="{ width: `${Math.max(0, Math.min(100, depth * 100))}%` }"></span>
       </div>
     </div>
     <div v-else class="rows">
       <div class="bar bubble-l"></div>
       <div class="bar bubble-r"></div>
     </div>
-    <p class="thinking" aria-live="polite">
-      <span v-if="thinking">AI 正在思考…</span>
-      <span v-if="overtime">可稍后刷新</span>
-    </p>
   </div>
 
-  <!-- failed：炉冷——冻结显影深度 + 码表文案 + 回炉重试（深度不归零，C10.1） -->
-  <div v-else class="failed" role="alert">
-    <div class="failed-reveal">
-      <div class="failed-heat" :class="heatClass()" :style="{ width: `${Math.round(depth * 100)}%` }"></div>
+  <!-- failed：停轮——光程冻结在已显影深度（不归零）+ 码表文案 + 回炉重试（旧档文案） -->
+  <div v-else class="comp-04 failed" data-comp="comp-04" role="alert">
+    <div class="failed-sweep">
+      <div class="failed-fill" :class="heatName" :style="{ width: `${Math.round(depth * 100)}%` }"></div>
     </div>
     <p class="err-text">{{
       (props.errorCode && ERROR_CODES[props.errorCode]) || "生成失败，可重试"
     }}</p>
-    <button class="cta retry" type="button" @click="emit('retry')">回炉重试</button>
+    <button class="btn btn-danger" type="button" @click="emit('retry')">回炉重试</button>
   </div>
 </template>
 
 <style scoped>
-.placeholder {
-  background: var(--surface-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  padding: 12px;
+.placeholder,
+.failed {
+  background: var(--c-plate);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-plate);
+  padding: var(--space-4);
 }
+
+.pallet-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.pallet {
+  display: block;
+  width: 44px;
+  height: 44px;
+  transform: rotate(calc(var(--pallet-t) * 120deg));
+}
+
+.pallet svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pallet .teeth {
+  transform-origin: 22px 22px;
+}
+
+.pallet path,
+.pallet .pin {
+  fill: var(--c-surface);
+  stroke: var(--c-ink-2);
+  stroke-width: 1.2;
+}
+
+.pallet .pin {
+  fill: var(--c-primary);
+  stroke: none;
+}
+
+.pallet-read {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--c-ink);
+}
+
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .bar {
   height: 14px;
-  border-radius: var(--radius-worn);
-  background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 8px, var(--bg-base) 8px, var(--bg-base) 16px);
+  border-radius: var(--radius-plate);
+  background: repeating-linear-gradient(45deg, var(--c-surface), var(--c-surface) 8px, var(--c-plate) 8px, var(--c-plate) 16px);
+  border: 1px solid var(--c-hairline);
 }
+
 .w80 { width: 80%; }
 .w60 { width: 60%; }
 .w70 { width: 70%; }
+
 .canvas-frame {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
+
 .bar.canvas {
   height: 0;
   padding-bottom: 56%; /* 16:9 画幅骨架 */
-  border-radius: var(--radius-worn);
 }
+
 .bubble-l { width: 60%; align-self: flex-start; }
 .bubble-r { width: 40%; align-self: flex-end; }
+
 .progress {
-  height: 8px;
-  border-radius: var(--radius-worn);
-  background: var(--bg-base);
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  border: 1px solid var(--c-hairline);
   overflow: hidden;
 }
+
 .progress-fill {
   display: block;
   height: 100%;
-  transition: width var(--motion-base) var(--ease-standard);
+  transition: width var(--dur-3) var(--ease-settle); /* 显影终态（240/400ms 系列） */
 }
-/* 显影色温三段（0 冷灰 / 0.5 红热 / 1 白热——C5） */
-.hot-1 { background: var(--text-faint); }
-.hot-2 { background: var(--ember-deep); }
-.hot-3 { background: var(--accent); }
-/* 占位呼吸（无进度时的显影节拍：1.2s 微升——--reveal-breath；reduced-motion 全局压 0.01ms） */
-.reveal .bar {
-  animation: reveal-breath var(--reveal-breath) var(--ease-standard) infinite alternate;
-}
-@keyframes reveal-breath {
-  from { opacity: 0.72; }
-  to { opacity: 1; }
-}
-.thinking {
-  margin: 8px 0 0;
-  color: var(--accent-strong);
-  font-size: 13px;
-}
+
+.hot-1 { background: var(--c-mark); }
+.hot-2 { background: var(--c-primary); }
+.hot-3 { background: var(--c-brass-deep); }
+
 .failed {
-  padding: 12px;
-  border: 1px solid color-mix(in oklch, var(--rust) 40%, var(--surface-paper));
-  border-radius: var(--radius-worn);
-  background: var(--surface-paper);
+  border-color: rgba(162, 38, 31, 0.4);
 }
-.failed-reveal {
-  height: 6px;
-  border-radius: var(--radius-worn);
-  background: var(--bg-base);
+
+.failed-sweep {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  border: 1px solid var(--c-hairline);
   overflow: hidden;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-3);
 }
-.failed-heat {
+
+.failed-fill {
   height: 100%;
 }
+
 .err-text {
-  margin: 0 0 8px;
-  color: var(--rust);
-  font-size: 13px;
-}
-.cta.retry {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  cursor: pointer;
+  margin: 0 0 var(--space-3);
+  color: var(--c-danger);
+  font-size: var(--text-sm);
 }
 </style>

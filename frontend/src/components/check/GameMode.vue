@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // GameMode（T-056 rule 1）：MiniGame 组件（T-057）组装——game_type=quiz_fruit/match
 // 由 content.game_type 决定；作答事件 → POST answers（通过 emit('answer') 上抛检 flow）。
+// 走时台化：对局台（MiniGame 内壳承担视觉）；本壳只负责 game_mode 边界。
 import MiniGame from "../minigame/MiniGame.vue";
 import type { CheckQuestion, AnswerMark } from "./QuizMode.vue";
 
@@ -27,6 +28,6 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 
 <style scoped>
 .game-mode {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// 库详情页 /knowledge/:kbId（T-035 规则 2~5）：Tab 资料/知识点 + 上传 + 进度轮询 + expand。
+// 库详情页 /knowledge/:kbId（T-035 规则 2~5）——走时台「库房内档」：
+// 返回位 + 库号铭牌 + 三源入库（UploadZone）+ 资料/知识点两签 tab + 进度轮询 + expand。
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import EmptyState from "../components/common/EmptyState.vue";
@@ -57,9 +58,10 @@ async function onToggleKp(kpId: number) {
 
 <template>
   <div class="kb-detail-page">
-    <div class="kb-detail-head">
+    <header class="page-head">
       <RouterLink to="/knowledge" class="back">← 知识库</RouterLink>
-    </div>
+      <h1 v-if="kbId > 0" class="block-title">库房 · <span class="mono">#{{ kbId }}</span></h1>
+    </header>
 
     <UploadZone
       v-if="kbId > 0"
@@ -69,13 +71,13 @@ async function onToggleKp(kpId: number) {
     />
     <p v-if="state.expandError" class="form-error" role="alert">{{ state.expandError }}</p>
 
-    <div class="tabs2 k-tabs" role="tablist">
+    <div class="tabs" role="tablist">
       <button type="button" :class="{ active: tab === 'docs' }" @click="tab = 'docs'">资料</button>
       <button type="button" :class="{ active: tab === 'points' }" @click="tab = 'points'">知识点</button>
     </div>
 
     <section v-if="tab === 'docs'">
-      <div v-if="state.docs.length > 0" class="doc-list">
+      <div v-if="state.docs.length > 0" class="doc-list panel">
         <DocRow
           v-for="d in state.docs"
           :key="d.doc_id"
@@ -112,28 +114,38 @@ async function onToggleKp(kpId: number) {
 .kb-detail-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 8px 0 40px;
+  padding: var(--space-2) 0 var(--space-12);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
-.kb-detail-head {
-  margin: 8px 0 0;
+
+.page-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
 }
+
 .back {
-  color: var(--text-secondary);
-  font-size: 13px;
-  border-left: 2px solid var(--color-border);
-  padding-left: 8px;
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
+  text-decoration: none;
+  flex: none;
+  transition: color var(--dur-1) var(--ease-soft);
 }
+
 .back:hover {
-  color: var(--accent-strong);
-  border-left-color: var(--accent-strong);
+  color: var(--c-primary);
   text-decoration: none;
 }
-.form-error {
-  color: var(--rust);
-  font-size: 13px;
-  margin: 0;
+
+/* 资料台账：行刻线收在同一面内 */
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: var(--space-2) var(--space-4);
 }
 </style>

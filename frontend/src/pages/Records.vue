@@ -116,47 +116,74 @@ function onTab(key: PeriodType): void {
 .records-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 8px 0 40px;
+  padding: var(--space-2) 0 var(--space-8);
 }
 .page-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 8px 0 12px;
+  margin: var(--space-2) 0 var(--space-3);
 }
 .page-head h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 .period-tabs {
-  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--c-hairline);
+  margin-bottom: var(--space-3);
+}
+.period-tabs button {
+  font-size: var(--text-sm);
+  color: var(--c-ink-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.period-tabs button:hover {
+  color: var(--c-ink);
+}
+.period-tabs button.active {
+  color: var(--c-ink);
+  border-bottom-color: var(--c-primary);
 }
 .period-value {
   margin: 0 0 0 auto;
   font-size: var(--text-xs);
+  color: var(--c-ink-2);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
 }
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 .trend-card,
 .snapshot-card {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-6);
 }
 .trend-card h2,
 .snapshot-card h2 {
-  margin: 0 0 8px;
-  font-size: 14px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.01em;
 }
 .trend-hint {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
 }
 .snapshot-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .recent-list {
   list-style: none;
@@ -164,16 +191,19 @@ function onTab(key: PeriodType): void {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .recent-list a {
-  color: var(--anneal);
+  color: var(--c-primary);
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--text-xs);
+}
+.recent-list a:hover {
+  text-decoration: underline;
 }
 .muted {
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--c-ink-2);
+  font-size: var(--text-xs);
   margin: 0;
 }
 /* UX-008：≤520px 指标卡 2 列（4 列挤压不可读） */

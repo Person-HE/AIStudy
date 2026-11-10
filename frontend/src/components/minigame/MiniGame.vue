@@ -2,6 +2,7 @@
 // MiniGame（T-057 rule 1）：game/match 模式微游戏外壳——game_type 按开检 content.game_type
 // 分派实现（quiz_fruit→QuizFruit / match→MatchPair）；组件自身不发网，
 // 作答事件逐层上抛（GameMode→check flow→POST answers）。监测复用件（T-086 同协议）。
+// 走时台化：对局匣——未知类型给中性检修单文案（零数值激励——红线）。
 import QuizFruit from "./QuizFruit.vue";
 import MatchPair from "./MatchPair.vue";
 
@@ -44,6 +45,6 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 .bad-type {
   margin: 0;
   font-size: var(--text-xs);
-  color: var(--rust);
+  color: var(--c-danger);
 }
 </style>

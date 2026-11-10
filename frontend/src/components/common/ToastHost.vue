@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ToastHost（T-012 规则 4；§4）：右上队列渲染，逻辑在 services/toast.ts（3s、同码去重）。
 // 事件源：api 拦截器 5xx 派发 + 任意代码 pushToast/CustomEvent("app:toast")。
+// 走时台化：信号牌叠牌——surface 冷面小牌 + 类型色左缘刻条（3s 自收，无动画类）。
 import { onMounted, onUnmounted } from "vue";
 import { globalToasts, pushToast, type ToastDetail } from "../../services/toast";
 
@@ -19,32 +20,37 @@ onUnmounted(() => {
 
 <template>
   <div class="toast-wrap">
-    <div v-for="t in globalToasts" :key="t.id" :class="['toast', t.type]">{{ t.message }}</div>
+    <div v-for="t in globalToasts" :key="t.id" :class="['toast', 'k-card', t.type]">{{ t.message }}</div>
   </div>
 </template>
 
 <style scoped>
 .toast-wrap {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: var(--space-4);
+  right: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  z-index: 100;
+  gap: var(--space-2);
+  z-index: 90;
 }
+
 .toast {
-  padding: 10px 14px;
-  border-radius: var(--radius-lg);
-  color: var(--whiteheat);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--c-ink);
+  border-left: 3px solid var(--c-hairline);
 }
+
 .toast.error {
-  background: var(--rust);
+  border-left-color: var(--c-danger);
 }
+
 .toast.info {
-  background: var(--anneal);
+  border-left-color: var(--c-primary);
 }
+
 .toast.success {
-  background: var(--accent-strong);
+  border-left-color: var(--c-ok);
 }
 </style>

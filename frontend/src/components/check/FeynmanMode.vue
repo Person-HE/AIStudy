@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // FeynmanMode（T-056 rule 1）：文本复述框+「讲完了」提交→AI 指卡点（turns 流同
 // SocraticMode，区别在输入形态=多行复述而非逐句问答）；实时信号小字依据位（R2）。
+// 走时台化：复述台——报时纪录行（复述气签）+ 刻线复述稿纸 + 黄铜主钮。
 import { ref } from "vue";
 import ChatBubble from "../diagnosis/ChatBubble.vue";
 import { ERROR_CODES } from "../../services/errors";
@@ -36,22 +37,23 @@ function submit(): void {
       <ChatBubble v-if="props.streaming" role="ai" :text="props.streaming" streaming />
     </div>
 
-    <div v-if="props.error" class="inline-error" role="alert">
+    <div v-if="props.error" class="inline-error banner is-error" role="alert">
       <p class="err-text">
         {{ props.error.message || ERROR_CODES[props.error.code] || "出错了，请重试" }}
       </p>
-      <button class="cta retry" type="button" @click="emit('retry')">重试</button>
+      <button class="btn retry" type="button" @click="emit('retry')">重试</button>
     </div>
 
     <div class="restate">
       <textarea
         v-model="draft"
+        class="input"
         rows="3"
         placeholder="用自己的话把这个小点讲一遍…"
         :disabled="props.busy || props.disabled"
       ></textarea>
       <button
-        class="cta done"
+        class="btn btn-primary done"
         type="button"
         :disabled="props.busy || props.disabled || !draft.trim()"
         @click="submit"
@@ -59,7 +61,7 @@ function submit(): void {
         讲完了
       </button>
     </div>
-    <p v-if="props.signals" class="signals">
+    <p v-if="props.signals" class="signals mono">
       实时信号：一致度 {{ Math.round(props.signals.consistency * 100) }}% · 完整度
       {{ Math.round(props.signals.recall_completeness * 100) }}%
     </p>
@@ -68,65 +70,38 @@ function submit(): void {
 
 <style scoped>
 .feynman {
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
 }
+
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 0;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
+
 .inline-error {
-  background: color-mix(in oklch, var(--rust) 8%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--rust) 24%, var(--surface-paper));
-  color: var(--rust);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  font-size: var(--text-xs);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
+
 .err-text {
-  margin: 0 0 4px;
+  margin: 0;
 }
-.cta.retry {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 4px 12px;
-  cursor: pointer;
-}
+
 .restate {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
 }
-.restate textarea {
+
+.restate .input {
   flex: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-worn);
-  padding: 8px 10px;
-  font-size: var(--text-sm);
   resize: vertical;
 }
-.restate textarea:disabled {
-  background: var(--surface);
-}
-.cta.done {
-  background: var(--accent-strong);
-  color: var(--whiteheat);
-  border: 1px solid var(--accent-strong);
-  border-radius: var(--radius-sm);
-  padding: 8px 16px;
-  cursor: pointer;
-}
-.cta.done:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+
 .signals {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
-  color: var(--text-secondary);
+  color: var(--c-ink-2);
 }
 </style>

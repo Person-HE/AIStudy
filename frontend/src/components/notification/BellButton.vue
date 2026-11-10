@@ -2,6 +2,8 @@
 // 顶栏铃铛（T-095）：unread_count 角标（≤99 原数、>99 显 99+）、点击下拉最近条目；
 // 下拉内 tab 过滤（unread|read|all，非独立路由 B4）、列表逐条已读（B19 无 read-all）、
 // 空态 EmptyState「暂无通知」、push 开关入口（关断提示「站内通知仍会保留」）。
+// 走时台化：rail-foot 小尺寸铃签——圆钮（radius-pill + hairline 边）+ 黄铜实底徽点；
+// 下拉面板=.k-card 薄牌（tabs + 刻线列表 + push 字段行）。
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import EmptyState from "../common/EmptyState.vue";
 import NoticeItem from "./NoticeItem.vue";
@@ -52,19 +54,17 @@ onBeforeUnmount(() => {
 <template>
   <div ref="wrap" class="bell-wrap">
     <button class="notice-bell" type="button" @click="toggle" title="通知">
-      通知<span v-if="badgeLabel(store.unreadCount)" class="badge">{{
-        badgeLabel(store.unreadCount)
-      }}</span>
+      通知<span v-if="badgeLabel(store.unreadCount)" class="badge">{{ badgeLabel(store.unreadCount) }}</span>
     </button>
 
-    <div v-if="open" class="panel" role="dialog" aria-label="通知">
+    <div v-if="open" class="panel k-card" role="dialog" aria-label="通知">
       <div class="tabs">
         <button
           v-for="t in TABS"
           :key="t.key"
           type="button"
-          class="tab"
           :class="{ active: store.statusTab === t.key }"
+          class="tab"
           @click="switchTab(t.key)"
         >
           {{ t.title }}
@@ -84,8 +84,8 @@ onBeforeUnmount(() => {
       <div class="push-row">
         <label class="push-toggle">
           <input
-            type="checkbox"
             :checked="store.pushEnabled"
+            type="checkbox"
             @change="onTogglePush"
           />
           开启 Web Push 推送
@@ -98,80 +98,90 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .bell-wrap {
-  margin-top: auto;
   position: relative;
 }
+
+/* 铃签圆钮：小尺寸 pill 钮；hover 描边黄铜化（另有底色/墨色联动，非唯一反馈） */
 .notice-bell {
   width: 100%;
-  position: relative;
-  border: 1px solid var(--anneal);
-  background: var(--surface-paper);
-  color: var(--anneal);
-  border-radius: var(--radius-sm);
-  padding: 8px;
-  cursor: pointer;
-}
-.badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  background: var(--accent);
-  color: var(--whiteheat);
-  border-radius: var(--radius-full);
-  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-pill);
   font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-soft), background-color var(--dur-1) var(--ease-soft),
+    color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
+
+.notice-bell:hover {
+  border-color: rgba(149, 112, 31, 0.55);
+  background: var(--c-plate);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-plate);
+}
+
+/* 未读数徽点：黄铜实底 pill（badge-dot 风格，5px 素字间距走 mono） */
+.badge {
+  min-width: 20px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--c-primary);
+  color: var(--c-surface);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 下拉薄牌：悬于铃签上方，凸出院内（rail-foot 拉手） */
 .panel {
   position: absolute;
-  bottom: 44px;
+  bottom: calc(100% + var(--space-2));
   left: 0;
   width: 320px;
   max-height: 60vh;
   overflow: auto;
-  background: var(--surface-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-elev-2);
+  padding: var(--space-3);
   z-index: 30;
 }
-.tabs {
-  display: flex;
-  border-bottom: 1px solid var(--color-border);
-}
-.tab {
+
+.panel .tabs button {
   flex: 1;
-  padding: 8px 0;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: var(--text-xs);
 }
-.tab.active {
-  color: var(--accent-strong);
-  border-bottom-color: var(--accent-strong);
-  font-weight: 600;
-}
+
 .list {
   margin: 0;
   padding: 0;
 }
+
 .push-row {
-  padding: 10px 12px;
-  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--c-hairline);
 }
+
 .push-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--text-xs);
-  color: var(--text-primary);
+  color: var(--c-ink);
   cursor: pointer;
 }
+
 .push-hint {
-  margin: 4px 0 0;
-  color: var(--text-faint);
+  margin: 0;
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
 </style>

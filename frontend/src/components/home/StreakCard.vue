@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 连续状态卡（T-111 区块③）：GET /records?period=day&value={today} →
 // 今日 study_minutes/是否已学（中性描述文案——无催促词，无焦虑红线）。
+// 走时台化：工时牌——大字分钟读数（font-num tabular），30min 阈值档切换中性状态签。
 // 接口失败/空数据 → EmptyState 占位（rule 3 独立降级；零假数据）。
 import EmptyState from "../common/EmptyState.vue";
 import type { HomeState } from "../../services/home";
@@ -30,22 +31,29 @@ defineProps<{ state: HomeState }>();
 .streak-block {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
+
 .block-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
+
 .streak-min,
 .streak-state {
   margin: 0;
 }
+
 .num {
-  font-size: 22px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl);
+  color: var(--c-ink);
   font-weight: 700;
 }
+
 .streak-state {
-  color: var(--text-secondary);
+  color: var(--c-ink-2);
   font-size: var(--text-xs);
 }
 </style>

@@ -209,52 +209,52 @@ function onRecheck(): void {
 .check-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .head .title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-md);
 }
 .err {
-  padding: 12px;
-  background: color-mix(in oklch, var(--rust) 7%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--rust) 45%, var(--surface-paper));
-  color: var(--rust);
-  border-radius: var(--radius-worn);
+  padding: var(--space-3);
+  background: rgba(162, 38, 31, 0.07);
+  border: 1px solid rgba(162, 38, 31, 0.45);
+  color: var(--c-danger);
+  border-radius: var(--radius-plate);
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   align-items: center;
   justify-content: space-between;
 }
 .rival,
 .abort-confirm {
-  padding: 18px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .rival-head {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 .rival-sub {
   margin: 0;
-  font-size: 13px;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  color: var(--c-ink-2);
 }
 .rival-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .off {
   margin: 0;
-  padding: 10px 12px;
-  background: color-mix(in oklch, var(--ember-deep) 8%, var(--surface-paper));
-  border: 1px solid color-mix(in oklch, var(--ember-deep) 35%, var(--surface-paper));
-  color: var(--ember-deep);
-  border-radius: var(--radius-worn);
-  font-size: 13px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-plate);
+  border: 1px solid var(--c-hairline);
+  color: var(--c-ink-2);
+  border-radius: var(--radius-plate);
+  font-size: var(--text-xs);
 }
 .end-wrap {
   display: flex;

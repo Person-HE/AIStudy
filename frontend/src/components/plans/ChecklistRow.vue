@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ChecklistRow（T-028 规则 4/5）：日清单行——勾选（done 灰）+ 点位 chips（跳 /learn/{lpId}）。
-// 点位 chip = COMP-02 受锻索引卡（compact 档）：短按进学习、长按揭锤痕（与首页同款）。
+// 点位 chip = COMP-02 工位卡（compact 档）：短按进学习；today 清单无 mastery → sweep 停 0。
+// 走时台化：行=刻线（hairline 分隔），done=收工划痕（划线 + 收灰；无动画）。
 import { RouterLink } from "vue-router";
 import ForgedCard from "../common/ForgedCard.vue";
 import { useRouter } from "vue-router";
@@ -43,27 +44,30 @@ function openPoint(to: string): void {
 <style scoped>
 .checklist-row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--c-hairline);
 }
+
 .checklist-row.done {
-  color: var(--text-secondary);
-  background: var(--bg-base);
+  color: var(--c-ink-2);
 }
+
 .checklist-row.done .point-chip,
 .checklist-row.done :deep(.forged-card) {
-  opacity: 0.6;
+  opacity: 0.62;
   text-decoration: line-through;
 }
+
 .check input {
-  accent-color: var(--accent-strong);
+  accent-color: var(--c-primary);
 }
+
 .points {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
+  flex: 1;
 }
 </style>
-

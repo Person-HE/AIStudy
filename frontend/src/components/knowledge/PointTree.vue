@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // 知识点树组件（T-035 规则 2/5）：kp 列表 → 展开 lp chips（/learn/{lpId}）+ expand 按钮。
+// 走时台化：轮系牌树——kp 节点=牌面行（k-card），展开=小点刻线 chips（title/{est}min/状态字面量签）；
+// 「AI 扩写补体系」=检修主钮（离线/生成中禁用）。
 import { ref } from "vue";
 import type { KpDetail, PointRow } from "../../services/kbs";
-import { ERROR_CODES } from "../../services/errors";
 
 defineProps<{
   points: PointRow[];
@@ -16,16 +17,6 @@ const emit = defineEmits<{
   (e: "expand", kpId: number): void;
   (e: "toggle", kpId: number): void;
 }>();
-
-const STATUS_CLASS: Record<string, string> = {
-  未学: "not-started",
-  学习中: "in-progress",
-  学习完成: "done",
-  继续: "done",
-  先跳过: "skipped",
-  需复习: "review",
-};
-void STATUS_CLASS;
 
 const open = ref<Set<number>>(new Set());
 
@@ -44,7 +35,7 @@ function toggle(kpId: number) {
   <div class="point-tree">
     <div class="tree-head">
       <span class="muted">知识点 · {{ points.length }}</span>
-      <button type="button" :disabled="expandBusy || !online" data-testid="expand-btn" @click="emit('expand', points.length ? points[0]?.kp_id ?? 0 : 0)">
+      <button type="button" class="btn" :disabled="expandBusy || !online" data-testid="expand-btn" @click="emit('expand', points.length ? points[0]?.kp_id ?? 0 : 0)">
         {{ expandBusy ? "生成中…" : "AI 扩写补体系" }}
       </button>
     </div>
@@ -65,7 +56,7 @@ function toggle(kpId: number) {
             :href="`/learn/${lp.lp_id}`"
           >
             <span>{{ lp.title }}</span>
-            <span class="muted">{{ lp.est_minutes }}min</span>
+            <span class="muted mono">{{ lp.est_minutes }}min</span>
             <span class="chip status">{{ lp.status }}</span>
           </a>
         </template>
@@ -74,3 +65,97 @@ function toggle(kpId: number) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.point-tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tree-head .btn {
+  font-size: var(--text-xs);
+}
+
+.expand-error {
+  color: var(--c-danger);
+  font-size: var(--text-xs);
+  margin: 0;
+}
+
+.kp-node {
+  display: flex;
+  flex-direction: column;
+}
+
+.kp-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.kp-title {
+  font-size: var(--text-sm);
+  color: var(--c-ink);
+}
+
+.kp-head:hover {
+  background: var(--c-plate);
+}
+
+.kp-head .muted {
+  margin-right: auto;
+}
+
+.lp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-3);
+  border-top: 1px solid var(--c-hairline);
+}
+
+.lp-chip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  color: var(--c-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--c-hairline);
+  font-size: var(--text-sm);
+  transition: background-color var(--dur-1) var(--ease-soft);
+}
+
+.lp-chip:hover {
+  background: var(--c-plate);
+  text-decoration: none;
+}
+
+.lp-chip .muted {
+  margin-right: auto;
+}
+
+.lp-skeleton {
+  padding: var(--space-2) 0;
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--text-xs);
+  background: none;
+  border: none;
+}
+</style>

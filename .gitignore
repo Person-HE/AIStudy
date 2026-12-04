@@ -18,3 +18,25 @@ dist/
 *.db
 *.db-wal
 *.db-shm
+
+# --- repo hygiene (auto-added) ---
+node_modules/
+dist/
+out/
+coverage/
+test-results/
+__pycache__/
+.venv/
+*.log
+*.map
+.env
+.env.*
+!.env.example
+release*/win-unpacked/
+*.asar
+.aiedit-public/
+.workbuddy/
+.trae/
+.dd/
+docs/
+

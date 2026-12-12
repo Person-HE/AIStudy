@@ -14,8 +14,3 @@ const session = useSessionStore();
   </div>
 </template>
 
-<style scoped>
-.banner {
-  font-size: var(--text-xs);
-}
-</style>

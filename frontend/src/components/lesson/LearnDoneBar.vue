@@ -19,48 +19,60 @@ const emit = defineEmits<{ (e: "complete"): void }>();
 </script>
 
 <template>
-  <div class="done-bar k-card">
-    <span class="chip status">{{ props.lpStatus }}</span>
-    <span class="sampled mono">已学习 {{ Math.floor(props.studySeconds / 60) || props.estMinutes }} 分钟{{
-      props.studySeconds > 0 ? "（含视频采样）" : ""
-    }}</span>
+  <div class="done-bar panel">
+    <div class="done-state">
+      <span class="chip status">{{ props.lpStatus }}</span>
+      <span class="sampled mono">已学习 {{ Math.floor(props.studySeconds / 60) || props.estMinutes }} 分钟{{
+        props.studySeconds > 0 ? "（含视频采样）" : ""
+      }}</span>
+    </div>
     <p v-if="props.offline" class="off-note">离线中：标记学完需联网</p>
     <p v-else-if="props.error" class="off-note err" role="alert">标记学完失败，请重试</p>
-    <StrikeButton
-      class="done-strike"
-      label="学完了"
-      :state="props.error ? 'error' : 'idle'"
-      :disabled="props.offline || props.completing || props.lpStatus !== '学习中'"
-      hint=""
-      @strike="emit('complete')"
-    />
+    <!-- 落锤主行动（按住蓄力松手提交；误触物理切断） -->
+    <div class="done-action">
+      <StrikeButton
+        label="学完了"
+        :state="props.error ? 'error' : 'idle'"
+        :disabled="props.offline || props.completing || props.lpStatus !== '学习中'"
+        hint=""
+        @strike="emit('complete')"
+      />
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* 学完操作杆：状态说明（字面量签条 + 工时读数）在左，落锤主行动在右 */
 .done-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+
+.done-state {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  flex-wrap: wrap;
 }
 
 .sampled {
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
 }
 
 .off-note {
   margin: 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
 }
 
 .off-note.err {
-  color: var(--c-danger);
+  color: var(--danger);
 }
 
-.done-strike {
+.done-action {
   margin-left: auto;
 }
 </style>

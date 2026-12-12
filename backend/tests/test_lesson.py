@@ -1,4 +1,4 @@
-"""T-047 学域异常与创面断言（04-learning-domain.md T-047 AC-007/001-2 映射表的 lesson 面）。
+﻿"""T-047 学域异常与创面断言（04-learning-domain.md T-047 AC-007/001-2 映射表的 lesson 面）。
 
 映射表（错误码逐码断言——每码 ≥1 行为断言）：
 - #30 LP_NOT_FOUND：get_lesson(999)/complete(999) 404。
@@ -38,7 +38,7 @@ class GarbageTransport:
     """schema 层必失败：非 JSON 文本（call_llm 重试后仍坏 → #23）。"""
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(text="抱歉，我不太确定该怎么回答。")
 
@@ -183,7 +183,7 @@ async def test_media_ready_then_file_readable(db_conn, monkeypatch: pytest.Monke
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(b"RIFF" + b"f" * 100)
 
-        monkeypatch.setattr(gm, "_render_cards", fake_render)
+        monkeypatch.setattr(gm, "_render_script", fake_render)
         await gm.handle_gen_video(jid, {"lp_id": lp, "media_type": "video"})
     finally:
         set_transport(UNREACHABLE)

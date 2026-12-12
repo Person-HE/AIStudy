@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.core import db
 from app.core.error_codes import ErrorCode
@@ -150,4 +151,23 @@ async def patch_checklist_item(item_id: int, done: bool) -> dict[str, Any]:
     return {"checklist_item_id": row["id"], "done": done}
 
 
-__all__ = ["get_today", "list_plans", "patch_checklist_item", "on_checklist_changed"]
+async def get_week_progress() -> dict[str, Any]:
+    """当周 checklist 完成率聚合（S6 replan 提案数据源；只读单查询，一.14 读口）。
+
+    周口径同 records（CST 周一为界）；date 列为 CST ISO 日期。total=当周有效项数
+    （含已完成）；done=已完成数。无任何项 → total=0（调用方以 total 判信号有效）。
+    """
+    today = datetime.now(tz=ZoneInfo("Asia/Shanghai")).date()
+    monday = today - timedelta(days=today.weekday())
+    sunday = monday + timedelta(days=6)
+    row = await db.q_one(
+        "SELECT COUNT(*) AS total, COALESCE(SUM(done), 0) AS done FROM checklist_item "
+        "WHERE user_id = :user_id AND date >= :d0 AND date <= :d1 AND deleted_at IS NULL",
+        {"d0": monday.isoformat(), "d1": sunday.isoformat()},
+    )
+    total = int(row["total"]) if row else 0
+    done = int(row["done"]) if row else 0
+    return {"total": total, "done": done, "week_start": monday.isoformat()}
+
+
+__all__ = ["get_today", "list_plans", "patch_checklist_item", "on_checklist_changed", "get_week_progress"]

@@ -35,125 +35,112 @@ watch(
 </script>
 
 <template>
-  <section class="k-card gamebar-block" data-testid="gamebar-block">
-    <header class="block-head">
-      <h2>养成</h2>
-    </header>
+  <!-- 呢绒 HUD 主读数：Lv 大读数 + XP 条 + 三维读数（level/exp/progress/attributes 全来自 /achievement，零假） -->
+  <section class="hud-block" data-testid="gamebar-block">
+    <h2 class="hud-name label">养成</h2>
     <EmptyState v-if="state.achieveErr" title="养成数据暂不可看" hint="稍后会自动重试" />
     <template v-else-if="state.achieve">
-      <div class="ring-row">
-        <svg class="level-ring" viewBox="0 0 100 100" role="img" aria-label="等级环">
-          <circle cx="50" cy="50" r="46" class="ring-kerf" />
-          <circle cx="50" cy="50" r="44" class="ring-track" />
-          <circle cx="50" cy="50" r="44" class="ring-arc" :stroke-dasharray="arcDash" />
-          <circle cx="50" cy="50" r="4" class="ring-pin" />
-          <text x="50" y="55" class="ring-lv" text-anchor="middle">Lv.{{ state.achieve.level }}</text>
-        </svg>
-        <p class="bar-line">
-          <span class="exp" :class="{ bump }" data-testid="gamebar-exp">{{ Math.round(state.achieve.exp) }} exp</span>
-        </p>
+      <p class="hud-level">
+        <span class="hud-lv num">Lv.{{ state.achieve.level }}</span>
+        <span class="hud-exp num" :class="{ bump }" data-testid="gamebar-exp">{{ Math.round(state.achieve.exp) }} exp</span>
+      </p>
+      <div
+        class="hud-xp"
+        role="progressbar"
+        aria-label="经验进度"
+        :aria-valuenow="pct"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <span class="hud-xp-fill" :style="{ width: `${pct}%` }"></span>
+        <span class="hud-xp-num num">{{ pct }}%</span>
       </div>
-      <div class="bar-track" role="progressbar" aria-label="经验进度" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar-fill" :style="{ width: `${pct}%` }"></div>
-      </div>
-      <p class="bar-pct muted">{{ pct }}%</p>
+      <dl class="hud-attrs">
+        <div class="attr"><dt>专注</dt><dd>{{ state.achieve.attributes.focus }}</dd></div>
+        <div class="attr"><dt>记忆</dt><dd>{{ state.achieve.attributes.memory }}</dd></div>
+        <div class="attr"><dt>逻辑</dt><dd>{{ state.achieve.attributes.logic }}</dd></div>
+      </dl>
     </template>
     <EmptyState v-else title="正在载入养成数据…" />
   </section>
 </template>
 
 <style scoped>
-.gamebar-block {
+/* 呢绒 HUD 内部（velvet 面料由 Home .hud 提供）：读数层级 Lv 大读数 / 属性数值 / 元信息 */
+.hud-block {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.hud-name {
+  color: var(--accent);
+}
+
+.hud-level {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--s3);
+  flex-wrap: wrap;
 }
 
-.block-head h2 {
-  margin: 0;
-  font-size: var(--text-md);
+.hud-lv {
+  font: 900 clamp(40px, 4vw, 56px) / 1 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--surface);
 }
 
-.ring-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.hud-exp {
+  font-weight: 500;
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
+  color: var(--surface);
+  opacity: 0.85;
 }
 
-.level-ring {
-  width: 72px;
-  height: 72px;
-  flex: none;
-}
-
-.ring-kerf {
-  fill: var(--c-plate);
-  stroke: var(--c-hairline);
-  stroke-width: 1;
-}
-
-.ring-track {
-  fill: none;
-  stroke: var(--c-surface);
-  stroke-width: 5;
-}
-
-.ring-arc {
-  fill: none;
-  stroke: var(--c-primary);
-  stroke-width: 5;
-  stroke-linecap: butt;
-  transform: rotate(-90deg);
-  transform-origin: 50px 50px;
-}
-
-.ring-pin {
-  fill: var(--c-ink-2);
-}
-
-.ring-lv {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  fill: var(--c-ink);
-}
-
-.bar-line {
-  margin: 0;
-}
-
-.exp {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-md);
-  color: var(--c-ink);
-}
-
+/* 涨经验跳动：280ms，只碰 transform（Home 动效 ≤300ms） */
 .bump {
-  animation: bump-once 0.6s var(--ease-snap);
+  animation: bump-once 280ms var(--ease-out);
 }
 
 @keyframes bump-once {
   0% { transform: scale(1); }
-  40% { transform: scale(1.14); }
+  40% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
 
-.bar-track {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--c-plate);
-  border: 1px solid var(--c-hairline);
-  overflow: hidden;
+/* XP 条 = 材料生长：只过渡 width（260ms） */
+.hud-xp {
+  position: relative;
+  height: 20px;
+  border-radius: var(--r-chip);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
-.bar-fill {
-  height: 100%;
-  background: var(--c-primary);
-  transition: width var(--dur-3) var(--ease-settle);
+.hud-xp-fill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  border-radius: var(--r-chip);
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent) 70%);
+  transition: width var(--t-view) var(--ease-out);
 }
 
-.bar-pct {
-  margin: 0;
+.hud-xp-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--surface);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* 三维真实读数（无 bar——契约无上限刻度，不编比例，C8 零假） */
+.hud-attrs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2) var(--s4);
 }
 </style>

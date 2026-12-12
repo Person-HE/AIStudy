@@ -70,7 +70,7 @@ class ScriptTransport:
         self.replies = list(replies)
         self.n = 0
 
-    async def complete(self, messages, *, timeout, json_mode=False) -> TransportResult:
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None) -> TransportResult:
         text = self.replies[min(self.n, len(self.replies) - 1)]
         self.n += 1
         return TransportResult(text=text, tokens_in=1, tokens_out=1)

@@ -6,6 +6,8 @@
 // 红线：零数值激励；无排名/超越类文案。
 import { onMounted } from "vue";
 import EmptyState from "../components/common/EmptyState.vue";
+import LearnerBlock from "../components/learner/LearnerBlock.vue";
+import ShadowProposals from "../components/learner/ShadowProposals.vue";
 import MetricCard from "../components/records/MetricCard.vue";
 import TrendLine from "../components/records/TrendLine.vue";
 import { PERIOD_TABS, createRecordsBoard, type PeriodType, type RecentMastered } from "../services/records";
@@ -47,63 +49,80 @@ function onTab(key: PeriodType): void {
 
 <template>
   <div class="records-page">
+    <!-- 视图题：记录 · 日志厅（罗盘站名同源） -->
     <header class="page-head">
-      <h1>学习记录</h1>
+      <p class="head-kicker label">记录 · 日志厅</p>
+      <h1 class="page-title">学习记录</h1>
+      <p class="page-sub block-hint">日 / 周 / 月 / 年档案 · 读数与学习轨迹</p>
     </header>
 
-    <div class="period-tabs k-tabs" role="tablist" aria-label="记录周期">
-      <button
-        v-for="tab in PERIOD_TABS"
-        :key="tab.key"
-        type="button"
-        role="tab"
-        :aria-selected="state.period === tab.key"
-        :class="state.period === tab.key ? 'active' : ''"
-        @click="onTab(tab.key)"
-      >
-        {{ tab.label }}
-      </button>
-      <p class="muted period-value">{{ state.record?.period_value }}</p>
+    <!-- 换挡杆：mono 挡位 chip + hairline 刻线轨，当前挡呢绒底反白 + 金旗 -->
+    <div class="shift">
+      <div class="period-tabs k-tabs" role="tablist" aria-label="记录周期">
+        <button
+          v-for="tab in PERIOD_TABS"
+          :key="tab.key"
+          type="button"
+          role="tab"
+          :aria-selected="state.period === tab.key"
+          :class="state.period === tab.key ? 'active' : ''"
+          @click="onTab(tab.key)"
+        >
+          <span class="lever-flag" aria-hidden="true"></span>{{ tab.label }}
+        </button>
+      </div>
+      <p class="muted period-value num">{{ state.record?.period_value }}</p>
     </div>
 
-    <div v-if="state.record" class="metric-grid">
+    <!-- 读数铭牌条：一行刻线读数（非等大卡） -->
+    <div v-if="state.record" class="readout">
       <MetricCard label="掌握点" :value="state.record.points_mastered" />
       <MetricCard label="检次" :value="state.record.checks_done" />
       <MetricCard label="通过率" :value="passRate()" />
       <MetricCard label="分钟" :value="state.record.study_minutes" />
     </div>
-    <div v-else-if="!state.loading" class="metric-grid">
-      <!-- UX-011：空值保留卡片位（「—」+ 暂无记录 + 教法），不消失 -->
+    <div v-else-if="!state.loading" class="readout">
+      <!-- UX-011：空值保留读数位（「—」+ 暂无记录 + 教法），不消失 -->
       <MetricCard label="掌握点" :value="null" />
       <MetricCard label="检次" :value="null" />
       <MetricCard label="通过率" :value="null" />
       <MetricCard label="分钟" :value="null" />
     </div>
 
-    <section class="trend-card k-card" data-testid="trend-card">
-      <h2>趋势</h2>
+    <!-- 主块：轨迹图（羊皮纸面板，7fr） -->
+    <section class="trend-block panel" data-testid="trend-card">
+      <h2 class="col-title">趋势</h2>
       <TrendLine :points="state.trend" />
       <p v-if="state.trend.length === 0" class="trend-hint muted">
         趋势会随学习点亮——学完一个小点，今天就多一格
       </p>
     </section>
 
+    <!-- 次块：状态摘要编年史（5fr） -->
     <section
       v-if="state.record && (state.record.points_mastered > 0 || recent().length > 0)"
-      class="snapshot-card k-card"
+      class="snapshot-block"
       data-testid="snapshot-card"
     >
-      <h2>状态摘要</h2>
-      <p class="muted">本周期掌握 {{ state.record.points_mastered }} 点 · 检 {{ state.record.checks_done }} 次 · 学 {{ state.record.study_minutes }} 分</p>
+      <h2 class="col-title">状态摘要</h2>
+      <p class="muted snapshot-line">本周期掌握 {{ state.record.points_mastered }} 点 · 检 {{ state.record.checks_done }} 次 · 学 {{ state.record.study_minutes }} 分</p>
       <ul v-if="recent().length > 0" class="recent-list">
         <li v-for="(item, i) in recent()" :key="`${item.lp_id}-${i}`">
+          <span class="recent-no num" aria-hidden="true">{{ String(i + 1).padStart(2, "0") }}</span>
           <RouterLink :to="`/learn/${item.lp_id}`">{{ item.title || `学习点 #${item.lp_id}` }}</RouterLink>
         </li>
       </ul>
     </section>
 
+    <!-- S1 内嵌区块：学习者档案（只读预览——实时状态/画像，智能体中枢可视化核对面） -->
+    <LearnerBlock />
+
+    <!-- S2 内嵌区块：智能体影子提案（只记录不执行——一.19 影子先行核对面） -->
+    <ShadowProposals />
+
     <EmptyState
       v-if="empty()"
+      class="empty-band"
       title="还没有学习记录"
       hint="今天从一个知识点开始"
     >
@@ -113,103 +132,181 @@ function onTab(key: PeriodType): void {
 </template>
 
 <style scoped>
+/* 页面骨架：非对称 7fr/5fr（轨迹主块 + 摘要次块）；≤900 单列重排（非缩放） */
 .records-page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: var(--space-2) 0 var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 5fr);
+  gap: var(--s5) var(--s6);
+  align-items: start;
 }
+
+/* 视图题 */
 .page-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--s2);
+}
+.head-kicker {
+  color: var(--accent-deep);
+}
+.page-title {
+  font: 900 var(--fs-h2) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+/* 换挡杆：挡位 chip 骑在 hairline 轨上，垂针刻线落在轨面 */
+.shift {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: var(--space-2) 0 var(--space-3);
-}
-.page-head h1 {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: 1.4;
-  letter-spacing: 0.01em;
+  gap: var(--s4);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--hairline);
 }
 .period-tabs {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--c-hairline);
-  margin-bottom: var(--space-3);
+  gap: var(--s2);
 }
 .period-tabs button {
-  font-size: var(--text-sm);
-  color: var(--c-ink-2);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: var(--space-2) var(--space-3);
-  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 9px 16px;
+  font: 600 var(--fs-label) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  transition:
+    background-color var(--t-fast) var(--ease-soft),
+    color var(--t-fast) var(--ease-soft),
+    border-color var(--t-fast) var(--ease-soft);
+}
+.period-tabs button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--s3));
+  width: 1px;
+  height: var(--s3);
+  background: var(--hairline);
 }
 .period-tabs button:hover {
-  color: var(--c-ink);
+  background: var(--line);
+  color: var(--ink);
 }
+/* 当前挡：呢绒底反白 + 金旗 */
 .period-tabs button.active {
-  color: var(--c-ink);
-  border-bottom-color: var(--c-primary);
+  background: var(--guild-deep);
+  color: var(--surface);
+  border-color: var(--guild-deep);
+}
+.lever-flag {
+  display: none;
+}
+.period-tabs button.active .lever-flag {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--accent);
+  border-bottom: 6px solid transparent;
 }
 .period-value {
   margin: 0 0 0 auto;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
 }
-.metric-grid {
+
+/* 读数条：一行无框刻线读数，跨全宽 */
+.readout {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: var(--s3);
+}
+
+/* 分区轴线（趋势 / 状态摘要）：mono 刻度 + 墨轴 */
+.col-title {
+  font: 700 var(--fs-small) / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  padding-bottom: var(--s2);
+  border-bottom: 2px solid var(--ink);
+}
+
+/* 主块：轨迹图（纸面板） */
+.trend-block {
+  grid-column: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-.trend-card,
-.snapshot-card {
-  margin-bottom: var(--space-3);
-  padding: var(--space-4) var(--space-6);
-}
-.trend-card h2,
-.snapshot-card h2 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-  letter-spacing: 0.01em;
+  gap: var(--s3);
+  align-content: start;
 }
 .trend-hint {
-  margin: var(--space-2) 0 0;
+  margin: 0;
 }
-.snapshot-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+
+/* 次块：状态摘要编年史（刻线行） */
+.snapshot-block {
+  grid-column: 2;
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+}
+.snapshot-line {
+  margin: 0;
 }
 .recent-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+}
+.recent-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s3);
+  align-items: baseline;
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.recent-list li:last-child {
+  border-bottom: 0;
+}
+.recent-no {
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--accent-deep);
 }
 .recent-list a {
-  color: var(--c-primary);
+  font: 700 var(--fs-body) / 1.4 var(--display);
+  color: var(--ink);
   text-decoration: none;
-  font-size: var(--text-xs);
 }
 .recent-list a:hover {
   text-decoration: underline;
+  text-decoration-color: var(--accent-deep);
+  text-underline-offset: 3px;
 }
-.muted {
-  color: var(--c-ink-2);
-  font-size: var(--text-xs);
-  margin: 0;
+
+/* 空态：虚线抽屉横贯全宽 */
+.empty-band {
+  grid-column: 1 / -1;
 }
-/* UX-008：≤520px 指标卡 2 列（4 列挤压不可读） */
-@media (max-width: 520px) {
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+/* ≤900：单列重排（视图题→换挡杆→读数条→轨迹→摘要） */
+@media (max-width: 900px) {
+  .records-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-head,
+  .shift,
+  .readout,
+  .trend-block,
+  .snapshot-block,
+  .empty-band {
+    grid-column: 1;
   }
 }
 </style>

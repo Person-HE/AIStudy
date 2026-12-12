@@ -45,13 +45,13 @@ def _parse_design_table() -> list[tuple[int, str, int | None, str]]:
 
 def test_design_table_itself_parses_50() -> None:
     rows = _parse_design_table()
-    assert len(rows) == 50, "§2 总表应恰 50 行（解析失败=表格式漂移）"
+    assert len(rows) == 51, "§2 总表应恰 51 行（解析失败=表格式漂移）"
 
 
 def test_registry_one_to_one_with_design() -> None:
     rows = _parse_design_table()
-    assert [r[0] for r in rows] == list(range(1, 51))  # 序号 1~50 连续
-    assert len(ALL_CODES) == 50
+    assert [r[0] for r in rows] == list(range(1, 52))  # 序号 1~51 连续
+    assert len(ALL_CODES) == 51
     for seq, name, http, msg in rows:
         code = ErrorCode[name]  # 未知码=没注册，直接 KeyError
         assert code.seq == seq
@@ -145,7 +145,7 @@ def test_sse_error_event_reuses_code_table() -> None:
 def test_frontend_mirror_matches_backend() -> None:
     ts = FRONTEND_TS.read_text(encoding="utf-8")
     pairs = dict(re.findall(r'^\s*([A-Z_]+): "([^"]+)",', ts, re.M))
-    assert len(pairs) == 50, f"前端镜像应 50 码，实际 {len(pairs)}"
+    assert len(pairs) == 51, f"前端镜像应 51 码，实际 {len(pairs)}"
     for code in ALL_CODES:
         assert code.name in pairs, code.name
         assert pairs[code.name] == code.message, code.name

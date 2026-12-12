@@ -1,4 +1,4 @@
-"""共享异步测试夹具：空库迁移 + open_db + 本位用户(id=1) + user/kp/lp 基础行。"""
+﻿"""共享异步测试夹具：空库迁移 + open_db + 本位用户(id=1) + user/kp/lp 基础行。"""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class UnreachableTransport:
     """
 
     async def complete(
-        self, messages: list[dict], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ):
         raise LLMUnavailable("tests: unreachable transport (BUG-001 guard)")
 

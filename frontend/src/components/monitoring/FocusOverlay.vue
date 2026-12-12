@@ -31,8 +31,8 @@ const KIND_META = {
       </div>
       <p class="overlay-text">{{ overlay.text }}</p>
       <div class="overlay-ctas">
-        <button class="cta-learn btn btn-primary" type="button" @click="emit('dismiss')">回到学习</button>
-        <button class="cta-play btn" type="button" @click="emit('play')">玩个小游戏</button>
+        <button class="cta-learn btn btn-ghost" type="button" @click="emit('dismiss')">回到学习</button>
+        <button class="cta-play btn btn-primary" type="button" @click="emit('play')">玩个小游戏</button>
       </div>
     </div>
     <div v-else class="overlay-panel k-card">
@@ -51,76 +51,79 @@ const KIND_META = {
   justify-content: center;
 }
 
-/* 罩面：--c-bg 半透明淡影（用 opacity 调淡，无裸色值）+ 微磨砂 */
+/* 罩面：呢绒深底（guild-deep 90% 遮罩）+ 微磨砂 */
 .focus-overlay::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--c-bg);
-  opacity: 0.82;
+  background: rgba(34, 54, 43, 0.9);
   backdrop-filter: blur(2px);
 }
 
+/* 中央纸面介入卡/面板：材质由 .k-card 提供，这里只管摆位 */
 .overlay-card,
 .overlay-panel {
   position: relative;
   z-index: 1;
-  box-shadow: var(--shadow-capsule);
 }
 
 .overlay-card {
-  width: min(360px, calc(100% - var(--space-8)));
-  padding: var(--space-6) var(--space-6) var(--space-4);
+  width: min(360px, calc(100% - var(--s5) * 2));
+  padding: var(--s5) var(--s5) var(--s4);
 }
 
+/* mono 关闭钮（×=回执） */
 .overlay-close {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  width: var(--space-6);
-  height: var(--space-6);
+  top: var(--s2);
+  right: var(--s2);
+  width: var(--s5);
+  height: var(--s5);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
   background: none;
-  color: var(--c-mark);
+  color: var(--muted);
   cursor: pointer;
-  font-size: var(--text-md);
+  font-family: var(--mono);
+  font-size: var(--fs-body);
   line-height: 1;
   padding: 0;
-  transition: color var(--dur-1) var(--ease-soft);
+  transition: color var(--t-fast) var(--ease-soft);
 }
 
 .overlay-close:hover {
-  color: var(--c-ink);
+  color: var(--ink);
 }
 
 .overlay-head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--s2);
 }
 
 .overlay-title {
   margin: 0;
 }
 
+/* 执事台词：宋体 */
 .overlay-text {
-  font-size: var(--text-sm);
-  color: var(--c-ink);
-  margin: var(--space-3) 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  margin: var(--s3) 0 var(--s4);
 }
 
 .overlay-ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--s3);
 }
 
 .overlay-panel {
-  width: min(460px, calc(100% - var(--space-8)));
-  padding: var(--space-6);
+  width: min(460px, calc(100% - var(--s5) * 2));
+  padding: var(--s5);
 }
 </style>

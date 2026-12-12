@@ -87,16 +87,20 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 纸面作答卡内列：卡壳由 FocusOverlay 的介入卡（.k-card 纸面）提供，这里只列对局内容 */
 .recall-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--s3);
   max-width: 420px;
 }
 
+/* 口径提示：mono 刻线行（muted 字面沿用全局 .muted） */
 .panel-tip {
   margin: 0;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--c-hairline); /* 口径提示：刻线行 */
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
 }
 </style>

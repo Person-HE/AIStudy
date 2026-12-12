@@ -156,19 +156,20 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 等待占位：次纸面签牌（--surface-2 底 + 纸纤维线框）；骨架条换 --line/--surface-2 材质，无动画类 */
 .placeholder,
 .failed {
-  background: var(--c-plate);
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-plate);
-  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: var(--s4);
 }
 
 .pallet-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: var(--s3);
+  margin-bottom: var(--s3);
 }
 
 .pallet {
@@ -190,34 +191,36 @@ onUnmounted(() => {
 
 .pallet path,
 .pallet .pin {
-  fill: var(--c-surface);
-  stroke: var(--c-ink-2);
+  fill: var(--surface);
+  stroke: var(--muted);
   stroke-width: 1.2;
 }
 
 .pallet .pin {
-  fill: var(--c-primary);
+  fill: var(--accent);
   stroke: none;
 }
 
 .pallet-read {
-  font-family: var(--font-num);
+  margin: 0;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--c-ink);
+  font-size: var(--fs-small);
+  color: var(--ink);
 }
 
 .rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s2);
 }
 
+/* 骨架条：裁切纸条（surface-2/line 交替纹理） */
 .bar {
   height: 14px;
-  border-radius: var(--radius-plate);
-  background: repeating-linear-gradient(45deg, var(--c-surface), var(--c-surface) 8px, var(--c-plate) 8px, var(--c-plate) 16px);
-  border: 1px solid var(--c-hairline);
+  border-radius: var(--r-control);
+  background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 8px, var(--line) 8px, var(--line) 16px);
+  border: 1px solid var(--hairline);
 }
 
 .w80 { width: 80%; }
@@ -227,7 +230,7 @@ onUnmounted(() => {
 .canvas-frame {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s2);
 }
 
 .bar.canvas {
@@ -240,33 +243,34 @@ onUnmounted(() => {
 
 .progress {
   height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--c-surface);
-  border: 1px solid var(--c-hairline);
+  border-radius: var(--r-slip);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
   overflow: hidden;
 }
 
 .progress-fill {
   display: block;
   height: 100%;
-  transition: width var(--dur-3) var(--ease-settle); /* 显影终态（240/400ms 系列） */
+  transition: width var(--t-view) var(--ease-out);
 }
 
-.hot-1 { background: var(--c-mark); }
-.hot-2 { background: var(--c-primary); }
-.hot-3 { background: var(--c-brass-deep); }
+/* 显影三段：呢绒绿 → 金深 → 金满（色温读数） */
+.hot-1 { background: var(--guild); }
+.hot-2 { background: var(--accent-deep); }
+.hot-3 { background: var(--accent); }
 
 .failed {
-  border-color: rgba(162, 38, 31, 0.4);
+  border-color: rgba(162, 38, 31, 0.45);
 }
 
 .failed-sweep {
   height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--c-surface);
-  border: 1px solid var(--c-hairline);
+  border-radius: var(--r-slip);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
   overflow: hidden;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--s3);
 }
 
 .failed-fill {
@@ -274,8 +278,8 @@ onUnmounted(() => {
 }
 
 .err-text {
-  margin: 0 0 var(--space-3);
-  color: var(--c-danger);
-  font-size: var(--text-sm);
+  margin: 0 0 var(--s3);
+  color: var(--danger);
+  font-size: var(--fs-small);
 }
 </style>

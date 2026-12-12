@@ -10,14 +10,13 @@ defineProps<{ state: HomeState }>();
 </script>
 
 <template>
-  <section class="k-card streak-block" data-testid="streak-block">
-    <header class="block-head">
-      <h2>今日状态</h2>
-    </header>
+  <!-- 呢绒 HUD 属性区：今日投入分钟（真实 records 读数；状态行中性无催促词） -->
+  <section class="streak-block" data-testid="streak-block">
+    <h2 class="streak-name label">今日状态</h2>
     <EmptyState v-if="state.streakErr" title="今日记录暂不可看" hint="稍后会自动重试" />
     <template v-else-if="state.streak">
       <p class="streak-min">
-        已投入 <span class="num">{{ state.streak.study_minutes }}</span> 分钟
+        已投入 <span class="min-read num">{{ state.streak.study_minutes }}</span> 分钟
       </p>
       <p class="streak-state">
         {{ state.streak.study_minutes >= 30 ? "今天已经学了一会儿" : "今天还没开始" }}
@@ -28,32 +27,39 @@ defineProps<{ state: HomeState }>();
 </template>
 
 <style scoped>
+/* 呢绒 HUD 属性行（velvet 面料与空态反白由 Home .hud 统一处理） */
 .streak-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  border-top: 1px solid var(--guild-line);
+  padding-top: var(--s3);
 }
 
-.block-head h2 {
+.streak-name {
+  color: var(--accent);
+}
+
+.streak-min {
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--surface);
+  opacity: 0.92;
 }
 
-.streak-min,
-.streak-state {
-  margin: 0;
-}
-
-.num {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xl);
-  color: var(--c-ink);
+.min-read {
   font-weight: 700;
+  font-size: 22px;
+  padding: 0 var(--s1);
+  color: var(--surface);
 }
 
 .streak-state {
-  color: var(--c-ink-2);
-  font-size: var(--text-xs);
+  margin: 0;
+  font: 500 var(--fs-label)/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--surface);
+  opacity: 0.7;
 }
 </style>

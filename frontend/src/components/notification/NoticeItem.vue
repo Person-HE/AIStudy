@@ -37,7 +37,10 @@ async function onClick() {
     <button class="row" type="button" @click="onClick">
       <span class="dot" v-if="unreadLike" aria-hidden="true"></span>
       <span class="main">
-        <span class="title">{{ item.title }}</span>
+        <span class="title-row">
+          <span class="title">{{ item.title }}</span>
+          <span v-if="item.biz_ref?.type" class="chip biz-type">{{ item.biz_ref?.type }}</span>
+        </span>
         <span class="body">{{ item.body }}</span>
       </span>
       <time class="time">{{ timeText }}</time>
@@ -46,38 +49,44 @@ async function onClick() {
 </template>
 
 <style scoped>
+/* 通知行：hairline 刻线分隔 + mono 时间列 + 宋体标题 + biz_ref 类型 chip；
+   未读=金缘左 3px（inset 零位移）+ 金染圆点，已读整行降显 */
 .notice-item {
   list-style: none;
-  border-bottom: 1px solid var(--c-hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .notice-item:last-child {
   border-bottom: none;
 }
 
+.notice-item:not(.muted) {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .row {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
   background: transparent;
   border: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-soft);
+  transition: background-color var(--t-fast) var(--ease-soft);
 }
 
 .row:hover {
-  background: var(--c-plate);
+  background: var(--surface-2);
 }
 
-/* 未读徽点：黄铜实底（badge-dot 同族） */
+/* 未读圆点：金染（与金缘同族形状编码） */
 .dot {
   width: 7px;
   height: 7px;
-  border-radius: var(--radius-pill);
-  background: var(--c-primary);
+  border-radius: 999px;
+  background: var(--accent);
   flex: none;
 }
 
@@ -89,30 +98,43 @@ async function onClick() {
   min-width: 0;
 }
 
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+/* 宋体标题 */
 .title {
-  font-weight: 600;
-  color: var(--c-ink);
-  font-size: var(--text-sm);
+  font-family: var(--body);
+  font-weight: 700;
+  color: var(--ink);
+  font-size: var(--fs-small);
+}
+
+/* biz_ref 类型 chip：mono 编码签条（目录编号语言） */
+.biz-type {
+  text-transform: uppercase;
 }
 
 .body {
-  color: var(--c-ink-2);
-  font-size: var(--text-xs);
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: var(--fs-label);
 }
 
-/* 到点读数：mono 钟摆字 */
+/* 到点读数：mono 时间列 */
 .time {
-  color: var(--c-ink-2);
-  font-family: var(--font-num);
+  color: var(--muted);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   flex: none;
 }
 
-/* 已读灰化：整行退墨（--c-mark 半墨） */
-.muted .title,
-.muted .body,
-.muted .time {
-  color: var(--c-mark);
+/* 已读降显 */
+.muted {
+  opacity: 0.6;
 }
 </style>

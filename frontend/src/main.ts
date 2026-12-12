@@ -6,6 +6,7 @@ import { mountTracker } from "./services/tracker";
 import { mountWatchdog } from "./services/watchdog";
 import { registerServiceWorker } from "./services/push";
 import "./styles/tokens.css";
+import "./styles/app.css";
 
 const app = createApp(App);
 const router = makeRouter();

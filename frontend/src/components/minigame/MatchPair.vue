@@ -82,21 +82,29 @@ function chooseOpt(e: Event): void {
 </template>
 
 <style scoped>
+/* 公会化：双列对牌材质换皮（呢绒台面上的纸面签）——概念签/解释签=纸面按键
+   （金缘 hover、按下位金缘），提示与反馈=纸签条；配对逻辑/计分不动 */
 .match-pair {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s3);
+  min-width: 0;
 }
 
 .hint {
   margin: 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  align-self: flex-start;
+  font: 500 var(--fs-label) / 1.8 var(--mono);
+  padding: 0 var(--s2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--muted);
 }
 
 .cols {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--s4);
   align-items: flex-start;
 }
 
@@ -105,48 +113,59 @@ function chooseOpt(e: Event): void {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s2);
   list-style: none;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
 .left-btn,
 .right-btn {
   width: 100%;
+  min-height: 44px;
   text-align: left;
-  border: 1px solid var(--c-hairline);
-  background: var(--c-surface);
-  color: var(--c-ink);
-  border-radius: var(--radius-plate);
-  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--s2) var(--s3);
+  font: 400 var(--fs-small) / 1.4 var(--body);
   cursor: pointer;
-  font-size: var(--text-xs);
-  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  transition: border-color var(--t-fast) var(--ease-soft), box-shadow var(--t-fast) var(--ease-soft);
 }
 
+/* 左列按下位：金缘 + 次纸面 */
 .left-btn[aria-pressed="true"] {
-  border-color: var(--c-primary);
-  background: var(--c-plate);
+  border-color: var(--accent-deep);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--accent-deep);
 }
 
 .left-btn:hover,
 .right-btn:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-plate);
+  border-color: var(--accent-deep);
+  box-shadow: 0 1px 0 rgba(34, 26, 14, 0.12);
 }
 
+/* 配对反馈：纸签条（形状+文字双编码，呢绒/纸面均可读） */
 .feedback {
   margin: 0;
-  font-size: var(--text-xs);
-  font-family: var(--font-num);
+  align-self: flex-start;
+  font: 500 var(--fs-label) / 1.8 var(--mono);
+  padding: 0 var(--s2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  background: var(--surface);
 }
 
 .feedback.ok {
-  color: var(--c-ok);
+  color: var(--ok);
+  border-color: rgba(61, 107, 79, 0.45);
 }
 
 .feedback.bad {
-  color: var(--c-danger);
+  color: var(--danger);
+  border-color: rgba(162, 38, 31, 0.45);
 }
 </style>

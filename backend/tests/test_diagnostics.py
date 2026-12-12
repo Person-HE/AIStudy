@@ -43,7 +43,7 @@ class RepeatTransport:
         self.replies = list(replies)
         self.calls: list[list[dict[str, str]]] = []
 
-    async def complete(self, messages, *, timeout, json_mode=False) -> TransportResult:
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None) -> TransportResult:
         self.calls.append(list(messages))
         text = self.replies[min(len(self.calls) - 1, len(self.replies) - 1)]
         return TransportResult(text=text, tokens_in=1, tokens_out=1)
@@ -54,7 +54,7 @@ class RepeatTransport:
 
 
 class UnavailableTransport:
-    async def complete(self, messages, *, timeout, json_mode=False):
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None):
         raise LLMUnavailable("模拟网络不可达")
 
     async def stream(self, messages, *, first_byte_timeout):  # pragma: no cover

@@ -1,5 +1,5 @@
-// 复习域组件渲染测（T-075）：ReviewCard due chip 逾期红标/未来 ontime、SelfReport
-// maxlength=500+计数+空禁用+离线禁用、UpcomingBar 按日聚合徽标/空态「暂无排期」。
+// 复习域组件渲染测（T-075 v2 检验式）：ReviewCard due chip 逾期红标/未来 ontime +
+// 去检验链（/check/{lpId}）、UpcomingBar 按日聚合徽标/空态「暂无排期」。
 import { beforeAll, expect, it } from "vitest";
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -15,6 +15,7 @@ async function render(node: () => ReturnType<typeof h>): Promise<string> {
     history: createMemoryHistory(),
     routes: [
       { path: "/learn/:lpId?", name: "learn", component: { render: () => h("div") } },
+      { path: "/check/:lpId?", name: "check", component: { render: () => h("div") } },
       { path: "/plan", name: "plan", component: { render: () => h("div") } },
     ],
   });
@@ -32,7 +33,7 @@ const BASE: ReviewItem = {
   ai_adjust: 1.0,
 };
 
-it("ReviewCard：未来 due → 今日 chip + 重新学链 + 档位标签", async () => {
+it("ReviewCard：未来 due → 今日 chip + 重新学链 + 去检验链 + 档位标签", async () => {
   const Card = (await import("./ReviewCard.vue")).default;
   const html = await render(() => h(Card, { item: BASE }));
   expect(html).toContain("位运算");
@@ -40,6 +41,8 @@ it("ReviewCard：未来 due → 今日 chip + 重新学链 + 档位标签", asyn
   expect(html).not.toContain("due-chip late");
   expect(html).toContain('href="/learn/11"');
   expect(html).toContain("重新学");
+  expect(html).toContain('href="/check/11"');
+  expect(html).toContain("去检验");
   expect(html).toContain("5m");
 });
 
@@ -54,19 +57,12 @@ it("ReviewCard：过期 due → 待复习红标 chip（late 类，非焦虑词�
   expect(html).not.toMatch(/落后|超期|落后于/);
 });
 
-it("SelfReport：maxlength=500 + 计数 0/500 + 空文本禁用提交", async () => {
-  const SelfReport = (await import("./SelfReport.vue")).default;
-  const html = await render(() => h(SelfReport));
-  expect(html).toContain('maxlength="500"');
-  expect(html).toContain("0/500");
-  expect(html).toMatch(/submit[^>]*disabled/);
-});
-
-it("SelfReport：offline/ busy 双禁用 + 占位文案", async () => {
-  const SelfReport = (await import("./SelfReport.vue")).default;
-  const html = await render(() => h(SelfReport, { disabled: true, busy: false }));
-  expect(html).toContain("disabled");
-  expect(html).toContain("说说这次复习你记住了多少");
+it("ReviewCard：自述提交面已移除（检验式改造——无 textarea/提交按钮）", async () => {
+  const Card = (await import("./ReviewCard.vue")).default;
+  const html = await render(() => h(Card, { item: BASE }));
+  expect(html).not.toContain("<textarea");
+  expect(html).not.toContain("submit");
+  expect(html).toContain("自动结转"); // 检验式说明文案
 });
 
 it("UpcomingBar：按日聚合计数（同日两项归一枚标）+ 空态暂无排期", async () => {

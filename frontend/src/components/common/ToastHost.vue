@@ -25,32 +25,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 右上纸面签条堆叠：k-card 纸面材质 + 类型左缘 3px 形状编码（3s 去重逻辑在 services/toast.ts） */
 .toast-wrap {
   position: fixed;
-  top: var(--space-4);
-  right: var(--space-4);
+  top: var(--s4);
+  right: var(--s4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s2);
   z-index: 90;
 }
 
 .toast {
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-xs);
-  color: var(--c-ink);
-  border-left: 3px solid var(--c-hairline);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-slip);
+  border-left: 3px solid var(--hairline);
+  font: 600 var(--fs-small) / 1.5 var(--body);
+  color: var(--ink);
 }
 
 .toast.error {
-  border-left-color: var(--c-danger);
+  border-left-color: var(--seal);
 }
 
 .toast.info {
-  border-left-color: var(--c-primary);
+  border-left-color: var(--accent);
 }
 
 .toast.success {
-  border-left-color: var(--c-ok);
+  border-left-color: var(--ok);
 }
 </style>

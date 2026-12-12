@@ -1,4 +1,4 @@
-"""T-036 知识域异常分支与集成单测（03-knowledge-domain.md T-036 验收 3 条）。
+﻿"""T-036 知识域异常分支与集成单测（03-knowledge-domain.md T-036 验收 3 条）。
 
 - AC-005-2（同名库冲突）：同名建库→409 KB_NAME_EXISTS #12。
 - AC-005-1（多库隔离）：跨用户/跨库查询串库=0（集成复核；单点已由 T-034 覆盖）。
@@ -33,7 +33,7 @@ class BadTransport:
     """返回非 JSON 的假 transport → AI_OUTPUT_INVALID 全路径真实走通。"""
 
     async def complete(
-        self, messages: list[Any], *, timeout: float, json_mode: bool = False
+        self, messages: list[Any], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(text="这不是 JSON", tokens_in=1, tokens_out=1)
 
@@ -45,7 +45,7 @@ class ZeroKpTransport:
     """expand 返回 0 KP → EXPAND_NO_POINT #17。"""
 
     async def complete(
-        self, messages: list[Any], *, timeout: float, json_mode: bool = False
+        self, messages: list[Any], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(
             text=json.dumps({"docs": [], "kp_list": []}), tokens_in=1, tokens_out=1
@@ -142,7 +142,7 @@ async def test_ac006_1_full_chain_three_sources(
 
     class FakeTransport:
         async def complete(
-            self, messages: list[Any], *, timeout: float, json_mode: bool = False
+            self, messages: list[Any], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
         ) -> TransportResult:
             return TransportResult(text=payload, tokens_in=1, tokens_out=1)
 

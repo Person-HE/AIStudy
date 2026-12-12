@@ -39,75 +39,102 @@ onMounted(() => {
 <template>
   <div class="achieve-page">
     <header class="page-head">
-      <h1>我的成就</h1>
+      <p class="label page-kicker">GUILD RECORDS · 公会档案</p>
+      <h1 class="block-title">我的成就</h1>
     </header>
 
-    <section class="role-card k-card" data-testid="role-card">
-      <LevelRing :level="state.level" :exp="state.exp" :progress="state.progress" />
-      <div class="radar" data-testid="stat-radar">
-        <svg viewBox="0 0 100 104" role="img" aria-label="三属性雷达">
-          <circle cx="50" cy="52" r="1" fill="none" />
-          <polygon points="50,18 79.6,69 20.4,69" class="radar-grid" />
-          <polygon :points="radar.points" class="radar-fill" />
-          <text x="50" y="14" text-anchor="middle" class="radar-label">memory {{ radar.axes[0].value }}</text>
-          <text x="50" y="24" text-anchor="middle" class="radar-sub">记性</text>
-          <text x="84" y="80" text-anchor="middle" class="radar-label">logic {{ radar.axes[1].value }}</text>
-          <text x="84" y="90" text-anchor="middle" class="radar-sub">推理</text>
-          <text x="16" y="80" text-anchor="middle" class="radar-label">focus {{ radar.axes[2].value }}</text>
-          <text x="16" y="90" text-anchor="middle" class="radar-sub">专注</text>
-        </svg>
-      </div>
-    </section>
+    <div class="achieve-grid">
+      <!-- 主块：呢绒角色状态板（COMP-03）：Lv 大读数 + XP 条真实百分比 + 三属性真实数值 -->
+      <section class="hud" data-testid="role-card" aria-label="角色状态">
+        <p class="hud__name label">冒险者</p>
+        <LevelRing :level="state.level" :exp="state.exp" :progress="state.progress" />
+        <dl class="hud__attrs" data-testid="stat-radar" aria-label="三属性雷达">
+          <div class="attr" :aria-label="`memory ${radar.axes[0].value}`">
+            <dt>memory <span class="attr__zh">记性</span></dt>
+            <dd class="num">{{ radar.axes[0].value }}</dd>
+            <span class="attr__bar" :style="{ '--v': `${radar.axes[0].value}%` }" aria-hidden="true"></span>
+          </div>
+          <div class="attr" :aria-label="`logic ${radar.axes[1].value}`">
+            <dt>logic <span class="attr__zh">推理</span></dt>
+            <dd class="num">{{ radar.axes[1].value }}</dd>
+            <span class="attr__bar" :style="{ '--v': `${radar.axes[1].value}%` }" aria-hidden="true"></span>
+          </div>
+          <div class="attr" :aria-label="`focus ${radar.axes[2].value}`">
+            <dt>focus <span class="attr__zh">专注</span></dt>
+            <dd class="num">{{ radar.axes[2].value }}</dd>
+            <span class="attr__bar" :style="{ '--v': `${radar.axes[2].value}%` }" aria-hidden="true"></span>
+          </div>
+        </dl>
+      </section>
 
-    <BadgeWall :badges="state.badges" />
+      <!-- 次块：蜡封徽章墙（未获得 = is-empty 虚线空章，形状编码；不显示达成进度数字） -->
+      <section class="wall-block" aria-label="徽章墙">
+        <p class="label wall-kicker">BADGE WALL · 徽章墙</p>
+        <BadgeWall :badges="state.badges" />
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .achieve-page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: var(--space-2) 0 var(--space-8);
-}
-.page-head {
-  margin: var(--space-2) 0 var(--space-3);
-}
-.page-head h1 {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-}
-.role-card {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  flex-direction: column;
+  gap: var(--s4);
 }
-.radar {
-  flex: 1;
-  max-width: 260px;
+
+.page-head {
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--hairline);
 }
-.radar svg {
-  width: 100%;
-  height: auto;
-  display: block;
+
+.page-kicker {
+  margin: 0 0 var(--s2);
 }
-.radar-grid {
-  fill: none;
-  stroke: var(--c-hairline);
+
+/* 非对称 5/7：主块=呢绒状态板（视觉重心），次块=徽章墙；≤900 单列重排 HUD→徽章墙 */
+.achieve-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s4);
+  align-items: start;
 }
-.radar-fill {
-  fill: rgba(149, 112, 31, 0.25);
-  stroke: var(--c-primary);
+
+/* 呢绒上的名牌：金（参照 hud__name，mono 小字） */
+.hud__name {
+  color: var(--accent);
 }
-.radar-label {
-  fill: var(--c-mark);
-  font-size: 8px;
+
+/* 三维一排（属性条共用 .attr__bar，--v 传真实 0-100 值，零值=空槽） */
+.hud__attrs {
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
 }
-.radar-sub {
-  fill: var(--c-ink-2);
-  font-size: 7px;
+
+.attr__zh {
+  margin-left: var(--s1);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.wall-block {
+  display: grid;
+  gap: var(--s3);
+}
+
+.wall-kicker {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .achieve-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .hud__attrs {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

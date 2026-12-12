@@ -18,7 +18,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 import app.main as main_mod
@@ -172,10 +172,14 @@ async def test_read_idempotent_via_service(db_conn):  # noqa: ARG001
 
 async def test_no_read_all_route(client: TestClient):  # noqa: ARG001
     """验收：无 read-all 路由（路由表断言）。"""
+    # fastapi 0.162+ include_router 走 _IncludedRouter 惰性包装，app.router.routes
+    # 不再平铺 APIRoute → 用官方展平 API iter_route_contexts 内省（断言语义不变）
     routes = [
-        (r.path, tuple(sorted(r.methods)))
-        for r in main_mod.app.router.routes
-        if isinstance(r, APIRoute) and "/notifications" in r.path
+        (ctx.path, tuple(sorted(ctx.methods or ())))
+        for ctx in iter_route_contexts(main_mod.app.router.routes)
+        if isinstance(ctx.original_route, APIRoute)
+        and ctx.path is not None
+        and "/notifications" in ctx.path
     ]
     assert ("/api/v1/notifications", ("GET",)) in routes
     assert ("/api/v1/notifications/{notification_id}/read", ("POST",)) in routes

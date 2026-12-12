@@ -115,7 +115,7 @@ function send(): void {
 .suggestions {
   margin: var(--space-1) 0 var(--space-2);
   padding-left: 20px;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
 }
 
 .retry-btn {

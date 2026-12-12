@@ -187,3 +187,41 @@ async def submit_batch(body: BatchIn) -> dict[str, Any]:
             if attempt == 2:
                 raise
     return {"accepted": accepted, "dropped": dropped}
+
+
+# --------------------------------------------------------------------------- #
+# S1 聚合读口（learner 域承接）：constitution 一.14——learner 禁直查 behavior_event，
+# 窗口行为聚合读经本函数唯一入口（只读单查询，一.1；租户过滤由 data 层注入，一.2）。
+# --------------------------------------------------------------------------- #
+
+_READ_WINDOW_MAX_MIN = 24 * 60
+
+
+async def read_recent_events(minutes: int) -> list[dict[str, Any]]:
+    """近 N 分钟行为行（ts 升序；meta 解析为 dict，坏 JSON 记空）。
+
+    minutes 越界收口 [1, 1440]（调用方 Query 已先行约束，此处防御性收口）。
+    返回聚合数值面（event_type/page_path/ts/meta 白名单键），不含任何正文内容
+    （meta 白名单键面 security §3.1，mon-meta-whitelist-single 单源承接不变）。
+    """
+    window = max(1, min(int(minutes), _READ_WINDOW_MAX_MIN))
+    cutoff = (datetime.now(timezone.utc) - timedelta(minutes=window)).strftime(_ISO)
+    rows = await db.q(
+        "SELECT event_type, page_path, ts, meta FROM behavior_event "
+        "WHERE user_id = :user_id AND ts >= :cutoff ORDER BY ts ASC",
+        {"cutoff": cutoff},
+    )
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        meta: dict[str, Any] = {}
+        if r["meta"]:
+            try:
+                parsed = json.loads(r["meta"])
+                if isinstance(parsed, dict):
+                    meta = parsed
+            except (TypeError, ValueError):
+                meta = {}
+        out.append(
+            {"event_type": r["event_type"], "page_path": r["page_path"], "ts": r["ts"], "meta": meta}
+        )
+    return out

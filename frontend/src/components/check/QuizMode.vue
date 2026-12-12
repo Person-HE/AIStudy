@@ -71,14 +71,18 @@ function pick(e: Event): void {
 </template>
 
 <style scoped>
+/* 公会化：试炼台·客观题——纸面题牌列（k-card 材质来自全局），题干黑体、
+   选项=纸签按键（金缘 hover / 按下位），对错=中性签条（零数值激励） */
 .quiz-mode {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--s4) var(--s5);
+  display: grid;
+  gap: var(--s4);
 }
 
 .questions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--s4);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -87,21 +91,26 @@ function pick(e: Event): void {
 .q-item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--c-hairline);
+  gap: var(--s2);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.q-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .stem {
   margin: 0;
-  font-size: var(--text-sm);
-  color: var(--c-ink);
+  font: 700 var(--fs-body) / 1.5 var(--display);
+  color: var(--ink);
 }
 
 .options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s2);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -109,37 +118,52 @@ function pick(e: Event): void {
 
 .option {
   width: 100%;
+  min-height: 44px;
   text-align: left;
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-plate);
-  background: var(--c-surface);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--c-ink);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  padding: var(--s2) var(--s3);
+  font: 400 var(--fs-small) / 1.4 var(--body);
+  color: var(--ink);
   cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  transition: border-color var(--t-fast) var(--ease-soft), box-shadow var(--t-fast) var(--ease-soft),
+    transform var(--t-fast) var(--ease-out);
 }
 
 .option:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-plate);
+  border-color: var(--accent-deep);
+  box-shadow: 0 1px 0 rgba(34, 26, 14, 0.12);
 }
 
+.option:active {
+  transform: translateY(2px);
+}
+
+/* 按下位：金缘 + 次纸面 */
 .option[aria-pressed="true"] {
-  border-color: var(--c-primary);
-  background: var(--c-plate);
+  border-color: var(--accent-deep);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--accent-deep);
 }
 
+/* 对错反馈：纸签条（形状+文字双编码） */
 .feedback {
-  font-size: var(--text-xs);
-  font-family: var(--font-num);
+  align-self: flex-start;
+  font: 500 var(--fs-label) / 1.8 var(--mono);
+  padding: 0 var(--s2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
 }
 
 .feedback.ok {
-  color: var(--c-ok);
+  color: var(--ok);
+  border-color: rgba(61, 107, 79, 0.45);
 }
 
 .feedback.bad {
-  color: var(--c-danger);
+  color: var(--danger);
+  border-color: rgba(162, 38, 31, 0.45);
 }
 </style>

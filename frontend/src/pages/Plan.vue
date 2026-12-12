@@ -48,17 +48,16 @@ function onToggle(item: TodayItem, done: boolean) {
 
 <template>
   <div class="plan-page">
-    <!-- 标题行 -->
-    <div class="page-head">
-      <div class="head-copy">
-        <h1 class="block-title">工单台</h1>
-        <p class="block-hint">目标拆成小点排进轮系，勾完今天的学习工序</p>
-      </div>
-    </div>
+    <!-- 视图题：计划 · 委托板（罗盘站名同源） -->
+    <header class="plan-head">
+      <p class="head-kicker label">计划 · 委托板</p>
+      <h1 class="page-title">工单台</h1>
+      <p class="page-sub block-hint">目标拆成小点排进轮系，勾完今天的学习工序</p>
+    </header>
 
-    <!-- 规则 5：今日段置顶 -->
-    <section class="today-col k-card">
-      <p class="col-title block-title">今日 · {{ state.today?.date ?? state.week }}</p>
+    <!-- 规则 5：今日段置顶——委托单钉链（slip 五态 1:1 对应 LearningPoint 状态机） -->
+    <section class="today">
+      <h2 class="col-title">今日 · {{ state.today?.date ?? state.week }}</h2>
       <template v-if="state.today && state.today.items.length > 0">
         <ChecklistRow
           v-for="item in state.today.items"
@@ -70,163 +69,161 @@ function onToggle(item: TodayItem, done: boolean) {
       <EmptyState v-else title="今日暂无清单" hint="目标拆解完成后，这里会出现当天的学习点位" />
     </section>
 
-    <div class="cols">
-      <!-- 目标卡：ready 出卡片；pending/running 骨架；failed 重试（规则 1/2/3/4） -->
-      <section class="goals-col k-card">
-        <p class="col-title block-title">目标轮系</p>
-        <GoalCreateCard
-          v-if="state.goals.length === 0 || diagnosticId !== null"
-          :diagnostic-id="diagnosticId"
-          @submit="onCreate"
-        />
-        <p v-if="state.formError" class="form-error">{{ state.formError }}</p>
+    <!-- 目标轮系：ready 出卡片；pending/running 骨架；failed 重试（规则 1/2/3/4） -->
+    <section class="goals">
+      <h2 class="col-title">目标轮系</h2>
+      <GoalCreateCard
+        v-if="state.goals.length === 0 || diagnosticId !== null"
+        :diagnostic-id="diagnosticId"
+        @submit="onCreate"
+      />
+      <p v-if="state.formError" class="form-error">{{ state.formError }}</p>
 
-        <div v-for="g in readyGoals" :key="g.goal_id" class="goal-card">
-          <p class="goal-desc">{{ g.description }}</p>
-          <p class="goal-meta read">目标 #{{ g.goal_id }} · 拆解完成</p>
-        </div>
+      <article v-for="g in readyGoals" :key="g.goal_id" class="goal-row">
+        <p class="goal-desc">{{ g.description }}</p>
+        <p class="goal-meta read">目标 #{{ g.goal_id }} · 拆解完成</p>
+      </article>
 
-        <div v-for="g in pendingish" :key="g.goal_id" class="goal-card">
-          <p class="goal-desc">{{ g.description }}</p>
-          <DecomposePlaceholder :decompose="g.decompose" />
-        </div>
+      <article v-for="g in pendingish" :key="g.goal_id" class="goal-row">
+        <p class="goal-desc">{{ g.description }}</p>
+        <DecomposePlaceholder :decompose="g.decompose" />
+      </article>
 
-        <div v-for="g in failedGoals" :key="g.goal_id" class="goal-card">
-          <p class="goal-desc">{{ g.description }}</p>
-          <DecomposePlaceholder :decompose="g.decompose" @retry="onRetry(g.goal_id)" />
-        </div>
-      </section>
+      <article v-for="g in failedGoals" :key="g.goal_id" class="goal-row">
+        <p class="goal-desc">{{ g.description }}</p>
+        <DecomposePlaceholder :decompose="g.decompose" @retry="onRetry(g.goal_id)" />
+      </article>
+    </section>
 
-      <!-- 周视：GET /plans?week 摘要（规则 4）；有未就绪目标时创建入口常驻 -->
-      <aside class="side-col">
-        <div class="week-card k-card">
-          <p class="col-title block-title">本周（{{ state.week }}）</p>
-          <ul class="week-list">
-            <li v-for="p in state.plans" :key="p.plan_id">
-              <span class="read">{{ p.week_start }} · {{ p.checklist_count }} 项</span>
-            </li>
-          </ul>
-          <p v-if="state.plans.length === 0" class="muted">暂无周计划</p>
-        </div>
-        <div v-if="state.goals.length > 0 && diagnosticId === null" class="side-form k-card">
-          <GoalCreateCard :diagnostic-id="null" @submit="onCreate" />
-        </div>
-      </aside>
-    </div>
+    <!-- 周视：GET /plans?week 摘要（规则 4）；有未就绪目标时创建入口常驻 -->
+    <aside class="side-col">
+      <div class="week-card panel">
+        <h2 class="col-title">本周（{{ state.week }}）</h2>
+        <ul class="week-list">
+          <li v-for="p in state.plans" :key="p.plan_id">
+            <span class="read">{{ p.week_start }} · {{ p.checklist_count }} 项</span>
+          </li>
+        </ul>
+        <p v-if="state.plans.length === 0" class="muted">暂无周计划</p>
+      </div>
+      <div v-if="state.goals.length > 0 && diagnosticId === null" class="side-form">
+        <GoalCreateCard :diagnostic-id="null" @submit="onCreate" />
+      </div>
+    </aside>
   </div>
 </template>
 
 <style scoped>
+/* 页面骨架：非对称 7fr/5fr 委托板 + 周视侧栏；≤900 单列重排（非缩放） */
 .plan-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 5fr);
+  gap: var(--s5) var(--s6);
+  align-items: start;
 }
 
-.page-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+/* 视图题 */
+.plan-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--s2);
 }
 
-/* 今日段：置顶铭牌 */
-.today-col {
-  padding: var(--space-4) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.head-kicker {
+  color: var(--accent-deep);
 }
 
+.page-title {
+  font: 900 var(--fs-h2) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+/* 分区轴线（今日 / 目标轮系 / 本周）：mono 刻度 + 墨轴 */
 .col-title {
-  margin: 0 0 var(--space-1);
+  font: 700 var(--fs-small) / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  padding-bottom: var(--s2);
+  border-bottom: 2px solid var(--ink);
 }
 
-/* 两列工位：目标轮系 + 周视侧栏 */
-.cols {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
+/* 主块：今日委托单钉链（纸卡直接钉在羊皮纸底上） */
+.today {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  gap: var(--s3);
 }
 
-.goals-col {
-  flex: 1;
-  padding: var(--space-4) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* 次块：目标轮系 */
+.goals {
+  grid-column: 1;
+  grid-row: 3;
+  display: grid;
+  gap: var(--s3);
 }
 
-.goal-card {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--c-hairline);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.goal-desc {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--c-ink);
-  font-weight: 600;
-}
-
-.goal-meta {
-  margin: 0;
-  font-size: var(--text-xs);
-}
-
-/* 周视侧栏 */
+/* 侧栏纵轨：跨今日 + 目标两行 */
 .side-col {
-  width: 280px;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  grid-column: 2;
+  grid-row: 2 / 4;
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
 }
 
 .week-card {
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  gap: var(--s2);
 }
 
 .week-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
 }
 
 .week-list li {
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--c-hairline);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .week-list li:last-child {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 .week-list .read {
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
 }
 
-.side-form {
-  padding: var(--space-4);
+/* 目标行：刻线分隔的委托登记 */
+.goal-row {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) 0;
 }
 
-/* ≤768 单列自适应 */
-@media (max-width: 768px) {
-  .cols {
-    flex-direction: column;
+.goal-row + .goal-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.goal-desc {
+  font: 700 var(--fs-body) / 1.5 var(--display);
+}
+
+.goal-meta {
+  font-size: var(--fs-label);
+}
+
+/* ≤900：单列重排（视图题→今日→目标→周视） */
+@media (max-width: 900px) {
+  .plan-page {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .today,
+  .goals,
   .side-col {
-    width: 100%;
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 </style>

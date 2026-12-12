@@ -31,18 +31,15 @@ const cells = computed(() =>
 </script>
 
 <template>
-  <ul class="badge-wall" data-testid="badge-wall">
-    <li v-for="c in cells" :key="c.id" :class="c.earned ? 'badge earned' : 'badge locked'">
-      <svg v-if="c.earned" class="badge-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8.5 12.5l2.4 2.4 4.8-5" fill="none" stroke-linecap="round" />
-      </svg>
-      <svg v-else class="badge-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="7" y="11" width="10" height="8" rx="1.5" />
-        <path d="M9.5 11V8.5a2.5 2.5 0 0 1 5 0V11" fill="none" stroke-linecap="round" />
-      </svg>
-      <span>{{ c.label }}</span>
-      <span v-if="!c.earned" class="locked-hint">未解锁</span>
+  <ul class="badge-wall" data-testid="badge-wall" aria-label="徽章墙">
+    <li
+      v-for="c in cells"
+      :key="c.id"
+      :class="c.earned ? 'badge earned seal-badge' : 'badge locked seal-badge is-empty'"
+    >
+      <span class="seal-badge__stamp" aria-hidden="true">{{ c.earned ? c.label.slice(0, 2) : "？" }}</span>
+      <span class="seal-badge__name">{{ c.label }}</span>
+      <span v-if="!c.earned" class="label locked-hint">未解锁</span>
     </li>
   </ul>
 </template>
@@ -50,47 +47,28 @@ const cells = computed(() =>
 <style scoped>
 .badge-wall {
   list-style: none;
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--s5) var(--s3);
 }
-.badge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-plate);
-  background: var(--c-surface);
-  box-shadow: var(--shadow-plate);
-  color: var(--c-ink);
-  font-size: var(--text-xs);
-  text-align: center;
-}
-.badge.earned {
-  border-color: rgba(149, 112, 31, 0.6);
-  color: var(--c-ink);
-}
-.badge.earned .badge-icon {
-  color: var(--c-primary);
-}
+
+/* locked 整位降显（形状编码：is-empty 虚线空章由共享 .seal-badge 承担） */
 .badge.locked {
-  color: var(--c-ink-2);
   opacity: 0.45;
 }
-.badge-icon {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
-  stroke: currentColor;
+
+/* 宋体徽章名 */
+.seal-badge__name {
+  font: 700 var(--fs-small)/1.4 var(--body);
+  color: var(--ink);
 }
-.locked-hint {
-  color: var(--c-ink-2);
-  letter-spacing: 0.02em;
+
+.badge.locked .seal-badge__name {
+  color: var(--muted);
 }
+
 @media (max-width: 520px) {
   .badge-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));

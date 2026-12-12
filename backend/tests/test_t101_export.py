@@ -8,6 +8,7 @@ DB 不可读→500 #41（流前探针）、Content-Disposition 附件名、路�
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
@@ -30,9 +31,15 @@ async def _seed() -> None:
         "INSERT INTO knowledge_base (user_id, name, created_at) VALUES (:uid, 'KB-a', '2026-10-20T00:00:00Z')", {"uid": 1}
     )
     kb = (await db.admin_q("SELECT id FROM knowledge_base"))[0]["id"]
+    # 软删行必须落在 SOFT_DELETE_WINDOW_DAYS(30 天) 窗内：lifespan 的 purge 任务
+    # 只物理清理超窗行，固定旧日期会被 purge 在导出前删掉（导出契约=含软删行）
+    deleted_recent = (datetime.now(timezone.utc) - timedelta(days=1)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     await db.admin_execute(
-        "INSERT INTO knowledge_base (user_id, name, created_at, deleted_at) VALUES (:uid, 'KB-b', '2026-10-20T00:00:01Z', '2026-10-20T01:00:00Z')",
-        {"uid": 1},
+        "INSERT INTO knowledge_base (user_id, name, created_at, deleted_at) "
+        "VALUES (:uid, 'KB-b', '2026-10-20T00:00:01Z', :deleted_at)",
+        {"uid": 1, "deleted_at": deleted_recent},
     )
     await db.admin_execute(
         "INSERT INTO knowledge_doc (user_id, kb_id, type, title, content, status, created_at) "

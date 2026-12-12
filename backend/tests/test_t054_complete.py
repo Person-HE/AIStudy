@@ -1,4 +1,4 @@
-"""T-054 判定与状态迁移事务（05-checking-domain.md T-054 验收 5 条 + 钩子/GET 面）。
+﻿"""T-054 判定与状态迁移事务（05-checking-domain.md T-054 验收 5 条 + 钩子/GET 面）。
 
 映射表（规则→测试落点）：
 - 验收 1：mastered → lp '已掌握' + emit_check_mastered 钩子全跑一次；再 complete
@@ -50,7 +50,7 @@ class JudgeTransport:
         self.calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         idx = min(self.calls, len(self._payloads) - 1)
         self.calls += 1

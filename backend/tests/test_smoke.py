@@ -21,7 +21,13 @@ async def _enqueue_probe() -> int:
     return await queue.enqueue("smoke_probe")
 
 
-def test_smoke_full_stack() -> None:
+def test_smoke_full_stack(tmp_path, monkeypatch) -> None:
+    # 根因隔离（REGISTRY 2026-10-19 教训闭环）：lifespan 默认开真实库 data/aistudy.db，
+    # 测试 enqueue 的 smoke_probe 会留在真库——测试内 register 随 finally 注销后，常驻
+    # 生产 worker 领取即"未注册任务类型"失败→退避重试堆积（实测残留 99 行）。改打 tmp 库。
+    import app.main as main_mod
+
+    monkeypatch.setattr(main_mod, "DB_PATH", tmp_path / "smoke.db")
     register("smoke_probe", _noop)  # 真 worker 每 tick 领取任意 pending；no-op 保证 done
     try:
         with TestClient(app_module()) as client:

@@ -19,8 +19,12 @@
 - rule 5：answer_index 允许下发；正确性由前端比对经 §9 intervention 回执 meta.correct 上报。
 - rule 6：intervention_log 字段=trigger/threshold_applied(=duration_ms)/action/ai_decision
   JSON/resolved=0；回执闭环 resolved=1 由 T-081 events 承接。
-- rule 7 红线：无学习数据读写——L2 输入仅读当日 learning_record 汇总行（study_minutes 等
-  聚合指标，**不读 lesson/kdoc/kp 正文**）与 intervention_log 历史；不写任何学习态表。
+- rule 7 红线（v2 · S0 修订 1 · 2026-12-03 签字）：不读 lesson/kdoc/kp 正文（不变）；
+  可读学习者模型聚合状态向量（知识掌握概率/认知状态/画像标签——数值或短标签，无正文）；
+  可写适配域 5 新表（state_snapshot / adaptation_log / learner_profile / policy_rule /
+  item_pool）；**仍禁写现有学习态原表**（learning_point / plan / check_session /
+  learning_record 等——状态机 9 边与事务一致性不受冲击）。
+  L2 监测输入面维持原口径：当日 learning_record 汇总行 + intervention_log 历史。
 - R1-B8 降级：AI 失败（AI_UNAVAILABLE#21 / AI_TIMEOUT#22 / AI_OUTPUT_INVALID#23）→ 按本地
   阈值执行 popup（记 #21 落 ai_call_log——llm 层已记账）+ 本地文案；AI 对 minigame 漏发
   game 同按失败降级 popup。
@@ -41,6 +45,7 @@ from app.core import db
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.modules.monitoring.schema import FocusIn, MonitorOut
+from app.modules.agent import service as agent_service  # S4-B：B 轨运行期读口（一.14 走 service）
 
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -134,8 +139,8 @@ async def _last_strong_log() -> Any:
     )
 
 
-def _remaining_ms(last_created: str | None) -> int:
-    """last strong 起算的 STRONG_COOLDOWN_MS 剩余（锚 created_at，UTC 字符串可比）。"""
+def _remaining_ms(last_created: str | None, cooldown_ms: int) -> int:
+    """last strong 起算的强介入冷却剩余（S5-B：冷却时长经 B 轨读值传入）。"""
     if not last_created:
         return 0
     try:
@@ -143,7 +148,7 @@ def _remaining_ms(last_created: str | None) -> int:
     except ValueError:
         return 0
     elapsed_ms = (datetime.now(timezone.utc) - created).total_seconds() * 1000
-    return int(max(0, C.STRONG_COOLDOWN_MS - elapsed_ms))
+    return int(max(0, cooldown_ms - elapsed_ms))
 
 
 # --------------------------------------------------------------------------- #
@@ -156,13 +161,18 @@ async def evaluate_focus(body: FocusIn) -> dict[str, Any]:
     global _hint_served, _hint_since_mono
 
     # ---- L0：未达任何阈值（idle <3min）→ none（不调 AI、不建 log） ----
-    if body.trigger == "idle" and body.duration_ms < C.IDLE_MS:
+    # S5-B：分级三键 B 轨运行期读值（policy_rule 有登记用之，否则 constants 默认）
+    idle_ms = await agent_service.read_policy_int("IDLE_MS", C.IDLE_MS)
+    if body.trigger == "idle" and body.duration_ms < idle_ms:
         return {"action": "none", "reason": "below_threshold", "cooldown_remaining_ms": 0}
 
     # ---- L1：hint 分支（idle 3~5min；本地分级，无 AI） ----
-    if body.trigger == "idle" and body.duration_ms < C.STRONG_MS:
+    # S4-B：B 轨 HINT_COOLDOWN_MS 运行期读值（policy_rule 有登记用之，否则 constants）
+    strong_ms = await agent_service.read_policy_int("STRONG_MS", C.STRONG_MS)
+    hint_cooldown = await agent_service.read_policy_int("HINT_COOLDOWN_MS", C.HINT_COOLDOWN_MS)
+    if body.trigger == "idle" and body.duration_ms < strong_ms:
         remaining_hint = int(
-            C.HINT_COOLDOWN_MS - (time.monotonic() - _hint_since_mono) * 1000
+            hint_cooldown - (time.monotonic() - _hint_since_mono) * 1000
         )
         if remaining_hint > 0:  # 同冷却内 → none + 剩余（不调 AI）
             return {
@@ -175,13 +185,16 @@ async def evaluate_focus(body: FocusIn) -> dict[str, Any]:
         return {
             "action": "hint",
             "reason": C.HINT_TEXTS[(_hint_served - 1) % len(C.HINT_TEXTS)],
-            "cooldown_remaining_ms": C.HINT_COOLDOWN_MS,
+            "cooldown_remaining_ms": hint_cooldown,
         }
 
     # ---- L2：idle ≥5min 或 switch_tab（立即）→ 强介入 ----
     # 护栏先行（rule 2：冷却内/日上限外 → none，不调 AI）
+    strong_cooldown = await agent_service.read_policy_int(
+        "STRONG_COOLDOWN_MS", C.STRONG_COOLDOWN_MS
+    )
     last = await _last_strong_log()
-    strong_remaining = _remaining_ms(last["created_at"] if last else None)
+    strong_remaining = _remaining_ms(last["created_at"] if last else None, strong_cooldown)
     if strong_remaining > 0:
         return {
             "action": "none",

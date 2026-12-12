@@ -20,6 +20,7 @@ class JobType(str, Enum):
     BACKUP = "backup"
     PURGE_SOFT_DELETED = "purge_soft_deleted"
     HEALTH_PRINT = "health_print"  # T-106：10min 控制台摘要（ops §8 D6 定值）
+    AGENT_CYCLE = "agent_cycle"  # S2：智能体影子循环（10min 自续；只记提案不执行）
     EXPORT = "export"  # export_*：同步流式，不进队列（仅登记）
 
 
@@ -31,6 +32,7 @@ SCHEDULED_TYPES = frozenset(
         JobType.BACKUP,
         JobType.PURGE_SOFT_DELETED,
         JobType.HEALTH_PRINT,
+        JobType.AGENT_CYCLE,
     }
 )
 

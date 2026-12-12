@@ -48,6 +48,57 @@ it("ContentBlock：非四模式 JSON 回退 plain 文本段落", async () => {
   expect(html).not.toContain("k-card content");
 });
 
+// 知识类型驱动改造：一个学习点多类型片段并存——formula/strategy 各自 payload 结构化渲染
+const TYPED_CONTENT = {
+  title: "导数与加速度",
+  overview: "同一小点内公式与策略并存",
+  points: [
+    {
+      heading: "加速度公式",
+      knowledge_type: "formula",
+      body: "式子怎么来的。",
+      payload: {
+        formula: "a = Δv/Δt",
+        symbols: [{ sym: "a", meaning: "加速度", unit: "m/s²" }],
+        derivation: [{ eq: "a = Δv/Δt", why: "定义式" }],
+        intuition: "速度变化的快慢",
+        conditions: "匀变速才恒定",
+      },
+    },
+    {
+      heading: "审题三步法",
+      knowledge_type: "strategy",
+      body: "遇到应用题先这么干。",
+      payload: {
+        situations: ["应用题读不完"],
+        steps: ["圈条件", "列关系", "再下笔"],
+        antipattern: "读完就写必然漏条件",
+      },
+    },
+  ],
+  summary: "小结",
+} as never;
+
+it("ContentBlock：类型化 payload 渲染（类型徽标/符号表/推导依据/策略情境）", async () => {
+  const block = (await import("../components/lesson/ContentBlock.vue")).default;
+  const html = await render(block, { content: TYPED_CONTENT, plain: "", status: "ready" });
+  expect(html).toMatch(/type-chip[^>]*>公式</); // 类型徽标（mono 铭牌）
+  expect(html).toMatch(/type-chip[^>]*>策略</);
+  expect(html).toContain("符号含义"); // formula 符号表
+  expect(html).toContain("加速度");
+  expect(html).toContain("m/s²");
+  expect(html).toContain("依据：定义式"); // 推导每步注依据
+  expect(html).toContain("直觉翻译");
+  expect(html).toContain("适用条件与易错");
+  expect(html).toContain("什么时候用"); // strategy 情境清单
+  expect(html).toContain("应用题读不完");
+  expect(html).toContain("反面教材");
+  expect(html).toContain("读完就写必然漏条件");
+  // 红线（learn-content-no-anim）：类型化块零动画类
+  expect(html).not.toMatch(/animation\s*:/);
+  expect(html).not.toMatch(/class="[^"]*\banim(ate|ated)[^"]*"/);
+});
+
 it("MediaCard：ready 渲染原生 video（file_url）+ 不满意反馈位；failed 码表文案+重试", async () => {
   const card = (await import("../components/lesson/MediaCard.vue")).default;
   const ready = await render(card, {

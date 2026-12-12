@@ -45,6 +45,21 @@ AI_ADJUST_MAX: Final[float] = 2.0
 # ---------- 调度间隔（ops §3 定时任务） ----------
 REVIEW_DISPATCH_INTERVAL_MIN: Final[int] = 5  # review_dispatch 自续扫描间隔
 NOTICE_DISPATCH_INTERVAL_MIN: Final[int] = 1  # 督学 tick 间隔（ops §3：每分钟）；窗口/上限在模块层
+AGENT_CYCLE_INTERVAL_MIN: Final[int] = 10     # S2 agent_cycle 智能体影子循环自续间隔（A 轨 · S2 增补）
+
+# B 轨 17 键单（docs/param-freeze-check.md 附录签字键单；S3 policy_rule 准入闸依据）。
+# 本体=键名登记面（非业务参数值），常量定义区=mon-grade-single-source 豁免区。
+B_TRACK_KEYS: Final[frozenset[str]] = frozenset(
+    {
+        "FORGET_BASELINE_SECONDS", "FORGET_CAP_SECONDS", "FORGET_BASELINE_LABELS",
+        "AI_ADJUST_MIN", "AI_ADJUST_MAX",
+        "IDLE_MS", "STRONG_MS", "SWITCH_TAB_IMMEDIATE",
+        "HINT_COOLDOWN_MS", "STRONG_COOLDOWN_MS", "HINT_TEXTS", "STRONG_DEGRADE_REASON",
+        "NOTIFY_REVIEW_DUE_IMMEDIATE", "NOTIFY_SUPERVISE_TIMES",
+        "NOTIFY_SUPERVISE_WHEN_ZERO_MINUTES", "NOTIFY_DAILY_TOTAL_MAX",
+        "CHECK_TURN_MAX",
+    }
+)
 
 # ---------- 自动备份（T-104；ops §6 滚动 7 份；偏差登记：任务字面 .db 裸文件，.db.gz 未采纳） ----------
 BACKUP_MAX_KEEP: Final[int] = 7               # daily 与 preclear 两池各自滚动保留份数

@@ -10,7 +10,13 @@ const lastId = computed(() => session.lastLpId);
 </script>
 
 <template>
-  <RouterLink v-if="lastId !== null" class="k-card continue-card" :to="`/learn/${lastId}`" data-testid="continue-card">
+  <!-- 执事对话框选项：续学 CTA（AC-002-2：lastLpId 有值才渲染，跳 /learn/{id}） -->
+  <RouterLink
+    v-if="lastId !== null"
+    class="btn btn-primary continue-card"
+    :to="`/learn/${lastId}`"
+    data-testid="continue-card"
+  >
     <span class="cont-label">继续上次学习</span>
     <span class="cont-go" aria-hidden="true">▸</span>
   </RouterLink>
@@ -18,29 +24,17 @@ const lastId = computed(() => session.lastLpId);
 
 <style scoped>
 .continue-card {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  align-self: flex-start;
-  padding: var(--space-2) var(--space-4);
-  color: var(--c-ink);
-  text-decoration: none;
-  transition: box-shadow var(--dur-1) var(--ease-soft), border-color var(--dur-1) var(--ease-soft);
-}
-
-.continue-card:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-capsule);
-  text-decoration: none;
-}
-
-.cont-label {
-  font-size: var(--text-sm);
+  align-self: start;
 }
 
 .cont-go {
-  color: var(--c-primary);
-  font-family: var(--font-num);
+  font-family: var(--mono);
+  color: var(--accent);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+/* 铜箭引路：只碰 transform */
+.continue-card:hover .cont-go {
+  transform: translateX(3px);
 }
 </style>

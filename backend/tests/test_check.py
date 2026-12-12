@@ -1,4 +1,4 @@
-"""T-058 检域集成聚合（AC-009/010 + 错误码逐码 + R2/事务回滚联测）。
+﻿"""T-058 检域集成聚合（AC-009/010 + 错误码逐码 + R2/事务回滚联测）。
 
 映射表（规则→测试落点；test_t051~t055 为逐任务层，本文件为域级聚合验收）：
 - 错误码逐码 >=1（rule 4）——落点索引：
@@ -45,7 +45,7 @@ class JudgeTransport:
         self._payloads = payloads
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(
             text=json.dumps(self._payloads[min(len(self._payloads) - 1, 0)], ensure_ascii=False),
@@ -64,7 +64,7 @@ class PlanTransport:
         self._payload = payload
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(
             text=json.dumps(self._payload, ensure_ascii=False), tokens_in=1, tokens_out=1

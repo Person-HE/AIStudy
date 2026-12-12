@@ -37,13 +37,20 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 </template>
 
 <style scoped>
+/* 公会化：试炼台·追问台——纸面主块（k-card），问答流沿用执事对话语言（SSEChat/ChatBubble），
+   信号依据=mono 刻字行（虚线 hairline 之上） */
 .socratic {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--s4) var(--s5);
+  display: grid;
+  gap: var(--s3);
 }
 
 .signals {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  margin: 0;
+  padding-top: var(--s2);
+  border-top: 1px dashed var(--hairline);
+  font: 500 var(--fs-label) / 1.6 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 </style>

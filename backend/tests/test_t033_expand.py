@@ -1,4 +1,4 @@
-"""T-033 AI 扩写任务单测（03-knowledge-domain.md T-033 验收 4 条）。
+﻿"""T-033 AI 扩写任务单测（03-knowledge-domain.md T-033 验收 4 条）。
 
 - AI 返回 0 KP → handle 抛 #17 EXPAND_NO_POINT、事务回滚 0 行残留（doc/kp/lp 计数）。
 - 同库重复 expand 排队 → 409 #47（API 面 TestClient）；enqueue_expand 复用原 job_id
@@ -35,7 +35,7 @@ class RecordingTransport:
         self.messages: list[Any] = []
 
     async def complete(
-        self, messages: list[Any], *, timeout: float, json_mode: bool = False
+        self, messages: list[Any], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         self.messages.append(messages)
         return TransportResult(text=self.payload, tokens_in=10, tokens_out=5)

@@ -77,6 +77,9 @@ from app.modules.kbs.router import router as kbs_router  # noqa: E402  # T-031�
 from app.modules.files.router import router as files_router  # noqa: E402  # T-042：媒体文件下载（契约外 +1=55 登记）
 from app.modules.data.router import router as data_router  # noqa: E402  # T-101：数据导出（§11）
 from app.modules.admin.router import router as admin_router  # noqa: E402  # T-105：本机运维（§12）
+from app.modules.learner.router import router as learner_router  # noqa: E402  # S1：学习者模型（只读域面）
+from app.modules.agent.router import router as agent_router  # noqa: E402  # S2：影子提案核对面
+import app.modules.agent.tools  # noqa: E402,F401  # S3：工具注册表导入即订阅复检池化钩子
 from app.jobs.worker import run_worker  # noqa: E402  # T-008：lifespan 启动后台 worker
 import app.jobs.tasks.decompose  # noqa: E402,F401  # T-023：decompose 任务体，导入即 register
 import app.jobs.tasks.parse_doc  # noqa: E402,F401  # T-032：parse_doc 任务体，导入即 register
@@ -107,6 +110,8 @@ api_router.include_router(kbs_router)
 api_router.include_router(files_router)
 api_router.include_router(data_router)
 api_router.include_router(admin_router)
+api_router.include_router(learner_router)
+api_router.include_router(agent_router)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -137,6 +142,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.jobs.tasks.health_print import ensure_schedule as ensure_health
 
     await ensure_health()  # T-106：启动首印一行 [health] 摘要 + 自续 10min
+    from app.jobs.tasks.agent_cycle import ensure_schedule as ensure_agent
+
+    await ensure_agent()  # S2：智能体影子循环 10min 自续；重启恢复 in-flight 不重复
     worker_stop = asyncio.Event()
     worker_task = asyncio.create_task(run_worker(stop_event=worker_stop))  # T-008：启动后台 worker
     yield

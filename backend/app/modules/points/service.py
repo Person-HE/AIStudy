@@ -81,8 +81,24 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _payload_identity(stored: dict[str, Any], incoming: dict[str, Any]) -> bool:
+    """payload 身份匹配：媒体类 job 以 (lp_id, media_type) 为身份键。
+
+    任务体 _write_progress 会把 progress 动态写回 job payload（GET /jobs 读取口），
+    payload 整 dict 精确匹配因此失效——真实运行复现：同一媒体被 GET 自动入队 +
+    POST 重试各建一个 job，后失败者把已 ready 的行踩成 failed。
+    媒体类按身份键匹配；其余（gen_text）保持整 dict 精确匹配。
+    """
+    if "media_type" in incoming:
+        return (
+            stored.get("lp_id") == incoming.get("lp_id")
+            and stored.get("media_type") == incoming.get("media_type")
+        )
+    return stored == incoming
+
+
 async def _find_job(job_type: str, payload: dict[str, Any], statuses: tuple[str, ...]) -> Optional[int]:
-    """同 type+payload 精确匹配最近一条处于 statuses 的 job（DESC 扫描取首个命中）。"""
+    """同 type+payload 身份匹配最近一条处于 statuses 的 job（DESC 扫描取首个命中）。"""
     q = f"SELECT id, payload FROM job_task WHERE type = :t AND status IN {str(tuple(statuses))} "
     rows = await db.q(q + "AND user_id = :user_id ORDER BY id DESC", {"t": job_type})
     for r in rows:
@@ -90,7 +106,7 @@ async def _find_job(job_type: str, payload: dict[str, Any], statuses: tuple[str,
             p = json.loads(r["payload"]) if r["payload"] else {}
         except json.JSONDecodeError:
             continue
-        if p == payload:
+        if _payload_identity(p, payload):
             return int(r["id"])
     return None
 

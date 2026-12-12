@@ -15,9 +15,22 @@ export interface LpBrief {
   status: string;
   mastery: string;
 }
+// 知识类型驱动改造：学习点内多类型片段并存（payload 按 knowledge_type 结构化；旧数据缺省回退）
+export type KnowledgeType =
+  | "fact"
+  | "concept"
+  | "principle"
+  | "procedure"
+  | "structure"
+  | "formula"
+  | "comparison"
+  | "strategy";
+
 export interface LessonPoint {
   heading: string;
+  knowledge_type?: KnowledgeType;
   body: string;
+  payload?: Record<string, unknown> | null;
   formula?: string | null;
   example?: string | null;
 }

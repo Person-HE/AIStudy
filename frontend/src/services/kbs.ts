@@ -185,9 +185,9 @@ export function createKbDetail(kbId: number, inject: KbDetailDeps = defaultDeps)
   function pollJob(jobId: number): void {
     if (pollers.has(jobId)) return;
     const handle = deps.every(async () => {
-      let job: { status?: string };
+      let job: { status?: string; error_code?: string | null };
       try {
-        job = (await deps.get(`/api/v1/jobs/${jobId}`)) as { status?: string };
+        job = (await deps.get(`/api/v1/jobs/${jobId}`)) as { status?: string; error_code?: string | null };
       } catch {
         return; // 单次失败不停轮
       }
@@ -195,6 +195,10 @@ export function createKbDetail(kbId: number, inject: KbDetailDeps = defaultDeps)
         deps.stop(pollers.get(jobId) as number);
         pollers.delete(jobId);
         await load();
+        if (job.status === "failed") {
+          const msg = (job.error_code && ERROR_CODES[job.error_code]) || "生成失败，可重试";
+          deps.toast(msg, job.error_code ?? "INTERNAL_ERROR");
+        }
       }
     }, JOB_POLL_MS);
     pollers.set(jobId, handle);
@@ -234,7 +238,11 @@ export function createKbDetail(kbId: number, inject: KbDetailDeps = defaultDeps)
       }
       state.expandError = "";
       await load();
-      if (out.job_id > 0) pollJob(out.job_id); // note 即时 ready（job_id=0）不轮询
+      if (out.job_id > 0) {
+        pollJob(out.job_id); // parse job 轮询（pdf/link；完成后自动接续 expand）
+      } else {
+        await expand(); // note 即时 ready：后端已自动入队 expand，经 409 复用 job_id 接管轮询
+      }
       return true;
     } catch (e) {
       const err = e as { code?: string; message?: string };
@@ -255,7 +263,8 @@ export function createKbDetail(kbId: number, inject: KbDetailDeps = defaultDeps)
     return false;
   }
 
-  /** expand 按钮：409 #47 → state.expandError 文案，不误报成其他失败。 */
+  /** expand 按钮：409 #47 → 复用 details.job_id 继续轮询（任务已在跑，不丢进度）；
+   *  其余错误 → state.expandError 文案，不误报成其他失败。 */
   async function expand(): Promise<boolean> {
     state.expandError = "";
     try {
@@ -263,7 +272,14 @@ export function createKbDetail(kbId: number, inject: KbDetailDeps = defaultDeps)
       pollJob(out.job_id);
       return true;
     } catch (e) {
-      const err = e as { code?: string; message?: string };
+      const err = e as { code?: string; message?: string; details?: Record<string, unknown> };
+      if (err.code === "EXPAND_IN_PROGRESS") {
+        const jid = Number(err.details?.job_id ?? 0);
+        if (jid > 0) {
+          pollJob(jid);
+          return true;
+        }
+      }
       state.expandError = (err.code && ERROR_CODES[err.code]) || err.message || "扩写失败";
       return false;
     }

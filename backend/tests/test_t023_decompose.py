@@ -1,4 +1,4 @@
-"""T-023 decompose 拆解任务测试（决策点③；flows §3，#10/#11/#46）。
+﻿"""T-023 decompose 拆解任务测试（决策点③；flows §3，#10/#11/#46）。
 
 七用例（02-ding-domain.md T-023 验收口径）：
 1 合法拆解全表落库；2 0 KP→#11 且退避 4 次后 failed、不落半截；
@@ -81,7 +81,7 @@ class FakeTransport:
         self.calls: list[list[dict[str, str]]] = []
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         self.calls.append(list(messages))
         text = self.replies[min(len(self.calls) - 1, len(self.replies) - 1)]

@@ -1,4 +1,4 @@
-"""T-055 中止与恢复（05-checking-domain.md T-055 验收 3 条 + 错误面）。
+﻿"""T-055 中止与恢复（05-checking-domain.md T-055 验收 3 条 + 错误面）。
 
 映射表（规则→测试落点）：
 - 验收 1：abort → session status=aborted + finished_at 语义时间戳；同事务 lp 检中→
@@ -43,7 +43,7 @@ class PlanTransport:
         self._payload = payload
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> "TransportResult":
         from app.ai_core.schemas import TransportResult as TR
 

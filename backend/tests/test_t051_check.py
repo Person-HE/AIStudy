@@ -1,4 +1,4 @@
-"""T-051 开检与模式选用（05-checking-domain.md T-051 验收 6 条）。
+﻿"""T-051 开检与模式选用（05-checking-domain.md T-051 验收 6 条）。
 
 映射表（规则→测试落点）：
 - 验收 1：待检 lp 开检→201（router 面）；session status=running、judge_signals 为空；
@@ -60,7 +60,7 @@ class PlanTransport:
         self.complete_calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         self.complete_calls += 1
         return TransportResult(

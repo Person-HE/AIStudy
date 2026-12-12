@@ -98,7 +98,7 @@ def test_rule1_stream_prose_exempt_with_schema_decision():
 class GarbageTransport:
     """schema 层必失败：返回非 JSON 文本（重试 1 次后仍坏→#23）。"""
 
-    async def complete(self, messages, *, timeout, json_mode=False) -> TransportResult:
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None) -> TransportResult:
         return TransportResult(text="抱歉，我不太确定该怎么回答。", tokens_in=1, tokens_out=1)
 
     async def stream(self, messages, *, first_byte_timeout):  # pragma: no cover
@@ -221,8 +221,8 @@ async def test_rule5_checklist_patch_idempotent(db_conn, monkeypatch: pytest.Mon
 # --------------------------------------------------------------------------- #
 def test_rule6_no_error001_style_names():
     members = list(ErrorCode)
-    assert len(members) == 50  # D1 基线：错误码 1~50
-    assert sorted(m.value[0] for m in members) == list(range(1, 51))  # seq 连续无缺号
+    assert len(members) == 51  # D1 基线 1~50 + #51 DOC_CONTENT_CONFLICT（2026-12-04 需求② 登记）
+    assert sorted(m.value[0] for m in members) == list(range(1, 52))  # seq 连续无缺号
     name_re = re.compile(r"^(ERROR_\d+|CODE_\d+|E_\d+)$")
     assert [m.name for m in members if name_re.match(m.name)] == []
     ts = (REPO_ROOT / "frontend" / "src" / "services" / "errors.ts").read_text(encoding="utf-8")

@@ -40,7 +40,7 @@ function onDislike(): void {
 </script>
 
 <template>
-  <div class="media-card k-card">
+  <div class="media-card panel">
     <div class="media-head">
       <span class="media-title">{{ LABELS[props.mediaType] }}</span>
       <button
@@ -54,12 +54,20 @@ function onDislike(): void {
       </button>
     </div>
 
-    <AsyncPlaceholder
-      v-if="props.block.status === 'queued' || props.block.status === 'running'"
-      variant="media"
-      :status="props.block.status"
-      :progress="props.block.progress ?? null"
-    />
+    <!-- 显影位：真实百分比读数（零动效——红线一.10 知识区禁装饰动画，S0 修复移除扫描带）；
+         轮询节奏与已耗时读数仍由 AsyncPlaceholder 承接（进度绑定不变） -->
+    <div v-if="props.block.status === 'queued' || props.block.status === 'running'" class="develop">
+      <AsyncPlaceholder
+        variant="media"
+        :status="props.block.status"
+        :progress="props.block.progress ?? null"
+      />
+      <p class="develop-read num">
+        {{ LABELS[props.mediaType] }}显影中{{
+          props.block.progress == null ? "" : " " + Math.round(props.block.progress) + "%"
+        }}
+      </p>
+    </div>
     <div v-else-if="props.block.status === 'ready' && props.block.file_url" class="player">
       <video
         controls
@@ -78,55 +86,77 @@ function onDislike(): void {
 </template>
 
 <style scoped>
+/* 装裱媒体区：.panel 装裱 + r-media 圆角；显影位=呢绒深框（零动效——红线一.10） */
 .media-card {
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  border-radius: var(--r-media);
+  padding: var(--s3) var(--s4);
+  display: grid;
+  gap: var(--s3);
 }
 
 .media-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: var(--s3);
 }
 
 .media-title {
-  font-size: var(--text-sm);
-  color: var(--c-ink);
+  font: 700 var(--fs-small)/1.3 var(--display);
+  letter-spacing: .02em;
 }
 
 .dislike {
-  border: 1px solid var(--c-hairline);
-  background: var(--c-surface);
-  border-radius: var(--radius-plate);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--text-xs);
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  border-radius: var(--r-chip);
+  padding: var(--s2) var(--s3);
+  font: 500 var(--fs-label)/1.4 var(--mono);
+  letter-spacing: .06em;
+  color: var(--muted);
   cursor: pointer;
-  color: var(--c-ink-2);
-  transition: border-color var(--dur-1) var(--ease-soft), color var(--dur-1) var(--ease-soft);
+  transition: color var(--t-fast) var(--ease-soft), border-color var(--t-fast) var(--ease-soft);
 }
 
 .dislike:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  color: var(--c-primary);
+  color: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+/* 显影位：静态深框 + 进度读数（零动效——红线一.10 知识区禁装饰动画） */
+.develop {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-media);
+  background: var(--guild-deep);
+  padding: var(--s3);
+  display: grid;
+  gap: var(--s2);
+}
+
+.develop-read {
+  margin: 0;
+  color: var(--surface);
+  font-size: var(--fs-small);
+  letter-spacing: .04em;
 }
 
 .player video {
   width: 100%;
-  border: 1px solid var(--c-hairline);
-  background: #26211A;
+  border: 1px solid var(--line);
+  border-radius: var(--r-media);
+  background: var(--guild-deep);
 }
 
 .failed {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
 }
 
 .err-text {
   margin: 0;
-  color: var(--c-danger);
-  font-size: var(--text-xs);
+  color: var(--danger);
+  font-size: var(--fs-small);
 }
 </style>

@@ -183,16 +183,19 @@ describe("createKbDetail（规则 2/3：三源上传+2s job 轮询）", () => {
     expect(d.stops).toHaveLength(1);
   });
 
-  it("note 即时 ready：job_id=0 不挂轮询；link 记入 docs", async () => {
+  it("note 即时 ready：自动接续 expand 并挂轮询；link 走 parse job 轮询", async () => {
     const { createKbDetail } = await load();
     const d = makeDeps({
       get: async (path) => (path.endsWith("/docs") ? clone(DOCS_RESP) : path.endsWith("/points") ? clone(POINTS_RESP) : {}),
-      post: async () => ({ doc_id: 12, job_id: 0 }),
+      post: async (path) =>
+        path.endsWith("/expand") ? { job_id: 77 } : { doc_id: 12, job_id: 0 },
     });
     const board = createKbDetail(1, d.deps);
     await board.upload({ note: "梯度下降三步法" });
     expect(d.post).toHaveBeenCalledWith("/api/v1/kbs/1/docs", { type: "note", content: "梯度下降三步法" });
-    expect(d.fns.size).toBe(0);
+    // note 即时 ready（无 parse job），但后端自动接续 expand → 前端接管该 job 轮询
+    expect(d.post).toHaveBeenCalledWith("/api/v1/kbs/1/expand", { scope: "kb" });
+    expect(d.fns.size).toBe(1);
     const d2 = makeDeps({
       get: async (path) => (path.endsWith("/docs") ? clone(DOCS_RESP) : path.endsWith("/points") ? clone(POINTS_RESP) : {}),
       post: async () => ({ doc_id: 13, job_id: 44 }),

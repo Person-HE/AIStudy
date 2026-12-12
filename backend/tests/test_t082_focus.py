@@ -1,4 +1,4 @@
-"""T-082 失焦分级决策（决策点⑧）单测（08-monitoring-domain.md；ops §2 冻结值）。
+﻿"""T-082 失焦分级决策（决策点⑧）单测（08-monitoring-domain.md；ops §2 冻结值）。
 
 映射表（任务→用例落点）：
 - 分级边界（L0/L1/L2 阈值，IDLE_MS=180000 / STRONG_MS=300000）：
@@ -44,7 +44,7 @@ class MonitorTransport:
         self.messages_seen: list[list[dict[str, str]]] = []
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> Any:
         self.calls += 1
         self.messages_seen.append(messages)
@@ -325,7 +325,7 @@ def test_ai_garbage_output_degrades_popup(client: TestClient):
     class GarbageTransport:
         calls = 0
 
-        async def complete(self, messages, *, timeout, json_mode=False):  # type: ignore[override]
+        async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None):  # type: ignore[override]
             self.calls += 1
             return TransportResult(text="不是 JSON", tokens_in=1, tokens_out=1)
 

@@ -132,7 +132,13 @@ async def create_pdf_doc(kb_id: int, data: bytes, original_name: str) -> dict[st
 
 
 async def create_note_doc(kb_id: int, content: str) -> dict[str, Any]:
-    """笔记源：即时可用（不走 parse job，content 直接入库 status=ready）。"""
+    """笔记源：即时可用（不走 parse job，content 直接入库 status=ready）。
+
+    note 无解析 job，但"即时 ready"即解析完成态——按 flows §4 在 tx 外自动接续
+    enqueue_expand（enqueue_expand 自带事务防重，禁止嵌套使用，故放 tx 提交后）。
+    返回体契约不变：job_id=0 指"无解析 job"登记口径；expand job 由前端经
+    409 #47 details.job_id 或失败重试路径感知。
+    """
     await _kb_or_404(kb_id)
     async with db.tx():
         row = await db.q_one(
@@ -140,6 +146,9 @@ async def create_note_doc(kb_id: int, content: str) -> dict[str, Any]:
             "VALUES (:user_id, :kb, 'note', :t, :c, 'ready', :now) RETURNING id",
             {"kb": kb_id, "t": "粘贴笔记", "c": content, "now": _utc_now()},
         )
+    from app.jobs.tasks.expand_doc import enqueue_expand
+
+    await enqueue_expand(kb_id)  # 自动接续扩写；命中复用同 expand job（不抛 409）
     return {"doc_id": row["id"], "job_id": 0}  # 登记：契约「job_id 可为即时完成态」=0（无 job 行）
 
 

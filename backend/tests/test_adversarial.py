@@ -1,4 +1,4 @@
-"""对抗性测试（doc-dd-testing S2 产出 · doc-dd-fix BUG-002 修复后转正参）：
+﻿"""对抗性测试（doc-dd-testing S2 产出 · doc-dd-fix BUG-002 修复后转正参）：
 
 目标=杀灭此前零覆盖的真实运行风险（决策点⑥并发收口）：
 1) complete 双连发（用户"双击学完了"）：两次 200 / 判定落库恰一次 / 钩子恰一次。
@@ -50,7 +50,7 @@ class JudgeTransport:
         self._payloads = list(payloads)
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         if not self._payloads:
             raise AssertionError("judge 调用次数超出注入档位")
@@ -69,7 +69,7 @@ class PlanTransport:
         self._payload = payload
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         import json
 

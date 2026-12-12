@@ -11,32 +11,37 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 </script>
 
 <template>
-  <div v-if="decompose.status === 'pending' || decompose.status === 'running'" class="skeleton" aria-busy="true">
+  <!-- 拆解中：虚线抽屉（.drawer-empty）内静场刻线条，无匀速闪烁 -->
+  <div
+    v-if="decompose.status === 'pending' || decompose.status === 'running'"
+    class="skeleton drawer-empty"
+    aria-busy="true"
+  >
     <div class="bar w70"></div>
     <div class="bar w50"></div>
     <div class="bar w60"></div>
-    <p class="hint">AI 拆解中…</p>
+    <p class="hint label">AI 拆解中…</p>
   </div>
   <div v-else-if="decompose.status === 'failed'" class="failed">
     <EmptyState title="计划生成失败，可点重试">
-      <button class="btn retry" type="button" @click="emit('retry')">重试</button>
+      <button class="btn btn-ghost retry" type="button" @click="emit('retry')">重试</button>
     </EmptyState>
   </div>
 </template>
 
 <style scoped>
-.skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) 0;
-}
-
+/* 刻线条：纸面斜纹静场（纯静态材料，不动效） */
 .bar {
-  height: 14px;
-  border-radius: var(--radius-plate);
-  background: repeating-linear-gradient(45deg, var(--c-surface), var(--c-surface) 8px, var(--c-plate) 8px, var(--c-plate) 16px);
-  border: 1px solid var(--c-hairline);
+  height: var(--s3);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--r-control);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--surface),
+    var(--surface) 8px,
+    var(--surface-2) 8px,
+    var(--surface-2) 16px
+  );
 }
 
 .w70 { width: 70%; }
@@ -44,8 +49,6 @@ const emit = defineEmits<{ (e: "retry"): void }>();
 .w60 { width: 60%; }
 
 .hint {
-  color: var(--c-ink-2);
-  font-size: var(--text-xs);
-  margin: var(--space-1) 0 0;
+  margin: 0;
 }
 </style>

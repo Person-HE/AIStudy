@@ -203,7 +203,7 @@ class JudgeTransport:
         self.calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         idx = min(self.calls, len(self._payloads) - 1)
         self.calls += 1

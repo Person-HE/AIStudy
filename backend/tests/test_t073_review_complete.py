@@ -1,17 +1,14 @@
-"""T-073 复习完成与微调（retune）单测（07-review-domain.md）。
+"""T-073 v2 检验式复习结转单测（2026-12-04 改造）。
 
 映射表（任务→用例落点）：
-- 验收 1 kept：result=kept、lp 需复习→已掌握（flows §2 边）、review_task done+
-  ai_adjust 落列、next=档位后移 pending 新任务、mastery 落 lp。
-- 验收 2 decayed：lp 保持需复习（矩阵自环不迁移）、mastery 下调落 lp、
-  next=前一档更密集（due_at=now+档×ai_adjust 提前）。
-- 验收 3 clamp：ai_adjust 3→2.0 / 0.3→0.5（rules「AI 只输出系数不越域」）；
-  mastery 1.7→1.0。
-- 验收 4 AI 挂：LLMUnavailable → #21 且 review_task 保持 pending 可重试
-  （同任务重挂 transport 后 complete 成功）。
-- 验收 5：重复 complete → 409 #33；不存在 → 404 #32；self_report>500 → 422 #1。
-- exp 隔离 kept+2（成长 tx 分离，失败仅日志——T-062 rule 4 口径）。
-- 空自省=（无）替身（self_report 缺省不炸 AI 输入）。
+- 验收 1 kept：检验 mastered → settle_from_check → result=kept、review_task done+
+  ai_adjust 落列、next=档位后移 pending 新任务、mastery 落 lp、exp+=2。
+- 验收 2 decayed：not_mastered → decayed（mastery 下调、next=前一档更密集、无 exp）。
+- 验收 3 clamp：ai_adjust 3→2.0 / 0.3→0.5；mastery 1.7→1.0（rev-clamp-tested 口径不变）。
+- 验收 4 AI 挂（检验式降级 · 原口径修订）：本地结转完成（task done、ai_adjust=1.0、
+  mastery=现值）——用户已完成检验，不滞留 pending。
+- 验收 5：无 pending 任务钩子静默；重复结转（已 done）静默；GET /reviews/{id}
+  404 #32；POST /reviews/{id}/complete 已移除 → 405。
 """
 from __future__ import annotations
 
@@ -42,7 +39,7 @@ class RetuneTransport:
         self.calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> Any:
         self.calls += 1
         if self._exc is not None:
@@ -92,29 +89,37 @@ async def _task_row(rid: int) -> dict:
     return row
 
 
+async def _settle(lp_id: int, result: str) -> dict[str, Any]:
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp_id, "result": result})
+    row = await db.q_one(
+        "SELECT id FROM review_task WHERE user_id = :user_id AND lp_id = :lp AND status = 'done' "
+        "ORDER BY id DESC LIMIT 1",
+        {"lp": lp_id},
+    )
+    assert row is not None
+    task = await _task_row(int(row["id"]))
+    return {"rid": int(row["id"]), "task": task}
+
+
 # --------------------------------------------------------------------------- #
-# 验收 1：kept 全链（判定+迁移+next+exp）
+# 验收 1：kept 全链（检验 mastered → 结转+迁移+next+exp）
 # --------------------------------------------------------------------------- #
 
 
 async def test_kept_full_chain(db_conn):
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="12h")
+    await _mk_task(lp, interval="12h")
     set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.2, "mastery": 0.8}]))
-    out = await review_complete.complete_review(tid, "全部记得，还能应用")
-    assert out["result"] == "kept"
-    assert out["mastery"] == 0.8
-    assert out["lp_status"] == "已掌握"
-    nxt = out["next"]
-    assert set(nxt.keys()) == {"review_task_id", "due_at"}
-    task = await _task_row(tid)
+    out = await _settle(lp, "mastered")
+    task = out["task"]
     assert task["status"] == "done" and task["result"] == "kept"
     assert task["ai_adjust"] == pytest.approx(1.2)
     assert task["completed_at"] is not None
     next_row = await db.q_one(
         "SELECT status, result, baseline_interval, due_at FROM review_task "
-        "WHERE user_id = :user_id AND id = :rid",
-        {"rid": nxt["review_task_id"]},
+        "WHERE user_id = :user_id AND lp_id = :lp AND status = 'pending' "
+        "ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
     )
     assert next_row["status"] == "pending" and next_row["result"] is None
     assert next_row["baseline_interval"] == "1d"  # 12h 序列后移一位
@@ -124,7 +129,7 @@ async def test_kept_full_chain(db_conn):
         {"lp": lp},
     )
     assert lp_row["status"] == "已掌握" and lp_row["mastery"] == pytest.approx(0.8)
-    # 验收斯特 exp+=2（exp_per_keep；review_keep_20 阈值 20 未达）
+    # exp+=2（exp_per_keep；review_keep_20 阈值 20 未达）
     ach = await db.q_one(
         "SELECT exp, badges FROM achievement WHERE user_id = :user_id AND deleted_at IS NULL", {}
     )
@@ -139,20 +144,17 @@ async def test_kept_full_chain(db_conn):
 
 async def test_decayed_dense_next_and_mastery_down(db_conn):
     lp = await make_lp("需复习")
-    lp_mastery = await db.q_one(
-        "SELECT mastery FROM learning_point WHERE user_id = :user_id AND id = :lp", {"lp": lp}
-    )
-    assert lp_mastery["mastery"] == 0  # 未学过默认 0
     tid = await _mk_task(lp, interval="7d")
     set_transport(RetuneTransport([{"result": "decayed", "ai_adjust": 1.5, "mastery": 0.35}]))
-    out = await review_complete.complete_review(tid, "只记得一半")
-    assert out["result"] == "decayed" and out["lp_status"] == "需复习"
-    assert out["mastery"] == pytest.approx(0.35)
+    await review_complete.settle_from_check(
+        {"check_id": 1, "lp_id": lp, "result": "not_mastered"}
+    )
     task = await _task_row(tid)
     assert task["status"] == "done" and task["result"] == "decayed"
     next_row = await db.q_one(
-        "SELECT baseline_interval, due_at FROM review_task WHERE user_id = :user_id AND id = :rid",
-        {"rid": out["next"]["review_task_id"]},
+        "SELECT baseline_interval, due_at FROM review_task WHERE user_id = :user_id "
+        "AND lp_id = :lp AND status = 'pending' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
     )
     assert next_row["baseline_interval"] == "4d"  # 前一档
     due = datetime.strptime(next_row["due_at"], _ISO).replace(tzinfo=timezone.utc)
@@ -174,12 +176,15 @@ async def test_decayed_dense_next_and_mastery_down(db_conn):
 async def test_decayed_from_five_minutes_floors(db_conn):
     """decayed 最少 '5m'（额外档位回退不可低于基线首档）。"""
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="5m")
+    await _mk_task(lp, interval="5m")
     set_transport(RetuneTransport([{"result": "decayed", "ai_adjust": 0.6, "mastery": 0.1}]))
-    out = await review_complete.complete_review(tid)
+    await review_complete.settle_from_check(
+        {"check_id": 1, "lp_id": lp, "result": "not_mastered"}
+    )
     next_row = await db.q_one(
-        "SELECT baseline_interval, due_at FROM review_task WHERE user_id = :user_id AND id = :rid",
-        {"rid": out["next"]["review_task_id"]},
+        "SELECT baseline_interval, due_at FROM review_task WHERE user_id = :user_id "
+        "AND lp_id = :lp AND status = 'pending' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
     )
     assert next_row["baseline_interval"] == "5m"
     due = datetime.strptime(next_row["due_at"], _ISO).replace(tzinfo=timezone.utc)
@@ -194,20 +199,24 @@ async def test_decayed_from_five_minutes_floors(db_conn):
 @pytest.mark.parametrize("raw,clamped", [(3.0, 2.0), (0.3, 0.5)])
 async def test_adjust_clamped(db_conn, raw, clamped):
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="5m")
+    await _mk_task(lp, interval="5m")
     set_transport(RetuneTransport([{"result": "kept", "ai_adjust": raw, "mastery": 0.9}]))
-    out = await review_complete.complete_review(tid)
-    assert out["mastery"] == pytest.approx(0.9)
-    task = await _task_row(tid)
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
+    task = await db.q_one(
+        "SELECT ai_adjust FROM review_task WHERE user_id = :user_id AND lp_id = :lp "
+        "AND status = 'done' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
+    )
     assert task["ai_adjust"] == pytest.approx(clamped)
 
 
 async def test_mastery_clamped(db_conn):
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="2d")
+    await _mk_task(lp, interval="2d")
     set_transport(RetuneTransport([{"result": "decayed", "ai_adjust": 1.0, "mastery": 1.7}]))
-    out = await review_complete.complete_review(tid)
-    assert out["mastery"] == pytest.approx(1.0)
+    await review_complete.settle_from_check(
+        {"check_id": 1, "lp_id": lp, "result": "not_mastered"}
+    )
     lp_row = await db.q_one(
         "SELECT mastery FROM learning_point WHERE user_id = :user_id AND id = :lp", {"lp": lp}
     )
@@ -215,7 +224,7 @@ async def test_mastery_clamped(db_conn):
 
 
 # --------------------------------------------------------------------------- #
-# 验收 4：AI 挂 → #21 且任务保持 pending（可重试）
+# 验收 4：AI 挂 → 检验式本地降级结转（不滞留 pending）
 # --------------------------------------------------------------------------- #
 
 
@@ -229,69 +238,86 @@ class _DeadTransport:
         raise AssertionError("不应用流式")
 
 
-async def test_ai_down_21_task_stays_pending_retryable(db_conn):
+async def test_ai_down_degrades_to_local_settle(db_conn):
+    """检验式降级：AI 挂 → result=检验判定、mastery=现值、ai_adjust=1.0，任务 done。"""
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="5m")
+    await _mk_task(lp, interval="5m")
     set_transport(_DeadTransport())
-    with pytest.raises(AppError) as ei:
-        await review_complete.complete_review(tid)
-    assert ei.value.code == ErrorCode.AI_UNAVAILABLE
-    task = await _task_row(tid)
-    assert task["status"] == "pending" and task["result"] is None  # 未 complete、可重试
-    # 换通替身后重试成功（同一任务）
-    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.5}]))
     reset_circuit()
-    out = await review_complete.complete_review(tid)
-    assert out["result"] == "kept"
-    task = await _task_row(tid)
-    assert task["status"] == "done"
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
+    task = await db.q_one(
+        "SELECT status, result, ai_adjust FROM review_task WHERE user_id = :user_id "
+        "AND lp_id = :lp AND status = 'done' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
+    )
+    assert task["status"] == "done" and task["result"] == "kept"
+    assert task["ai_adjust"] == pytest.approx(1.0)  # 本地降级：系数不微调
+    lp_row = await db.q_one(
+        "SELECT mastery FROM learning_point WHERE user_id = :user_id AND id = :lp", {"lp": lp}
+    )
+    assert lp_row["mastery"] == pytest.approx(0)  # mastery 沿用现值（0→0）
 
 
 # --------------------------------------------------------------------------- #
-# 验收 5：重复/不存在/completion 校验
+# 验收 5：静默面 / 读口 / 端点面
 # --------------------------------------------------------------------------- #
 
 
-async def test_repeated_complete_409_33(db_conn):
+async def test_no_pending_task_silent(db_conn):
+    """无待复习任务 → 钩子静默（检验不为复习而存在）。"""
+    lp = await make_lp("需复习")
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
+    assert await db.q_one("SELECT id FROM review_task WHERE user_id = :user_id", {}) is None
+
+
+async def test_settled_task_not_settled_again(db_conn):
+    """复检通过 → 原任务保持 done；下档任务被提前结转（提前检验=记忆巩固，合法演进）。"""
+    lp = await make_lp("需复习")
+    await _mk_task(lp, interval="5m")
+    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.5}]))
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
+    done_count = await db.scalar(
+        "SELECT COUNT(*) FROM review_task WHERE user_id = :user_id AND status = 'done'", {}
+    )
+    assert int(done_count) == 1
+    # 复检通过 → 结转下档 pending 任务（每次检验结转最早一条）
+    await review_complete.settle_from_check({"check_id": 2, "lp_id": lp, "result": "mastered"})
+    done_count2 = await db.scalar(
+        "SELECT COUNT(*) FROM review_task WHERE user_id = :user_id AND status = 'done'", {}
+    )
+    assert int(done_count2) == 2
+    # 且 lp 保持已掌握（幂等迁移不触发 #29）
+    lp_row = await db.q_one(
+        "SELECT status FROM learning_point WHERE user_id = :user_id AND id = :lp", {"lp": lp}
+    )
+    assert lp_row["status"] == "已掌握"
+
+
+async def test_concurrent_settle_silent_33(db_conn):
+    """#33 并发窗口：settle_review 复跑已 done 的原任务 → 抛 #33；钩子层静默。"""
     lp = await make_lp("需复习")
     tid = await _mk_task(lp, interval="5m")
     set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.5}]))
-    await review_complete.complete_review(tid)
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
+    done_count = await db.scalar(
+        "SELECT COUNT(*) FROM review_task WHERE user_id = :user_id AND status = 'done'", {}
+    )
+    assert int(done_count) == 1
+    # 复检 → 下档结转（合法）；done=2
+    await review_complete.settle_from_check({"check_id": 2, "lp_id": lp, "result": "mastered"})
+    done_count2 = await db.scalar(
+        "SELECT COUNT(*) FROM review_task WHERE user_id = :user_id AND status = 'done'", {}
+    )
+    assert int(done_count2) == 2
+    # settle_review 层复跑**原任务**全行 → tx 闸 rowcount=0 → #33（抛出点保留）
+    orig = await db.q_one(
+        review_complete._TASK_SELECT + "WHERE t.id = :rid AND t.user_id = :user_id",
+        {"rid": tid},
+    )
+    assert orig is not None
     with pytest.raises(AppError) as ei:
-        await review_complete.complete_review(tid)
+        await review_complete.settle_review(dict(orig), "mastered")
     assert ei.value.code == ErrorCode.REVIEW_TASK_ALREADY_DONE
-
-
-async def test_unknown_task_404_32(db_conn):
-    with pytest.raises(AppError) as ei:
-        await review_complete.complete_review(99999)
-    assert ei.value.code == ErrorCode.REVIEW_TASK_NOT_FOUND
-
-
-def test_self_report_over_500_rejected():
-    """契约体 self_report str(0..500)：超长由 schema 管网拒绝（422 #1 前置于 AI 调用）。"""
-    from pydantic import ValidationError
-
-    from app.modules.review.router import ReviewCompleteBody
-
-    with pytest.raises(ValidationError) as ve:
-        ReviewCompleteBody(self_report="x" * 501)
-    err = ve.value.errors()[0]
-    assert err["type"] == "string_too_long"
-    assert err["loc"][-1] == "self_report"
-
-
-async def test_no_self_report_defaults_empty(db_conn):
-    lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="30m")
-    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.6}]))
-    out = await review_complete.complete_review(tid, None)
-    assert out["result"] == "kept"
-
-
-# --------------------------------------------------------------------------- #
-# POST /reviews/{id}/complete 端点面（契约 §8 route + HTTP 码）
-# --------------------------------------------------------------------------- #
 
 
 @pytest.fixture()
@@ -301,7 +327,12 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
         yield c
 
 
-def _seed_via_portal(client: TestClient) -> int:
+def test_endpoint_get_review_404_32(client: TestClient):
+    r = client.get("/api/v1/reviews/99999")
+    assert r.status_code == 404 and r.json()["code"] == "REVIEW_TASK_NOT_FOUND"
+
+
+def test_endpoint_get_review_200_shape(client: TestClient):
     async def build() -> int:
         lp = await make_lp("需复习")
         row = await db.q_one(
@@ -316,28 +347,15 @@ def _seed_via_portal(client: TestClient) -> int:
         )
         return int(row["id"])
 
-    return client.portal.call(build)
-
-
-def test_endpoint_complete_200_shape(client: TestClient):
-    rid = _seed_via_portal(client)
-    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.7}]))
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={"self_report": "记得牢"})
+    rid = client.portal.call(build)
+    r = client.get(f"/api/v1/reviews/{rid}")
     assert r.status_code == 200
     body = r.json()
-    assert set(body.keys()) == {"review_task_id", "result", "mastery", "lp_status", "next"}
-    assert body["result"] == "kept"
-    assert set(body["next"].keys()) == {"review_task_id", "due_at"}
+    assert set(body.keys()) == {"id", "lp_id", "due_at", "status", "result"}
+    assert body["status"] == "pending"
 
 
-def test_endpoint_404_409_422(client: TestClient):
-    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.5}]))
-    r = client.post("/api/v1/reviews/99999/complete", json={})
-    assert r.status_code == 404 and r.json()["code"] == "REVIEW_TASK_NOT_FOUND"
-    rid = _seed_via_portal(client)
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={})
-    assert r.status_code == 200
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={})
-    assert r.status_code == 409 and r.json()["code"] == "REVIEW_TASK_ALREADY_DONE"
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={"self_report": "x" * 501})
-    assert r.status_code == 422 and r.json()["code"] == "VALIDATION_ERROR"
+def test_endpoint_self_report_complete_removed(client: TestClient):
+    """自述完成端点已移除（检验式改造）：POST /reviews/{id}/complete → 405。"""
+    r = client.post("/api/v1/reviews/1/complete", json={"self_report": "x"})
+    assert r.status_code == 405

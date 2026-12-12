@@ -79,13 +79,13 @@ it("SSEChat：sending/disabled 禁用输入与发送按钮；highlight=发送中
   expect(offline).toContain("disabled");
 });
 
-it("SSEChat 红线断言：气泡在 .k-card 白底卡片内、无动画类标记", async () => {
+it("SSEChat 红线断言：AI 气泡在 .plate 纸面签条内、无动画类标记", async () => {
   const chat = (await import("./SSEChat.vue")).default;
   const html = await render(chat, {
-    messages: [{ role: "ai", text: "知识内容区白底" }],
+    messages: [{ role: "ai", text: "知识内容区纸面" }],
     onSend: () => {},
   });
-  expect(html).toContain('class="bubble k-card"'); // 知识区视觉（规则 4）
+  expect(html).toMatch(/class="(?:bubble plate|plate bubble)"/); // 知识区纸面视觉（规则 4，公会化材质）
   expect(html).not.toMatch(/class="[^"]*\banim(ate|ated)[^"]*"/); // 无动画类
 });
 

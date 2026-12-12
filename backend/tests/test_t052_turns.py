@@ -1,4 +1,4 @@
-"""T-052 对话检 turns（05-checking-domain.md T-052 验收 3 条 + 边界面）。
+﻿"""T-052 对话检 turns（05-checking-domain.md T-052 验收 3 条 + 边界面）。
 
 映射表（规则→测试落点）：
 - 验收 1：SSE token 连续 → done 帧恰含 turn_index+signals 两字段（signals 恰
@@ -72,7 +72,7 @@ class CheckTransport:
         self.stream_messages: list[list[dict[str, str]]] = []
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         self.complete_calls += 1
         return TransportResult(text=json.dumps(self._plan, ensure_ascii=False), tokens_in=1, tokens_out=1)

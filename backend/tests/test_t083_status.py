@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 import app.main as main_mod
@@ -86,10 +86,14 @@ def test_last_event_at_tracks_max_ts(client: TestClient):
 
 def test_status_route_get_only(client: TestClient):
     """验收 2：路由表断言——status 仅 GET；PUT/POST 无挂点（405）。"""
+    # fastapi 0.162+ include_router 走 _IncludedRouter 惰性包装，app.router.routes
+    # 不再平铺 APIRoute → 用官方展平 API iter_route_contexts 内省（断言语义不变）
     paths = [
-        (route.path, route.methods)
-        for route in main_mod.app.router.routes
-        if isinstance(route, APIRoute) and route.path.endswith("/monitoring/status")
+        (ctx.path, ctx.methods)
+        for ctx in iter_route_contexts(main_mod.app.router.routes)
+        if isinstance(ctx.original_route, APIRoute)
+        and ctx.path is not None
+        and ctx.path.endswith("/monitoring/status")
     ]
     assert paths == [("/api/v1/monitoring/status", {"GET"})]
     assert client.put("/api/v1/monitoring/status", json={}).status_code == 405

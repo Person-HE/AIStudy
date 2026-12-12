@@ -16,7 +16,8 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 </script>
 
 <template>
-  <section class="game-mode k-card" aria-label="小游戏检验">
+  <!-- 公会化：对局台——呢绒台面（velvet）上的纸面卡牌（MiniGame 内壳承担材质） -->
+  <section class="game-mode velvet" aria-label="小游戏检验">
     <MiniGame
       :game-type="props.gameType"
       :questions="props.questions"
@@ -27,7 +28,18 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 </template>
 
 <style scoped>
+/* 呢绒台面布局：纸面卡牌（QuizFruit/MatchPair 材质各自承担）落在绿呢上；
+   空态同样垫纸，保证墨字可读 */
 .game-mode {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--s4) var(--s5);
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+}
+
+.game-mode :deep(.empty-state) {
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-panel);
 }
 </style>

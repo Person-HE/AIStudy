@@ -1,0 +1,399 @@
+/* ============================================================
+   AIStudy · 冒险者公会 · app.css
+   共享构件：顶部带 / 地区罗盘 / 视图题 / 委托单 slip / 呢绒 HUD /
+   执事对话框 / 蜡封章 / 空态抽屉 —— 各页面复用（设计纲领 §5/§7）
+   ============================================================ */
+
+/* ---------- 顶部带（running head）---------- */
+.topband{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:baseline;
+  gap:var(--s4);
+  padding:var(--s3) clamp(16px,3vw,40px);
+  border-bottom:1px solid var(--hairline);
+  font:500 var(--fs-small)/1.4 var(--mono);
+  letter-spacing:.04em;
+}
+
+.topband__sep{
+  margin-inline:var(--s2);
+  color:var(--muted);
+}
+
+.topband__rule{
+  font:400 var(--fs-label)/1.4 var(--mono);
+  letter-spacing:.08em;
+  color:var(--muted);
+}
+
+/* ---------- COMP-02 地区罗盘 ---------- */
+.compass{
+  display:flex;
+  gap:var(--s2);
+  align-items:center;
+  padding:var(--s3) clamp(16px,3vw,40px) 0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+
+.compass::-webkit-scrollbar{
+  display:none;
+}
+
+.compass__pin{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font:600 var(--fs-label)/1 var(--mono);
+  letter-spacing:.08em;
+  padding:9px 14px;
+  background:var(--surface-2);
+  border:1px solid var(--hairline);
+  border-radius:var(--r-chip);
+  color:var(--ink);
+  text-decoration:none;
+  min-height:36px;
+  transition:background-color var(--t-fast) var(--ease-soft),color var(--t-fast) var(--ease-soft);
+}
+
+.compass__pin:hover{
+  background:var(--line);
+}
+
+.compass__pin.is-current{
+  background:var(--guild-deep);
+  color:var(--surface);
+  border-color:var(--guild-deep);
+}
+
+.compass__flag{
+  width:0;
+  height:0;
+  border-left:6px solid var(--accent);
+  border-bottom:6px solid transparent;
+}
+
+/* ---------- 视图题 ---------- */
+.viewhead{
+  padding:var(--s6) clamp(20px,5vw,72px) var(--s4);
+  border-bottom:1px solid var(--hairline);
+}
+
+.viewhead__title{
+  font:900 var(--fs-display)/1 var(--display);
+  letter-spacing:-.02em;
+  line-height:1;
+}
+
+.viewhead__title .viewhead__kicker{
+  display:block;
+  font:600 var(--fs-label)/1.6 var(--mono);
+  letter-spacing:.14em;
+  color:var(--accent-deep);
+  margin-bottom:var(--s2);
+}
+
+.viewhead__sub{
+  margin-top:var(--s3);
+  color:var(--muted);
+  max-width:68ch;
+}
+
+/* ---------- COMP-01 委托单 slip ---------- */
+.slip{
+  position:relative;
+  display:grid;
+  grid-template-columns:12px 1fr auto;
+  align-items:center;
+  gap:var(--s3);
+  padding:var(--s3) var(--s4);
+  padding-left:var(--s4);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-slip);
+  box-shadow:var(--shadow-1);
+  transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out);
+}
+
+/* 图钉 */
+.slip::before{
+  content:"";
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  border:2px solid var(--ink);
+  background:transparent;
+  justify-self:center;
+}
+
+.slip.is-todo::before{
+  border-style:dashed;
+}
+
+.slip:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-1),0 8px 20px rgba(34,26,14,.1);
+}
+
+/* 当前小点：金缘渐染 */
+.slip.is-loud{
+  border-left:3px solid var(--accent);
+  background:linear-gradient(90deg,rgba(192,143,46,.1),var(--surface) 55%);
+}
+
+/* 学完待检 */
+.slip.is-checking .slip__title::after{
+  content:"待检";
+  font:700 var(--fs-label)/1 var(--mono);
+  color:var(--seal);
+  margin-left:var(--s2);
+  vertical-align:3px;
+}
+
+/* 已掌握：蜡封章 */
+.slip.is-mastered::after{
+  content:"掌握";
+  position:absolute;
+  right:var(--s3);
+  top:50%;
+  translate:0 -50%;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--seal);
+  color:var(--surface);
+  font:900 13px/1 var(--display);
+  transform:rotate(-8deg);
+  box-shadow:0 2px 0 rgba(34,26,14,.25);
+  pointer-events:none;
+}
+
+/* 需复习：虚线边框 warn */
+.slip.is-review{
+  border:1px dashed var(--warn);
+}
+
+.slip__title{
+  font:700 var(--fs-body)/1.4 var(--display);
+}
+
+.slip__meta{
+  margin-top:2px;
+  font:400 var(--fs-label)/1.5 var(--mono);
+  letter-spacing:.06em;
+  color:var(--muted);
+}
+
+/* 签名时刻：盖章动画（仅此一处 700ms） */
+@keyframes stampin{
+  0%{scale:2.2;rotate:-12deg;opacity:0}
+  60%{opacity:1}
+  100%{scale:1;rotate:-8deg;opacity:1}
+}
+
+.slip.is-stamping::after{
+  animation:stampin var(--stamp) var(--ease-out) both;
+}
+
+/* ---------- COMP-03 角色状态板（呢绒 HUD）---------- */
+.hud{
+  background:linear-gradient(160deg,var(--guild) 0%,var(--guild-deep) 100%);
+  color:var(--surface);
+  border-radius:var(--r-panel);
+  box-shadow:var(--bevel-dark),var(--shadow-1);
+  padding:var(--s4) var(--s5);
+  display:grid;
+  gap:var(--s3);
+}
+
+.hud__level{
+  display:flex;
+  align-items:baseline;
+  gap:var(--s3);
+}
+
+.hud__lv{
+  font:900 clamp(40px,4vw,56px)/1 var(--display);
+  letter-spacing:-.02em;
+}
+
+.hud__title{
+  font:500 var(--fs-small)/1.4 var(--mono);
+  letter-spacing:.08em;
+  opacity:.8;
+}
+
+.hud__xp{
+  position:relative;
+  height:20px;
+  border-radius:var(--r-chip);
+  background:rgba(0,0,0,.35);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.4);
+}
+
+.hud__xp-fill{
+  position:absolute;
+  inset:2px auto 2px 2px;
+  width:var(--xp,0%);
+  border-radius:var(--r-chip);
+  background:linear-gradient(90deg,var(--accent-deep),var(--accent) 70%);
+  transition:width .6s var(--ease-out);
+}
+
+.hud__xp-num{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font:500 11px/1 var(--mono);
+  letter-spacing:.08em;
+  color:var(--surface);
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+
+.hud__attrs{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:var(--s2) var(--s5);
+}
+
+.attr{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:var(--s2);
+}
+
+.attr dt{
+  font:600 var(--fs-label)/1 var(--mono);
+  letter-spacing:.1em;
+  opacity:.85;
+}
+
+.attr dd{
+  margin:0;
+  font:700 15px/1 var(--mono);
+  color:var(--accent);
+}
+
+.attr__bar{
+  grid-column:1/-1;
+  height:6px;
+  border-radius:3px;
+  background:rgba(0,0,0,.3);
+  position:relative;
+  overflow:hidden;
+}
+
+.attr__bar::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  width:var(--v,0%);
+  border-radius:3px;
+  background:var(--accent);
+}
+
+/* ---------- COMP-04 执事对话框 ---------- */
+.steward{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-panel);
+  box-shadow:var(--shadow-1);
+  padding:var(--s5) var(--s4) var(--s4);
+  display:grid;
+  gap:var(--s3);
+  align-content:start;
+}
+
+.steward__seal{
+  position:absolute;
+  top:-16px;
+  left:var(--s4);
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--seal);
+  color:var(--surface);
+  font:900 18px/1 var(--display);
+  transform:rotate(-8deg);
+  box-shadow:0 2px 0 rgba(34,26,14,.25);
+}
+
+.steward__text{
+  font-size:15px;
+  line-height:1.7;
+}
+
+.steward__opts{
+  display:flex;
+  gap:var(--s2);
+  flex-wrap:wrap;
+}
+
+/* ---------- 空态：虚线抽屉 ---------- */
+.drawer-empty{
+  display:grid;
+  justify-items:center;
+  gap:var(--s2);
+  padding:var(--s6) var(--s4);
+  border:1.5px dashed var(--line);
+  border-radius:var(--r-panel);
+  color:var(--muted);
+  text-align:center;
+}
+
+.drawer-empty__title{
+  font:700 var(--fs-body)/1.4 var(--display);
+  color:var(--ink);
+}
+
+/* ---------- 蜡封徽章（徽章墙）---------- */
+.seal-badge{
+  display:grid;
+  justify-items:center;
+  gap:var(--s2);
+  text-align:center;
+}
+
+.seal-badge__stamp{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--seal);
+  color:var(--surface);
+  font:900 15px/1.1 var(--display);
+  transform:rotate(-8deg);
+  box-shadow:var(--bevel),0 2px 0 rgba(34,26,14,.25);
+}
+
+.seal-badge.is-empty .seal-badge__stamp{
+  background:transparent;
+  border:2px dashed var(--line);
+  color:var(--muted);
+  box-shadow:none;
+}
+
+/* ---------- 动效 ---------- */
+@keyframes viewin{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+.viewin{
+  animation:viewin var(--t-view) var(--ease-out) both;
+}
+
+@keyframes develop{
+  from{background-position:0 0}
+  to{background-position:240px 0}
+}

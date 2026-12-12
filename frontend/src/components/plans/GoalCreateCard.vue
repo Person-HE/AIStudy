@@ -22,8 +22,9 @@ function submit() {
 </script>
 
 <template>
-  <form class="goal-create" @submit.prevent="submit">
-    <p class="col-title block-title">新目标</p>
+  <!-- 目标发起单：纸面卡片（.panel）+ .field/.input 刻线表单件 + 呢绒主钮 -->
+  <form class="goal-create panel" @submit.prevent="submit">
+    <p class="form-title label">新目标</p>
     <label class="field">
       <span class="field-label">目标描述</span>
       <textarea
@@ -40,34 +41,28 @@ function submit() {
     </label>
     <!-- diagnostic_id 预填：T-027 CTA 带参，提交体三字段之一 -->
     <input v-if="diagnosticId !== null" type="hidden" name="diagnostic_id" :value="diagnosticId" />
-    <p v-if="diagnosticId !== null" class="diag-ref">已关联诊断结果 #{{ diagnosticId }}</p>
+    <p v-if="diagnosticId !== null" class="diag-ref num">已关联诊断结果 #{{ diagnosticId }}</p>
     <button class="btn btn-primary" type="submit">创建并开始拆解</button>
   </form>
 </template>
 
 <style scoped>
 .goal-create {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.col-title {
-  margin: 0 0 var(--space-1);
+  display: grid;
+  gap: var(--s3);
 }
 
 .field textarea {
   resize: vertical;
 }
 
+/* 诊断编号：mono 金褐（tabular 数字） */
 .diag-ref {
   font-size: var(--text-xs);
-  font-family: var(--font-num);
-  color: var(--c-primary);
-  margin: 0;
+  color: var(--accent-deep);
 }
 
 .btn {
-  align-self: flex-start;
+  justify-self: start;
 }
 </style>

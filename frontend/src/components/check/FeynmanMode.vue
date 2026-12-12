@@ -69,19 +69,23 @@ function submit(): void {
 </template>
 
 <style scoped>
+/* 公会化：试炼台·复述台——纸面主块（k-card）：执事/用户气泡（ChatBubble 同语言）+
+   刻线复述稿纸（textarea）+ 呢绒主钮；信号依据=mono 刻字行 */
 .feynman {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--s4) var(--s5);
+  display: grid;
+  gap: var(--s3);
 }
 
 .messages {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
+  gap: var(--s2);
+  padding: var(--s1) 0;
 }
 
 .inline-error {
-  margin-bottom: var(--space-2);
+  margin-bottom: 0;
 }
 
 .err-text {
@@ -90,7 +94,7 @@ function submit(): void {
 
 .restate {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--s2);
   align-items: flex-start;
 }
 
@@ -99,9 +103,16 @@ function submit(): void {
   resize: vertical;
 }
 
+.restate .done {
+  flex: 0 0 auto;
+}
+
 .signals {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  margin: 0;
+  padding-top: var(--s2);
+  border-top: 1px dashed var(--hairline);
+  font: 500 var(--fs-label) / 1.6 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 </style>

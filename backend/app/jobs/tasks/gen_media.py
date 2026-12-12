@@ -1,9 +1,11 @@
 """媒体生成任务体（T-042）：gen_text / gen_video / gen_animation 三handler 注册。
 
-- gen_text：purpose=lesson 产出 A（四模式 JSON 结构 LessonContent）→ learning_point.content。
-- gen_video / gen_animation：purpose=lesson 产出 B（分镜 LessonScript.scenes[]）→
-  本地模板渲染 WebM（ffmpeg drawtext 中文文字卡；animation 追加淡入淡出占位动画；
-  不调第三方文生视频 API——architecture §4.1 零成本约束）。
+- gen_text：purpose=lesson 产出 A（知识类型驱动 LessonContent，schema 见 app.media.schema）
+  → learning_point.content。学习点内每条知识片段独立判定八类知识类型并携带按类型 payload。
+- gen_video / gen_animation：purpose=lesson 产出 B（视觉语义化分镜 LessonScript.scenes[]）→
+  app.media.renderer 图形词汇表渲染（PIL 逐帧 + ffmpeg 管道合成 WebM，1280×720@24fps；
+  布局求解器内容驱动构图；enter/grow/pulse/strike/swap 动画基元——
+  零第三方文生视频 API，architecture §4.1 零成本约束）。
 - 行态机：lesson_media queued（GET/POST 入队时无行）→ running（本任务体起跑 ensure row，
   进度 0.05→脚本 0.3→渲染 0.7→ready 1.0）。
 - 失败：脚本/渲染任一环节失败 → media 行 status=failed + error_code(#18/#19 语义码，
@@ -16,14 +18,10 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
-import subprocess
-import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-
-from pydantic import BaseModel, Field
 
 from app.ai_core.llm import call_llm
 from app.ai_core.schemas import Purpose
@@ -32,17 +30,16 @@ from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.filestore import resolve
 from app.jobs.worker import register
+from app.media.renderer import render_script
+from app.media.schema import (  # noqa: F401 — re-export（测试与前端契约单一来源）
+    KnowledgeType,
+    LessonContent,
+    LessonScript,
+)
 
 VIDEO_FAILED_CODE = "VIDEO_GENERATION_FAILED"  # #18（lesson_media.error_code 语义层）
 ANIM_FAILED_CODE = "ANIMATION_GENERATION_FAILED"  # #19
 _TEXT_FAILED_CODE = "TEXT_GENERATION_FAILED"  # #44（gen_text 失败展示层）
-_RENDER_TIMEOUT_S = 300  # error §4：媒体类 job 总预算 10min（脚本 ≤120s + 渲染 ≤300s 余量）
-
-# 渲染模板：640x360 @8fps 文字卡；背景深色护眼
-_W, _H, _FPS = 640, 360, 8
-_BG = "0x1e293b"
-_VBITRATE = "500k"
-_KEYINT = _FPS * 4  # 每 4s 一关键帧，回放 seek 友好
 
 _FONT_NAMES = ("msyh.ttc", "msyh.ttf", "simhei.ttf", "simsun.ttc", "DejaVuSans.ttf")
 _FONT_DIRS = (
@@ -59,41 +56,8 @@ def _utc_now() -> str:
 # --------------------------------------------------------------------------- #
 # 结构化脚本产出（ai_core purpose=lesson）
 # --------------------------------------------------------------------------- #
-class _Point(BaseModel):
-    """四模式 content 的 points[] 元素（learn-domain T-041 交互口径）。"""
-
-    heading: str = Field(min_length=1, max_length=60)
-    body: str = Field(min_length=1, max_length=800)
-    formula: str | None = None
-    example: str | None = None
-
-
-class LessonContent(BaseModel):
-    """gen_text 落库口径（learning_point.content 四模式 JSON，prédicat domain-model §2）。"""
-
-    title: str = Field(min_length=1, max_length=80)
-    overview: str = Field(min_length=1, max_length=400)
-    points: list[_Point] = Field(min_length=1, max_length=8)
-    summary: str = Field(min_length=1, max_length=400)
-
-
-class _Scene(BaseModel):
-    """分镜卡片：单卡文字卡时长 2~8s，全部凑齐 2~5 卡（占位模板渲染输入）。"""
-
-    idx: int = Field(ge=1)
-    title: str = Field(min_length=1, max_length=60)
-    narr: str = Field(min_length=1, max_length=400)
-    seconds: float = Field(default=3.0, ge=2.0, le=8.0)
-
-
-class LessonScript(BaseModel):
-    """gen_video/gen_animation 渲染输入（scenes[] 顺序即为分镜顺序）。"""
-
-    scenes: list[_Scene] = Field(min_length=2, max_length=5)
-
-
 async def _ai_lesson(kind: str, lp: dict[str, Any]) -> Any:
-    """kind="A"→LessonContent（原文）；kind="B"→LessonScript（媒体分镜）。
+    """kind="A"→LessonContent（类型化原文）；kind="B"→LessonScript（视觉语义分镜）。
     用户消息首行声明产出模式；schema 过结构化校验（call_llm 自动重试 1 次 + AI_OUTPUT_INVALID）。"""
     ctx = (
         f"产出模式={kind}\n"
@@ -101,7 +65,7 @@ async def _ai_lesson(kind: str, lp: dict[str, Any]) -> Any:
         f"知识要点摘要：{lp.get('summary') or '（无摘要，可由标题推断范围）'}"
     )
     if kind == "B" and lp.get("content"):
-        ctx += f"\n已生成讲解原文（可拆为分镜）：\n{lp['content']}"
+        ctx += f"\n已生成讲解原文（分镜须覆盖其中的类型化片段）：\n{lp['content']}"
     schema = LessonContent if kind == "A" else LessonScript
     res = await call_llm(
         Purpose.LESSON, [{"role": "user", "content": ctx}], schema=schema
@@ -170,7 +134,7 @@ def _media_fail(mt: str, msg: str) -> AppError:
 
 
 # --------------------------------------------------------------------------- #
-# 本地模板渲染（ffmpeg 文字卡 WebM；零成本——本地二进制，无第三方 API）
+# 本地渲染（app.media.renderer：PIL 图形词汇表逐帧 + ffmpeg 管道；零第三方 API）
 # --------------------------------------------------------------------------- #
 def _fontfile() -> Path | None:
     for d in _FONT_DIRS:
@@ -181,47 +145,12 @@ def _fontfile() -> Path | None:
     return None
 
 
-def _render_cards(
-    scenes: list[_Scene], out_path: Path, *, mode: str, font: Path, ffmpeg: str
+def _render_script(
+    script: LessonScript, out_path: Path, *, mode: str, font: Path, ffmpeg: str
 ) -> None:
-    """同步 ffmpeg 渲染：每 scene 一张纯色底文字卡（drawtext textfile 免转义），
-    video=静态卡；animation=追加淡入淡出（占位动画）。cwd=临时目录（相对路径避盘符转义）。"""
-    with tempfile.TemporaryDirectory(prefix="aistudy_lesson_") as tmp:
-        tmp_path = Path(tmp)
-        font_local = font.name
-        shutil.copyfile(font, tmp_path / font_local)
-        inputs: list[str] = []
-        chains: list[str] = []
-        labels: list[str] = []
-        for i, sc in enumerate(scenes):
-            (tmp_path / f"t{i}.txt").write_text(sc.title, encoding="utf-8")
-            (tmp_path / f"n{i}.txt").write_text(sc.narr, encoding="utf-8")
-            inputs += ["-f", "lavfi", "-i",
-                       f"color=c={_BG}:s={_W}x{_H}:r={_FPS}:d={sc.seconds}"]
-            base = (
-                f"drawtext=fontfile={font_local}:textfile=t{i}.txt:fontsize=30:"
-                "fontcolor=white:x=(w-text_w)/2:y=h*0.3,"
-                f"drawtext=fontfile={font_local}:textfile=n{i}.txt:fontsize=20:"
-                "fontcolor=0x9ca3af:x=(w-text_w)/2:y=h*0.58"
-            )
-            if mode == "animation":
-                st_out = max(0.0, sc.seconds - 0.5)
-                base = f"fade=t=in:st=0:d=0.5,fade=t=out:st={st_out}:d=0.5," + base
-            chains.append(f"[{i}:v]{base}[v{i}]")
-            labels.append(f"[v{i}]")
-        graph = ";".join(chains) + ";" + "".join(labels) + f"concat=n={len(scenes)}:v=1:a=0[out]"
-        cmd = [
-            ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-            *inputs,
-            "-filter_complex", graph, "-map", "[out]",
-            "-c:v", "libvpx", "-b:v", _VBITRATE, "-g", str(_KEYINT),
-            "-r", str(_FPS), str(out_path),
-        ]
-        proc = subprocess.run(  # noqa: S603 — 参数全内置模板，无用户可控 shell
-            cmd, cwd=tmp, capture_output=True, text=True, timeout=_RENDER_TIMEOUT_S,
-        )
-        if proc.returncode != 0 or not out_path.is_file() or out_path.stat().st_size == 0:
-            raise RuntimeError(f"ffmpeg 渲染失败: {(proc.stderr or '')[-800:]}")
+    """同步渲染：视觉语义分镜 → 图形词汇表逐帧 → ffmpeg 管道合成 WebM。
+    video/animation 同源视觉；animation 进入节奏更快（_ENTER_DUR 表）。"""
+    render_script(script, out_path, mode=mode, font=font, ffmpeg=ffmpeg)
 
 
 # --------------------------------------------------------------------------- #
@@ -240,7 +169,7 @@ async def _load_lp(lp_id: int) -> dict[str, Any]:
 
 
 async def handle_gen_text(job_id: int, payload: Any) -> None:
-    """gen_text：purpose=lesson 产出 A → learning_point.content = 四模式 JSON 字符串。"""
+    """gen_text：purpose=lesson 产出 A → learning_point.content = 类型化 JSON 字符串。"""
     lp_id = int(payload["lp_id"])
     lp = await _load_lp(lp_id)
     content = await _ai_lesson("A", lp)
@@ -266,11 +195,11 @@ async def _run_media(job_id: int, lp_id: int, mt: str, mode: str) -> None:
     ffmpeg = shutil.which("ffmpeg")
     font = _fontfile()
     if ffmpeg is None or font is None:
-        raise _media_fail(mt, "缺少 ffmpeg 或可用中文字体，无法本地渲染文字卡")
+        raise _media_fail(mt, "缺少 ffmpeg 或可用中文字体，无法本地渲染")
     rel = f"files/{db.LOCAL_USER_ID}/lesson/{lp_id}_{mt}_{uuid.uuid4().hex[:8]}.webm"
     out_path = resolve(rel)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    await asyncio.to_thread(_render_cards, script.scenes, out_path, mode=mode, font=font, ffmpeg=ffmpeg)
+    await asyncio.to_thread(_render_script, script, out_path, mode=mode, font=font, ffmpeg=ffmpeg)
     await _write_progress(job_id, payload, 0.7)  # 渲染完成（70%）
     await _mark_media_row(lp_id, mt, "ready", progress=1.0, file_path=rel)
     await _write_progress(job_id, payload, 1.0)
@@ -300,11 +229,12 @@ register("gen_animation", handle_gen_animation)
 
 
 __all__ = [
+    "KnowledgeType",
     "LessonContent",
     "LessonScript",
     "handle_gen_text",
     "handle_gen_video",
     "handle_gen_animation",
-    "_render_cards",
+    "_render_script",
     "_fontfile",
 ]

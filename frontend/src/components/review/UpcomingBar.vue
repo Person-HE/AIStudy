@@ -26,18 +26,21 @@ function nextLink(): string {
 </script>
 
 <template>
+  <!-- 即将到来签条行：label 题行 + mono MM/DD 读数与计数 chip（按 due 日聚合，数据结构不变） -->
   <div class="upcoming-bar" data-testid="upcoming-bar">
-    <span class="bar-title muted">未来 7 天</span>
+    <p class="bar-title label">未来 7 天</p>
     <template v-if="dayDots.length > 0">
-      <RouterLink
-        v-for="dot in dayDots"
-        :key="dot.label"
-        class="dot"
-        :to="nextLink()"
-        :title="`${dot.count} 项待复习`"
-      >
-        {{ dot.label }}<b>{{ dot.count }}</b>
-      </RouterLink>
+      <div class="chips">
+        <RouterLink
+          v-for="dot in dayDots"
+          :key="dot.label"
+          class="dot"
+          :to="nextLink()"
+          :title="`${dot.count} 项待复习`"
+        >
+          {{ dot.label }}<b>{{ dot.count }}</b>
+        </RouterLink>
+      </div>
     </template>
     <span v-else class="muted none">暂无排期</span>
   </div>
@@ -45,42 +48,48 @@ function nextLink(): string {
 
 <style scoped>
 .upcoming-bar {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+
+.chips {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
   flex-wrap: wrap;
+  gap: var(--s2);
 }
-.bar-title {
-  margin-right: 2px;
-}
+
 .dot {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-pill);
-  padding: 0 var(--space-2);
-  font-family: var(--font-num);
+  gap: var(--s1);
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+  font: 500 var(--fs-small) / 1.4 var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  line-height: 1.8;
-  color: var(--c-primary);
+  color: var(--ink);
   text-decoration: none;
-  background: var(--c-surface);
-  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  transition: border-color var(--t-fast) var(--ease-soft);
 }
+
 .dot:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-plate);
+  border-color: var(--accent-deep);
 }
+
 .dot b {
-  color: var(--c-brass-deep);
+  font-weight: 700;
+  color: var(--accent-deep);
 }
+
 .none {
-  font-size: var(--text-xs);
+  font-size: var(--fs-small);
 }
+
 .muted {
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
 }
 </style>

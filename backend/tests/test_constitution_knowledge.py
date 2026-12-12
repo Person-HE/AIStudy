@@ -1,4 +1,4 @@
-"""T-038 知识域红线自检（03-knowledge-domain.md T-038；constitution 一.4/一.11、二.5/二.7）。
+﻿"""T-038 知识域红线自检（03-knowledge-domain.md T-038；constitution 一.4/一.11、二.5/二.7）。
 
 - 扫描面：scripts/check_constitution.py 的 knowledge 段（kn-* 六探测）对真实代码 0 命中；
   负例注入（坏 service/filestore/llm 假文件指向）各至少 1 命中可抓。
@@ -148,7 +148,7 @@ async def test_expand_user_content_wrapped_and_no_body_in_logs(
 
     class CaptureTransport:
         async def complete(
-            self, messages: list[Any], *, timeout: float, json_mode: bool = False
+            self, messages: list[Any], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
         ) -> TransportResult:
             captured["messages"] = messages
             return TransportResult(

@@ -69,7 +69,7 @@ class FakeTransport:
         self.stream_calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         self.complete_calls += 1
         return TransportResult(text=self._ct, tokens_in=1, tokens_out=1)

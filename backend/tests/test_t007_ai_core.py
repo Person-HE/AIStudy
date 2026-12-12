@@ -45,7 +45,7 @@ class FakeTransport:
         self._chunks = chunks or []
         self.last_messages = None
 
-    async def complete(self, messages, *, timeout, json_mode=False):
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None):
         self.last_messages = messages
         if self._fail == "timeout":
             raise LLMTimeout("fake timeout")

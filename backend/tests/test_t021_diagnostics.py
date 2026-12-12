@@ -39,7 +39,7 @@ class ScriptedTransport:
         self.replies = list(replies)
         self.calls: list[list[dict[str, str]]] = []
 
-    async def complete(self, messages, *, timeout, json_mode=False) -> TransportResult:
+    async def complete(self, messages, *, timeout, json_mode=False, max_tokens: int | None = None) -> TransportResult:
         self.calls.append(messages)
         assert self.replies, "AI 调用次数超出脚本"
         return TransportResult(text=self.replies.pop(0))

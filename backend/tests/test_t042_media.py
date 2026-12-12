@@ -2,9 +2,9 @@
 
 映射表（规则→测试落点）：
 - 验收 1：连点两次 POST media 只 1 job（202 同 job_id）——video/animation/text 三形态防抖。
-- 验收 2：mock 渲染（monkeypatch _render_cards 假写文件）走全管线至 ready，
+- 验收 2：mock 渲染（monkeypatch _render_script 假写文件）走全管线至 ready，
   GET lesson 可取 video.file_url；真 ffmpeg 渲染（本机有二进制）Range 206 可用。
-- 验收 3：media_type:"text" 重试清半截 content 且 media_id 省略；gen_text 落四模式 JSON。
+- 验收 3：media_type:"text" 重试清半截 content 且 media_id 省略；gen_text 落类型化 JSON。
 - 验收 4：failed 重试成功后 ready（无双行）。
 - files 端点（用户裁定 /api/v1/files）：resolve 拒穿越 + tenant 前缀校验 + 404 语义。
 
@@ -18,7 +18,6 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from starlette.responses import Response
 
 import app.main as main_mod
 from app.ai_core.llm import reset_circuit, set_transport
@@ -29,7 +28,6 @@ from app.core.errors import AppError
 from app.jobs import queue
 from app.jobs.tasks.gen_media import (
     _fontfile,
-    _render_cards,
     handle_gen_text,
 )
 from app.modules.files.service import media_url
@@ -50,13 +48,13 @@ def client(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 
 class LessonTransport:
-    """purpose=lesson 双形态假 transport：产出模式=A→原文四模式 JSON；B→分镜 JSON。"""
+    """purpose=lesson 双形态假 transport：产出模式=A→类型化原文 JSON；B→视觉语义分镜 JSON。"""
 
     def __init__(self) -> None:
         self.calls: list[str] = []
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         body = messages[-1]["content"]
         self.calls.append(body[:12])
@@ -66,9 +64,28 @@ class LessonTransport:
                     "title": "乘法分配律",
                     "overview": "overview 文本",
                     "points": [
-                        {"heading": "概念", "body": "乘法分配律是一种恒等变形。",
-                         "formula": "(a+b)×c = a×c + b×c", "example": "买 3 支 5 元笔再买 3 支 2 元。"},
-                        {"heading": "应用", "body": "可以用来凑整。", "formula": None, "example": None},
+                        {
+                            "heading": "公式本体",
+                            "knowledge_type": "formula",
+                            "body": "乘法分配律连接加法与乘法，是恒等变形。",
+                            "payload": {
+                                "formula": "(a+b)×c = a×c + b×c",
+                                "symbols": [{"sym": "a", "meaning": "第一个加数", "unit": None}],
+                                "derivation": [
+                                    {"eq": "(a+b)×c = a×c + b×c", "why": "分配律定义"}
+                                ],
+                            },
+                        },
+                        {
+                            "heading": "凑整应用",
+                            "knowledge_type": "strategy",
+                            "body": "可以用来凑整简化计算。",
+                            "payload": {
+                                "situations": ["遇到接近整十的乘法"],
+                                "steps": ["拆数", "分别相乘", "相加"],
+                                "antipattern": "不拆直接硬算容易出错",
+                            },
+                        },
                     ],
                     "summary": "一句话总结",
                 },
@@ -78,8 +95,28 @@ class LessonTransport:
             text = json.dumps(
                 {
                     "scenes": [
-                        {"idx": 1, "title": "第一张卡", "narr": "先看概念。", "seconds": 2.0},
-                        {"idx": 2, "title": "第二张卡", "narr": "再看应用。", "seconds": 2.0},
+                        {
+                            "idx": 1, "layout": "chain", "title": "符号认脸",
+                            "narr": "先认识每个符号的含义。", "seconds": 4.0,
+                            "elements": [
+                                {"kind": "node", "label": "(a+b)", "sub": "加数之和",
+                                 "tone": "primary", "action": "enter", "at": 0.5},
+                                {"kind": "node", "label": "c", "sub": "另一个乘数",
+                                 "tone": "accent", "action": "enter", "at": 1.5},
+                                {"kind": "arrow", "label": "分配",
+                                 "tone": "muted", "action": "grow", "at": 2.5},
+                            ],
+                            "note": "每个符号都要认识",
+                        },
+                        {
+                            "idx": 2, "layout": "focus", "title": "代入演练",
+                            "narr": "代入具体数字走一遍。", "seconds": 4.0,
+                            "elements": [
+                                {"kind": "formula", "label": "(2+3)×4=20", "sub": "先算括号内",
+                                 "tone": "primary", "action": "pulse", "at": 0.5},
+                            ],
+                            "note": "先算括号内",
+                        },
                     ]
                 },
                 ensure_ascii=False,
@@ -88,17 +125,6 @@ class LessonTransport:
 
     def stream(self, messages: list[dict[str, str]], *, first_byte_timeout: float):  # pragma: no cover
         raise RuntimeError("本测试不消费流式")
-
-
-TEXT_CONTENT = json.dumps(
-    {
-        "title": "t",
-        "overview": "o",
-        "points": [{"heading": "h", "body": "b", "formula": None, "example": "e"}],
-        "summary": "s",
-    },
-    ensure_ascii=False,
-)
 
 
 async def _enqueue_running(jtype: str, payload: dict[str, Any]) -> int:
@@ -158,7 +184,7 @@ async def test_media_animation_idempotent(db_conn):
 
 
 # --------------------------------------------------------------------------- #
-# 验收 3：text 重试清半截 content + media_id 省略 + gen_text 落四模式 JSON
+# 验收 3：text 重试清半截 content + media_id 省略 + gen_text 落类型化 JSON
 # --------------------------------------------------------------------------- #
 async def test_text_retry_clears_content(db_conn):
     lp = await make_lp("未学")
@@ -176,7 +202,7 @@ async def test_text_retry_clears_content(db_conn):
     assert row["content"] is None  # 半截清空（T-043 rule 2 同落）
 
 
-async def test_gen_text_persists_fourmode_json(db_conn):
+async def test_gen_text_persists_typed_json(db_conn):
     lp = await make_lp("未学")
     set_transport(LessonTransport())
     try:
@@ -188,17 +214,21 @@ async def test_gen_text_persists_fourmode_json(db_conn):
         "SELECT content FROM learning_point WHERE id = :lp AND user_id = :user_id",
         {"lp": lp},
     )
-    parsed = json.loads(row["content"])  # 四模式 JSON（title/overview/points/summary）
+    parsed = json.loads(row["content"])  # 类型化 JSON（title/overview/points/summary）
     for k in ("title", "overview", "points", "summary"):
         assert k in parsed
-    assert parsed["points"][0]["heading"]
+    p0 = parsed["points"][0]
+    assert p0["heading"]
+    assert p0["knowledge_type"] == "formula"  # 逐片段类型判定
+    assert p0["payload"]["formula"].startswith("(a+b)")  # 按类型 payload
+    assert parsed["points"][1]["knowledge_type"] == "strategy"  # 同一学习点多类型并存
 
 
 # --------------------------------------------------------------------------- #
 # 验收 2：mock 渲染→ready→file_url；真 ffmpeg 渲染 Range 206
 # --------------------------------------------------------------------------- #
 async def test_pipeline_ready_mock_renderer(db_conn, monkeypatch: pytest.MonkeyPatch):
-    """mock 渲染（验收 2 前半）：假 _render_cards 走全真行态机 → ready + file_url 口径。"""
+    """mock 渲染（验收 2 前半）：假 _render_script 走全真行态机 → ready + file_url 口径。"""
     lp = await make_lp("未学")
     jid = await _enqueue_running("gen_video", {"lp_id": lp, "media_type": "video"})
     from app.jobs.tasks import gen_media as gm
@@ -207,7 +237,7 @@ async def test_pipeline_ready_mock_renderer(db_conn, monkeypatch: pytest.MonkeyP
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(b"RIFF" + b"\x00" * 64)
 
-    monkeypatch.setattr(gm, "_render_cards", fake_render)
+    monkeypatch.setattr(gm, "_render_script", fake_render)
     set_transport(LessonTransport())
     try:
         await gm._run_media(jid, lp, "video", "video")
@@ -234,7 +264,7 @@ async def test_renderer_ready_and_range206(db_conn):
 
     set_transport(LessonTransport())
     try:
-        await gm._run_media(jid, lp, "video", "video")  # 真渲染（3~4s 预算内）
+        await gm._run_media(jid, lp, "video", "video")  # 真渲染（视觉语义分镜 8s，烟测预算内）
     finally:
         set_transport(UNREACHABLE)
     row = await _media_row(lp)
@@ -290,7 +320,7 @@ async def test_failed_to_ready_no_dupe_rows(db_conn, monkeypatch: pytest.MonkeyP
     from app.jobs.tasks import gen_media as gm
 
     class GarbageTransport:
-        async def complete(self, messages, *, timeout, json_mode=False) -> TransportResult:
+        async def complete(self, messages, *, timeout, json_mode=False, max_tokens=None) -> TransportResult:
             return TransportResult(text="完全不是 json")
 
         def stream(self, *args: Any, **kwargs: Any):  # pragma: no cover
@@ -307,16 +337,13 @@ async def test_failed_to_ready_no_dupe_rows(db_conn, monkeypatch: pytest.MonkeyP
     row = await _media_row(lp)
     assert row["status"] == "failed"
     assert row["error_code"] == "VIDEO_GENERATION_FAILED"  # #18 语义码（用户裁定口径）
-    # 重试：POST media reset（failed→queued 同行）+ 新 enqueue + handle 至 ready
-    await service_request(lp, "video")
+    # 重试：POST media reset（failed→queued 同行）+ _enqueue_or_reset 复用/复位 job
+    # （身份键匹配：在飞 running 的同媒体 job 被复用，不新建——与验收 1 防抖同口径）
+    r2 = await service_request(lp, "video")
     row2 = await _media_row(lp)
     assert row2["id"] == row["id"]  # 同行 reset（无双行）
     assert row2["status"] == "queued"
-    jid2_rows = await db.q(
-        "SELECT id FROM job_task WHERE type='gen_video' AND status='pending' AND user_id=:user_id",
-        {},
-    )
-    jid2 = int(jid2_rows[-1]["id"])
+    jid2 = int(r2["job_id"])
     await db.execute("UPDATE job_task SET status='running' WHERE id=:jid AND user_id = :user_id", {"jid": jid2})
     set_transport(LessonTransport())
     try:
@@ -324,7 +351,7 @@ async def test_failed_to_ready_no_dupe_rows(db_conn, monkeypatch: pytest.MonkeyP
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(b"RIFF0000WEBMFAKE" + b"\x00" * 64)
 
-        monkeypatch.setattr(gm, "_render_cards", fake_render)
+        monkeypatch.setattr(gm, "_render_script", fake_render)
         await gm.handle_gen_video(jid2, {"lp_id": lp, "media_type": "video"})
     finally:
         set_transport(UNREACHABLE)

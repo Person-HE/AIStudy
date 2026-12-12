@@ -130,7 +130,7 @@ async def test_media_retry_unique_row_and_job_reuse(db_conn, monkeypatch: pytest
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(b"RIFF" + b"\x00" * 64)
 
-    monkeypatch.setattr(gm, "_render_cards", fake_render)
+    monkeypatch.setattr(gm, "_render_script", fake_render)
     lp = await make_lp("未学")
     stamp = NOW
     # 首跑失败：media failed 行 + job failed（runs=4）

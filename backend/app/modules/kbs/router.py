@@ -12,6 +12,8 @@ from typing import Optional
 from fastapi import APIRouter, Query, Request
 
 import app.jobs.tasks.expand_doc as expand_task  # noqa: F401  # 导入即注册任务体
+from app.modules.kbs import doc_edit
+from app.modules.kbs.doc_edit import DocContentIn, DocContentOut
 
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
@@ -86,6 +88,18 @@ async def create_doc(kb_id: int, request: Request) -> dict:
 @router.get("/kbs/{kb_id}/docs", response_model=DocsOut, response_model_exclude_none=True)
 async def list_docs(kb_id: int) -> dict:
     return {"items": await service.list_docs(kb_id)}
+
+
+@router.get("/kbs/{kb_id}/docs/{doc_id}/content", response_model=DocContentOut)
+async def get_doc_content(kb_id: int, doc_id: int) -> dict:
+    """文档正文读口（编辑器/只读预览共用；version=乐观锁锚）。"""
+    return await doc_edit.get_doc_content(kb_id, doc_id)
+
+
+@router.put("/kbs/{kb_id}/docs/{doc_id}/content", response_model=DocContentOut)
+async def update_doc_content(kb_id: int, doc_id: int, body: DocContentIn) -> dict:
+    """正文更新（仅 note/ai_generated；乐观锁：版本不符 → 409 #51）。"""
+    return await doc_edit.update_doc_content(kb_id, doc_id, body.content, body.expected_version)
 
 
 @router.post("/kbs/{kb_id}/expand", status_code=202, response_model=ExpandOut)

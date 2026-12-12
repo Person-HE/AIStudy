@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// 应用壳（T-010）：走时台夹板导航（COMP-01，05-设计文档 §8/§12）+ 通知铃铛位 + <router-view>。
-// T-012：全局反馈件保持挂载——OfflineBanner/ErrorBanner（顶部细条）、EmptyState（各页自组）、
-// ToastHost（右上 3s 同码去重）。反馈逻辑在组件/services 内，壳层不自持。
-// COMP-01 定轴（§8 C2/C10）：rail 上 pointermove 按每站中心距离连续给 --spoke-deg
-// （max(0, 72*(1-dist/220)))；touch 指针不参与（基线 app.js 同参）；pointerleave/pointercancel
-// 全部回轴 0deg（--ease-settle 240ms 收束，≤400ms 达 0deg）。读数常显（C5），失败位「--」（C8 零假）。
-// 废止旧实现：去掉挂杆拖窗（drag-to-route）；导航回归原生 click 路由 + 键盘焦点（↑↓ 移焦）。
-import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+// 应用壳 · 冒险者公会：顶部带（公会历/时钟/采集声明）+ 地区罗盘（COMP-02）+ <router-view>。
+// 设计纲领 §4/§5：导航=地图图例（罗盘 pin，非链接条），当前站插旗；
+// 全局反馈件保持挂载——OfflineBanner/ErrorBanner（顶部细条）、ToastHost、
+// FocusToast/FocusOverlay/RecallPanel（监测介入 UI，不占路由）。
+// 站点读数（C6/C8：readout 由各域真实端点提供，缺省「--」，零假数据）。
+// COMP-02 交互：←→ 键在罗盘站点间移焦；focus-visible 金褐描边。
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import ErrorBanner from "./components/common/ErrorBanner.vue";
 import OfflineBanner from "./components/common/OfflineBanner.vue";
@@ -31,36 +30,21 @@ const router = useRouter();
 const overlayPlaying = ref(false);
 
 // ------------------------------------------------------------------ #
-// COMP-01 定轴状态（每站 --spoke-deg 由指针距离派生；状态只落在站点元素上）
+// COMP-02 地区罗盘：地区徽记（RouterLink pin，当前站插旗）
 // ------------------------------------------------------------------ #
-const stationEls = ref<HTMLElement[]>([]);
-const railEl = ref<HTMLElement | null>(null);
+const REGION_LABELS: Record<string, string> = {
+  diagnose: "定 · 工坊",
+  plan: "计划 · 委托板",
+  knowledge: "知识 · 图书馆",
+  learn: "学 · 讲堂",
+  check: "检 · 试炼场",
+  records: "记录 · 日志厅",
+  review: "复习 · 回访台",
+  achieve: "成就 · 徽章墙",
+};
 
-function setStation(el: unknown, i: number): void {
-  if (el) stationEls.value[i] = el as HTMLElement;
-}
-
-function spinSpokes(clientY: number | null): void {
-  for (const li of stationEls.value) {
-    if (!li) continue;
-    let deg = 0;
-    if (clientY !== null) {
-      const box = li.getBoundingClientRect();
-      const mid = box.top + box.height / 2;
-      const dist = Math.abs(clientY - mid);
-      deg = Math.max(0, 72 * (1 - dist / 220)); // 基线 app.js 同参
-    }
-    li.style.setProperty("--spoke-deg", `${deg.toFixed(1)}deg`);
-  }
-}
-
-function onRailMove(e: PointerEvent): void {
-  if (e.pointerType === "touch") return; // 触摸指针不参与定轴（C1）
-  spinSpokes(e.clientY);
-}
-
-function onRailLeave(): void {
-  spinSpokes(null); // 离开/取消 → 全站回轴 0deg（--ease-settle 收束 ≤400ms，C10）
+function regionLabel(name: string): string {
+  return REGION_LABELS[name] ?? name;
 }
 
 function isActive(name: string): boolean {
@@ -69,18 +53,41 @@ function isActive(name: string): boolean {
   return name === "knowledge" && route.name === "knowledge-detail";
 }
 
-// 键盘：↑↓ 在站点链接间移焦（Enter 默认交由链接提交路由）
-function onRailKeydown(e: KeyboardEvent): void {
-  const links = stationEls.value.map((li) => li.querySelector("a") as HTMLAnchorElement | null).filter(Boolean);
+// 键盘：←→ 在罗盘站点链接间移焦（Enter 默认交由链接提交路由）
+const compassEl = ref<HTMLElement | null>(null);
+
+function onCompassKeydown(e: KeyboardEvent): void {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const links = Array.from(
+    compassEl.value?.querySelectorAll("a") ?? [],
+  ) as HTMLAnchorElement[];
   if (links.length === 0) return;
+  e.preventDefault();
   const active = document.activeElement as HTMLAnchorElement | null;
   const idx = links.findIndex((a) => a === active);
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    const next = e.key === "ArrowDown" ? Math.min(links.length - 1, idx + 1) : Math.max(0, idx <= 0 ? 0 : idx - 1);
-    links[next]?.focus();
-  }
+  const next =
+    e.key === "ArrowRight"
+      ? Math.min(links.length - 1, idx + 1)
+      : Math.max(0, idx <= 0 ? 0 : idx - 1);
+  links[next]?.focus();
 }
+
+// ------------------------------------------------------------------ #
+// 顶部带：公会历（真实日期）+ 公会时钟（真实时间，零假数据）
+// ------------------------------------------------------------------ #
+const now = ref(new Date());
+let clockTimer: number | null = null;
+
+const dateRead = computed(() => {
+  const d = now.value;
+  const week = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} 周${week}`;
+});
+
+const clockRead = computed(() => {
+  const d = now.value;
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+});
 
 // ------------------------------------------------------------------ #
 // 站点读数（C6/C8：readout 由各域真实端点提供，缺省「--」，零假数据）
@@ -108,10 +115,13 @@ async function loadReadouts(): Promise<void> {
   } catch {
     /* 读数缺省「--」（C8） */
   }
-  // 复习位
+  // 复习位（today+overdue 合计——逾期积压同样是要处理的待办，只算 today 会误导"无任务"）
   try {
-    const r = (await apiGet("/api/v1/reviews", { due: "today" })) as { items?: unknown[] };
-    readouts.review = `到期 ${(r.items ?? []).length} 条`;
+    const [today, overdue] = await Promise.all([
+      apiGet("/api/v1/reviews", { due: "today" }) as Promise<{ items?: unknown[] }>,
+      apiGet("/api/v1/reviews", { due: "overdue" }) as Promise<{ items?: unknown[] }>,
+    ]);
+    readouts.review = `到期 ${(today.items ?? []).length + (overdue.items ?? []).length} 条`;
   } catch {
     /* 缺省 */
   }
@@ -150,14 +160,18 @@ let stopGaugeTicker: (() => void) | null = null;
 onMounted(() => {
   session.loadMe();
   session.ensureMonitoring(); // T-083：status 一次缓存（watchdog 据此注册 idle 阈值）
-  stopGaugeTicker = installGaugeTicker(); // §12.2 单 rAF ticker：--gauge-t 写根，App 挂载一次
+  stopGaugeTicker = installGaugeTicker(); // 单 rAF ticker：--gauge-t 写根，App 挂载一次
   void loadReadouts();
+  clockTimer = window.setInterval(() => {
+    now.value = new Date();
+  }, 30_000);
 });
 
 onBeforeUnmount(() => {
-  onRailLeave();
   stopGaugeTicker?.();
   stopGaugeTicker = null;
+  if (clockTimer !== null) window.clearInterval(clockTimer);
+  clockTimer = null;
 });
 
 function onOverlayDismiss() {
@@ -182,58 +196,35 @@ function goHome(): void {
 
 <template>
   <div class="app-layout">
-    <aside class="comp-01" data-comp="comp-01">
-      <RouterLink to="/" class="brand" @click="goHome">
-        <span class="brand-name">AI 全程伴学</span>
-        <span class="brand-sub">AISTUDY · 走时台</span>
-      </RouterLink>
+    <!-- ═══════════ 顶部带：公会历（running head）═══════════ -->
+    <header class="topband" data-block="head">
+      <p class="topband__date num">{{ dateRead }}</p>
+      <p class="topband__clock num" aria-label="当前时间">{{ clockRead }}</p>
+      <p class="topband__rule">监测中 · 仅记录行为事件，不存输入明文</p>
+    </header>
 
-      <nav
-        ref="railEl"
-        class="stations"
-        aria-label="机芯夹板导航"
-        @pointermove="onRailMove"
-        @pointerleave="onRailLeave"
-        @pointercancel="onRailLeave"
-        @keydown="onRailKeydown"
+    <!-- ═══════════ COMP-02 地区罗盘（导航）═══════════ -->
+    <nav
+      ref="compassEl"
+      class="compass"
+      data-block="nav"
+      data-comp="compass"
+      aria-label="公会地区"
+      @keydown="onCompassKeydown"
+    >
+      <RouterLink
+        v-for="item in NAV_ITEMS"
+        :key="item.name"
+        :to="{ name: item.name } as never"
+        class="compass__pin"
+        :class="{ 'is-current': isActive(item.name), 'is-offline': session.offline }"
+        :aria-current="isActive(item.name) ? 'page' : undefined"
       >
-        <ul class="station-list">
-          <li
-            v-for="(item, i) in NAV_ITEMS"
-            :key="item.name"
-            :ref="(el) => setStation(el, i)"
-            class="station"
-            :class="{ 'is-active': isActive(item.name), 'is-disabled': session.offline }"
-          >
-            <RouterLink
-              :to="{ name: item.name } as never"
-              class="station-link"
-              :aria-current="isActive(item.name) ? 'page' : undefined"
-              draggable="false"
-            >
-              <svg class="wheel" viewBox="0 0 28 28" aria-hidden="true">
-                <circle cx="14" cy="14" r="12.5" class="wheel-rim" />
-                <g class="spokes">
-                  <line x1="14" y1="14" x2="14" y2="2.5" />
-                  <line x1="14" y1="14" x2="24.8" y2="8.25" />
-                  <line x1="14" y1="14" x2="24.8" y2="19.75" />
-                  <line x1="14" y1="14" x2="14" y2="25.5" />
-                  <line x1="14" y1="14" x2="3.2" y2="19.75" />
-                  <line x1="14" y1="14" x2="3.2" y2="8.25" />
-                </g>
-                <circle cx="14" cy="14" r="1.6" class="wheel-pin" />
-              </svg>
-              <span class="station-name">{{ item.title }}</span>
-              <span class="station-read">{{ readout(item.name) }}</span>
-            </RouterLink>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="rail-foot">
-        <BellButton />
-      </div>
-    </aside>
+        <span v-if="isActive(item.name)" class="compass__flag" aria-hidden="true"></span>
+        {{ regionLabel(item.name) }}
+        <span class="compass__read num">{{ readout(item.name) }}</span>
+      </RouterLink>
+    </nav>
 
     <main class="board">
       <OfflineBanner class="span-all" />
@@ -266,155 +257,51 @@ function goHome(): void {
 <style scoped>
 .app-layout {
   min-height: 100vh;
-}
-
-/* ---------- COMP-01 夹板（基线 app.css §61-203 走时台化） ---------- */
-.comp-01 {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--rail-w);
-  padding: var(--space-8) var(--space-6) var(--space-4);
-  background: var(--c-plate);
-  border-right: 1px solid var(--c-hairline);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  z-index: var(--z-mast);
 }
 
-.brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  text-decoration: none;
-  color: var(--c-ink);
+/* ---------- 顶部带 ---------- */
+.topband__date {
+  font-weight: 500;
 }
 
-.brand-name {
-  font-size: var(--text-2xl);
-  line-height: 1.3;
-  letter-spacing: 0.02em;
+.topband__clock {
+  text-align: center;
+  font-weight: 700;
 }
 
-.brand-sub {
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
-  font-family: var(--font-num);
+.compass__read {
+  font-size: var(--fs-label);
+  color: var(--muted);
+  letter-spacing: 0;
 }
 
-.station-list {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-2) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.compass__pin.is-current .compass__read {
+  color: var(--surface);
+  opacity: 0.8;
 }
 
-.station-link {
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-plate);
-  text-decoration: none;
-  color: var(--c-ink-2);
-  background-color: transparent;
-  transition: background-color var(--dur-1) var(--ease-soft), color var(--dur-1) var(--ease-soft);
+.compass__pin.is-offline .compass__read {
+  color: var(--danger);
 }
 
-.station-link:hover {
-  background-color: var(--c-surface);
-  color: var(--c-ink);
-  box-shadow: var(--shadow-plate);
+.compass__pin:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
 }
 
-.wheel {
-  width: 28px;
-  height: 28px;
-  transform: rotate(var(--spoke-deg));
-  transition: transform var(--dur-2) var(--ease-settle);
-}
-
-.wheel .spokes {
-  transform-origin: 14px 14px;
-}
-
-.wheel line {
-  stroke: var(--c-primary);
-  stroke-width: 1.2;
-  opacity: calc(0.35 + var(--spoke-deg) / 72); /* 辐条随定轴张开而实线化 */
-}
-
-.wheel-rim {
-  fill: none;
-  stroke: var(--c-hairline);
-  stroke-width: 1;
-}
-
-.wheel-pin {
-  fill: var(--c-ink-2);
-}
-
-.station-name {
-  font-size: var(--text-sm);
-}
-
-.station-read {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  color: var(--c-mark);
-  white-space: nowrap;
-}
-
-.station.is-active .station-link,
-.station.is-active .station-read,
-.station.is-active .station-name {
-  color: var(--c-ink);
-}
-
-.station.is-active .station-link {
-  background-color: var(--c-surface);
-  box-shadow: var(--shadow-plate);
-  border-left: 3px solid var(--c-primary);
-}
-
-.station.is-active .station-link :deep(circle),
-.station.is-active .station-link :deep(line) {
-  opacity: 1;
-}
-
-/* 焦点：机芯件双层描边（黄铜 2px + 纸色间隙 box-shadow），C6 */
-.comp-01 a:focus-visible,
-.comp-01 button:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-primary);
-}
-
-/* disabled：离线态站点降透明（内容仍可看本地）；锚点不阻断（离线只是禁 AI 面——
-   由页面各自消费 session.offline，导航常可达），仅视觉弱化 */
-.station.is-disabled .station-read {
-  color: var(--c-danger);
-}
-
-.rail-foot {
-  margin-top: auto;
-  border-top: 1px solid var(--c-hairline);
-  padding-top: var(--space-3);
-}
-
-/* ---------- 画布 12 列 ---------- */
+/* ---------- 画布（对齐线：clamp 左右主对齐线） ---------- */
 .board {
-  margin-left: var(--rail-w);
-  padding: var(--space-12) var(--space-16) var(--space-8);
+  flex: 1;
+  width: 100%;
   max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--s5) clamp(20px, 5vw, 72px) var(--s7);
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  column-gap: var(--space-6);
-  row-gap: var(--space-6);
+  column-gap: var(--s4);
+  row-gap: var(--s4);
   align-content: start;
 }
 
@@ -426,62 +313,10 @@ function goHome(): void {
   margin-bottom: 0;
 }
 
-/* ---------- ≤1024/≤768 两档合流 ---------- */
-@media (max-width: 1024px) {
+/* ---------- ≤900 单列重排（罗盘横滚，非缩放） ---------- */
+@media (max-width: 900px) {
   .board {
-    padding: var(--space-8) var(--space-6) var(--space-6);
-  }
-}
-
-@media (max-width: 768px) {
-  .comp-01 {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding: var(--space-3) var(--space-4);
-    border-right: 0;
-    border-bottom: 1px solid var(--c-hairline);
-  }
-
-  .station-list {
-    flex-direction: row;
-    overflow-x: auto;
-    margin-top: 0;
-    scrollbar-width: none;
-  }
-
-  .station-list::-webkit-scrollbar {
-    display: none;
-  }
-
-  .station-link {
-    grid-template-columns: 24px 1fr;
-    white-space: nowrap;
-  }
-
-  .station-read {
-    display: none;
-  }
-
-  .rail-foot {
-    margin-top: 0;
-    border-top: none;
-    padding-top: 0;
-    flex: none;
-  }
-
-  .brand-name {
-    font-size: var(--text-md);
-  }
-
-  .app-layout {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .board {
-    margin-left: 0;
-    padding: var(--space-4) var(--space-4) var(--space-8);
+    padding: var(--s4) var(--s4) var(--s6);
   }
 }
 </style>

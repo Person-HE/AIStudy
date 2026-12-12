@@ -28,47 +28,69 @@ onUnmounted(() => {
 
 <template>
   <div :data-remaining="remaining" v-if="visible" class="focus-toast k-card" role="status">
+    <span class="toast-seal" aria-hidden="true">执</span>
     <span class="toast-text">{{ props.text }}</span>
     <button class="toast-close" type="button" aria-label="关闭提醒" @click="close">×</button>
   </div>
 </template>
 
 <style scoped>
+/* 执事介入提示条：.steward 语言缩略版（蜡封小章 + 宋体台词 + mono 关闭钮），右上堆叠同 toast 位 */
 .focus-toast {
   position: fixed;
-  top: var(--space-4);
-  right: var(--space-4);
+  top: var(--s4);
+  right: var(--s4);
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--c-primary); /* 类型左缘刻条：拉回提示=黄铜 */
-  font-size: var(--text-xs);
-  color: var(--c-ink);
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-left: 3px solid var(--seal);
+  font-size: var(--fs-small);
+  color: var(--ink);
 }
 
+/* 蜡封小章：执事印（斜置 -8°，章面同族） */
+.toast-seal {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--seal);
+  color: var(--surface);
+  font: 900 12px / 1 var(--display);
+  transform: rotate(-8deg);
+  box-shadow: 0 1px 0 rgba(34, 26, 14, 0.25);
+}
+
+/* 宋体台词 */
 .toast-text {
   max-width: 260px;
+  font-family: var(--body);
+  line-height: 1.6;
 }
 
+/* mono 关闭钮 */
 .toast-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--s5);
+  height: var(--s5);
   border: none;
   background: none;
-  color: var(--c-mark);
+  color: var(--muted);
   cursor: pointer;
-  font-size: var(--text-md);
+  font-family: var(--mono);
+  font-size: var(--fs-body);
   line-height: 1;
   padding: 0;
-  transition: color var(--dur-1) var(--ease-soft);
+  transition: color var(--t-fast) var(--ease-soft);
 }
 
 .toast-close:hover {
-  color: var(--c-ink);
+  color: var(--ink);
 }
 </style>

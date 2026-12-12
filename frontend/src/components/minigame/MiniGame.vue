@@ -42,9 +42,15 @@ const emit = defineEmits<{ (e: "answer", payload: { qid: string; answer_index: n
 </template>
 
 <style scoped>
+/* 公会化：未知类型=蜡封缘检修签条（中性 alert，零数值） */
 .bad-type {
   margin: 0;
-  font-size: var(--text-xs);
-  color: var(--c-danger);
+  align-self: flex-start;
+  font: 500 var(--fs-label) / 1.8 var(--mono);
+  padding: 0 var(--s2);
+  border: 1px solid rgba(162, 38, 31, 0.45);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--danger);
 }
 </style>

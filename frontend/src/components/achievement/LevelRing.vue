@@ -37,95 +37,95 @@ const ticks = computed(() => {
 
 <template>
   <div class="level-ring" data-testid="level-ring">
-    <svg viewBox="0 0 100 100" role="img" aria-label="等级进度环">
-      <circle cx="50" cy="50" r="47" class="ring-dial" />
-      <line
-        v-for="(t, i) in ticks"
-        :key="i"
-        :x1="t.x1"
-        :y1="t.y1"
-        :x2="t.x2"
-        :y2="t.y2"
-        :class="t.major ? 'tick major' : 'tick'"
-      />
-      <circle cx="50" cy="50" :r="R" class="ring-bg" stroke-width="6" fill="none" />
-      <circle
-        cx="50"
-        cy="50"
-        :r="R"
-        class="ring-fg"
-        stroke-width="6"
-        fill="none"
-        :stroke-dasharray="String(C)"
-        :stroke-dashoffset="dashOffset"
-        transform="rotate(-90 50 50)"
-      />
-      <text x="50" y="58" text-anchor="middle" class="ring-combo">Lv.<tspan class="ring-level">{{ level }}</tspan></text>
-    </svg>
-    <div class="exp-bar" data-testid="exp-bar">
-      <div class="exp-fill" :style="{ width: `${fill}%` }" />
+    <div class="lv-row">
+      <svg class="ring" viewBox="0 0 100 100" role="img" aria-label="等级进度环">
+        <circle cx="50" cy="50" r="47" class="ring-dial" />
+        <line
+          v-for="(t, i) in ticks"
+          :key="i"
+          :x1="t.x1"
+          :y1="t.y1"
+          :x2="t.x2"
+          :y2="t.y2"
+          :class="t.major ? 'tick major' : 'tick'"
+        />
+        <circle cx="50" cy="50" :r="R" class="ring-bg" stroke-width="6" fill="none" />
+        <circle
+          cx="50"
+          cy="50"
+          :r="R"
+          class="ring-fg"
+          stroke-width="6"
+          fill="none"
+          :stroke-dasharray="String(C)"
+          :stroke-dashoffset="dashOffset"
+          transform="rotate(-90 50 50)"
+        />
+      </svg>
+      <p class="hud__level">
+        <span class="hud__lv num">Lv.{{ level }}</span>
+      </p>
     </div>
-    <p class="muted mono exp-num" data-testid="exp-number">累计 {{ Math.round(exp) }} exp</p>
+    <div class="hud__xp" data-testid="exp-bar" role="img" :aria-label="`升级进度 ${fill}%`">
+      <span class="hud__xp-fill" :style="{ '--xp': `${fill}%` }" />
+    </div>
+    <p class="exp-num num" data-testid="exp-number">累计 {{ Math.round(exp) }} exp</p>
   </div>
 </template>
 
 <style scoped>
 .level-ring {
+  display: grid;
+  gap: var(--s3);
+}
+
+.lv-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--s4);
 }
-.level-ring svg {
-  width: 120px;
-  height: 120px;
+
+/* 成长刻度盘：呢绒上的深槽底盘 + 反白刻度 + 金弧（弧长只认真实 progress） */
+.ring {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
 }
+
 .ring-dial {
-  fill: var(--c-plate);
-  stroke: var(--c-hairline);
+  fill: var(--guild-deep);
+  stroke: var(--guild-line);
   stroke-width: 1;
 }
+
 .tick {
-  stroke: var(--c-hairline);
+  stroke: var(--surface);
+  stroke-opacity: 0.26;
   stroke-width: 1;
 }
+
 .tick.major {
-  stroke: var(--c-mark);
+  stroke: var(--surface);
+  stroke-opacity: 0.55;
 }
+
 .ring-bg {
-  stroke: var(--c-surface);
+  stroke: rgba(0, 0, 0, 0.3);
 }
+
 .ring-fg {
-  stroke: var(--c-primary);
+  stroke: var(--accent);
   stroke-linecap: butt;
-  transition: stroke-dashoffset 0.4s var(--ease-settle); /* 环形进度过渡 ≤400ms（规则 3） */
+  transition: stroke-dashoffset var(--t-view) var(--ease-out);
 }
-.ring-combo {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  fill: var(--c-ink-2);
-  white-space: nowrap; /* Lv. 与数字同排（UX-007 ③） */
+
+.hud__level {
+  min-width: 0;
 }
-.ring-level {
-  font-size: 26px;
-  font-weight: 700;
-  fill: var(--c-ink);
-}
-.exp-bar {
-  width: 160px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--c-plate);
-  border: 1px solid var(--c-hairline);
-  overflow: hidden;
-}
-.exp-fill {
-  height: 100%;
-  background: var(--c-primary);
-  transition: width 0.4s var(--ease-settle); /* exp 条宽度过渡 ≤400ms（规则 3） */
-}
+
 .exp-num {
-  margin: 0;
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  opacity: 0.78;
 }
 </style>

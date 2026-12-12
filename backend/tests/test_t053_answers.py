@@ -1,4 +1,4 @@
-"""T-053 客观题/游戏作答通道（05-checking-domain.md T-053 验收 4 条 + 边界面）。
+﻿"""T-053 客观题/游戏作答通道（05-checking-domain.md T-053 验收 4 条 + 边界面）。
 
 映射表（规则→测试落点）：
 - 验收 1：乱写 qid → 422 #1；检不存在 → 404 #26。
@@ -42,7 +42,7 @@ class PlanTransport:
         self._payload = payload
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> "TransportResult":
         return TransportResult(
             text=json.dumps(self._payload, ensure_ascii=False), tokens_in=1, tokens_out=1

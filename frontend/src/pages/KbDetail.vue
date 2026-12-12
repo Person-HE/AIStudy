@@ -7,7 +7,9 @@ import EmptyState from "../components/common/EmptyState.vue";
 import UploadZone from "../components/knowledge/UploadZone.vue";
 import DocRow from "../components/knowledge/DocRow.vue";
 import PointTree from "../components/knowledge/PointTree.vue";
+import DocEditor from "../components/kb/DocEditor.vue";
 import { createKbDetail, type DocItem } from "../services/kbs";
+import { isEditable } from "../services/docEditor";
 
 const route = useRoute();
 const kbId = computed(() => {
@@ -54,6 +56,19 @@ async function onExpand() {
 async function onToggleKp(kpId: number) {
   await board.openKp(kpId);
 }
+
+// ---- 编辑器（2026-12-04 需求②）：点资料行 → 打开正文编辑预览（note/ai_generated 可编辑，
+//      pdf/link 只读预览）；关闭回列表并重载（保存后列表 title/状态无需变化，重载保新鲜）。 ----
+const editingDocId = ref<number | null>(null);
+
+function onOpenDoc(doc: DocItem): void {
+  editingDocId.value = doc.doc_id;
+}
+
+function onCloseEditor(): void {
+  editingDocId.value = null;
+  if (kbId.value > 0) board.load();
+}
 </script>
 
 <template>
@@ -77,20 +92,34 @@ async function onToggleKp(kpId: number) {
     </div>
 
     <section v-if="tab === 'docs'">
-      <div v-if="state.docs.length > 0" class="doc-list panel">
-        <DocRow
-          v-for="d in state.docs"
-          :key="d.doc_id"
-          :doc="d"
-          :online="online"
-          @retry="onRetry"
-        />
-      </div>
-      <EmptyState
-        v-else-if="!state.loading"
-        title="暂无资料"
-        hint="上传第一份资料，AI 帮你拆成知识点"
+      <!-- 编辑预览层（点资料行打开；关闭回列表） -->
+      <DocEditor
+        v-if="editingDocId !== null"
+        :kb-id="kbId"
+        :doc-id="editingDocId"
+        @close="onCloseEditor"
       />
+      <template v-else>
+        <p v-if="state.docs.some((d) => d.status === 'ready')" class="edit-hint muted" data-testid="edit-hint">
+          点资料标题或「✎ 编辑」打开编辑预览（笔记/AI 扩写可编辑，PDF/链接只读）
+        </p>
+        <div v-if="state.docs.length > 0" class="doc-list panel">
+          <DocRow
+            v-for="d in state.docs"
+            :key="d.doc_id"
+            :doc="d"
+            :online="online"
+            :editable="isEditable(d.type)"
+            @retry="onRetry"
+            @open="onOpenDoc"
+          />
+        </div>
+        <EmptyState
+          v-else-if="!state.loading"
+          title="暂无资料"
+          hint="上传第一份资料，AI 帮你拆成知识点"
+        />
+      </template>
     </section>
 
     <section v-else>
@@ -105,7 +134,23 @@ async function onToggleKp(kpId: number) {
         @expand="onExpand"
         @toggle="onToggleKp"
       />
-      <EmptyState v-else-if="!state.loading" title="还没有知识点" hint="AI 扩写将在资料解析完成后拆出知识点" />
+      <EmptyState
+        v-else-if="!state.loading"
+        title="还没有知识点"
+        hint="上传第一份资料，AI 帮你拆成知识点"
+      >
+        <!-- 空态扩写入口：资料已 ready 但拆点未跑/失败时，UI 也能手动补触发（此前只有 API 可达） -->
+        <button
+          v-if="state.docs.some((d) => d.status === 'ready')"
+          type="button"
+          class="btn btn-primary"
+          :disabled="state.uploading || !online"
+          data-testid="expand-btn-empty"
+          @click="onExpand"
+        >
+          {{ state.uploading ? "生成中…" : "AI 扩写补体系" }}
+        </button>
+      </EmptyState>
     </section>
   </div>
 </template>
@@ -118,6 +163,12 @@ async function onToggleKp(kpId: number) {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* 编辑入口引导行：资料 tab 顶部（静置提示零动效） */
+.edit-hint {
+  font-size: var(--fs-small);
+  margin-bottom: var(--s2);
 }
 
 .page-head {

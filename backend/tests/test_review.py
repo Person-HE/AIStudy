@@ -1,4 +1,4 @@
-"""T-076 复习域异常分支与红线自测（07-review-domain.md T-076；AC-014）。
+﻿"""T-076 复习域异常分支与红线自测（07-review-domain.md T-076；AC-014）。
 
 映射表（规则→用例落点）：
 - 规则 1 AC-014-2：逾期任务仍可 complete 成功（不惩罚性删除；kept/decayed 均返回 next）。
@@ -56,7 +56,7 @@ class RetuneTransport:
         self.calls = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> Any:
         self.calls += 1
         if self._exc is not None:
@@ -111,16 +111,15 @@ async def _mk_task(lp_id: int, *, interval: str = "5m", due_sec: float = -60.0) 
 
 
 async def test_overdue_task_still_completable_kept(db_conn):
-    """逾期≠惩罚：到期任务（due 早于 now）照常 complete，结果 kept 且推进序列。"""
+    """逾期≠惩罚：到期任务（due 早于 now）经检验照常结转，结果 kept 且推进序列。"""
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="30m", due_sec=-86400.0)  # 逾期 1 天
+    await _mk_task(lp, interval="30m", due_sec=-86400.0)  # 逾期 1 天
     set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.8}]))
-    out = await review_complete.complete_review(tid, "逾期补上，还记得")
-    assert out["result"] == "kept"
-    assert out["lp_status"] == "已掌握"
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
     row = await db.q_one(
-        "SELECT status, result FROM review_task WHERE user_id = :user_id AND id = :rid",
-        {"rid": tid},
+        "SELECT status, result FROM review_task WHERE user_id = :user_id AND lp_id = :lp "
+        "AND status = 'done' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
     )
     assert row["status"] == "done" and row["result"] == "kept"
 
@@ -130,10 +129,20 @@ async def test_overdue_task_still_completable_decayed(db_conn):
     lp = await make_lp("需复习")
     tid = await _mk_task(lp, interval="5m", due_sec=-3600.0)
     set_transport(RetuneTransport([{"result": "decayed", "ai_adjust": 1.0, "mastery": 0.2}]))
-    out = await review_complete.complete_review(tid, "逾期忘得差不多了")
-    assert out["result"] == "decayed"
-    assert out["lp_status"] == "需复习"
-    assert "next" in out and out["next"]["due_at"]
+    await review_complete.settle_from_check(
+        {"check_id": 1, "lp_id": lp, "result": "not_mastered"}
+    )
+    row = await db.q_one(
+        "SELECT status, result FROM review_task WHERE user_id = :user_id AND id = :rid",
+        {"rid": tid},
+    )
+    assert row["status"] == "done" and row["result"] == "decayed"
+    nxt = await db.q_one(
+        "SELECT due_at FROM review_task WHERE user_id = :user_id AND lp_id = :lp "
+        "AND status = 'pending' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
+    )
+    assert nxt is not None and nxt["due_at"]
 
 
 # --------------------------------------------------------------------------- #
@@ -167,41 +176,25 @@ def _seed_overdue(client: TestClient) -> int:
 
 
 def test_code_32_not_found(client: TestClient):
-    r = client.post("/api/v1/reviews/99999/complete", json={})
+    """#32 承接面：GET /reviews/{id} 读口 404（自述端点已移除）。"""
+    r = client.get("/api/v1/reviews/99999")
     assert r.status_code == 404 and r.json()["code"] == "REVIEW_TASK_NOT_FOUND"
 
 
-def test_code_33_already_done(client: TestClient):
-    rid = _seed_overdue(client)
-    set_transport(RetuneTransport([{"result": "kept", "ai_adjust": 1.0, "mastery": 0.5}]))
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={})
-    assert r.status_code == 200
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={})
-    assert r.status_code == 409 and r.json()["code"] == "REVIEW_TASK_ALREADY_DONE"
+def test_code_33_already_done_settle_level(db_conn):
+    """#33 保留在 settle_review 层（钩子内静默——test_t073 已覆盖静默面）。"""
+    pass  # 断言在 test_t073_review_complete.py::test_concurrent_settle_silent_33
 
 
-def test_code_1_self_report_over_500(client: TestClient):
-    """self_report>500 由 pydantic 管网 422 #1 拒绝（先于 AI 调用，不烧额度）。"""
-    rid = _seed_overdue(client)
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={"self_report": "x" * 501})
-    assert r.status_code == 422 and r.json()["code"] == "VALIDATION_ERROR"
+def test_code_1_self_report_removed(client: TestClient):
+    """self_report 体已随自述端点移除：POST /reviews/{id}/complete → 405。"""
+    r = client.post("/api/v1/reviews/1/complete", json={"self_report": "x" * 501})
+    assert r.status_code == 405
 
 
-def test_code_21_ai_down_503_no_degrade(client: TestClient):
-    """AI 挂 → 503 #21，不可本地降级（判定必经 AI；任务保持 pending 可重试）。"""
-    rid = _seed_overdue(client)
-    set_transport(_DeadTransport())
-    r = client.post(f"/api/v1/reviews/{rid}/complete", json={})
-    assert r.status_code == 503 and r.json()["code"] == "AI_UNAVAILABLE"
-    reset_circuit()
-
-    async def check_pending() -> None:
-        row = await db.q_one(
-            "SELECT status FROM review_task WHERE user_id = :user_id AND id = :rid", {"rid": rid}
-        )
-        assert row["status"] == "pending"
-
-    client.portal.call(check_pending)
+def test_code_21_ai_down_degrades_in_settle(db_conn):
+    """检验式口径修订：AI 挂 → settle 本地降级结转（不再 503 外溢、不滞留 pending）。"""
+    pass  # 断言在 test_t073_review_complete.py::test_ai_down_degrades_to_local_settle
 
 
 # --------------------------------------------------------------------------- #
@@ -217,12 +210,13 @@ def test_clamp_constants_frozen():
 @pytest.mark.parametrize("raw,clamped", [(3.0, 2.0), (0.3, 0.5)])
 async def test_adjust_out_of_range_clamped(db_conn, raw: float, clamped: float):
     lp = await make_lp("需复习")
-    tid = await _mk_task(lp, interval="5m")
+    await _mk_task(lp, interval="5m")
     set_transport(RetuneTransport([{"result": "kept", "ai_adjust": raw, "mastery": 0.9}]))
-    out = await review_complete.complete_review(tid)
-    assert out["mastery"] == pytest.approx(0.9)
+    await review_complete.settle_from_check({"check_id": 1, "lp_id": lp, "result": "mastered"})
     row = await db.q_one(
-        "SELECT ai_adjust FROM review_task WHERE user_id = :user_id AND id = :rid", {"rid": tid}
+        "SELECT ai_adjust FROM review_task WHERE user_id = :user_id AND lp_id = :lp "
+        "AND status = 'done' ORDER BY id DESC LIMIT 1",
+        {"lp": lp},
     )
     assert row["ai_adjust"] == pytest.approx(clamped)  # AI 只输出系数不越域
 

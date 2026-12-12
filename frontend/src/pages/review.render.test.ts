@@ -118,45 +118,22 @@ it("空态：「暂无到期复习，去学点新内容」CTA /plan（B4 非 /pl
   expect(html).not.toContain('href="/plans"');
 });
 
-it("离线：提交输入/按钮禁用（列表仍在可看）", async () => {
+it("检验式：卡片带去检验链 /check/{lpId} + 结转说明（无自述提交面）", async () => {
+  boardSpy.state.items = [ITEM];
+  const html = await renderPage();
+  expect(html).toContain('href="/check/11"');
+  expect(html).toContain("去检验");
+  expect(html).toContain("自动结转");
+  expect(html).not.toContain("<textarea");
+});
+
+it("离线：列表仍可看（检验式无提交面，离线仅影响检验页）", async () => {
   sessionSpy.offline = true;
   boardSpy.state.items = [ITEM];
   const html = await renderPage();
-  expect(html).toContain("disabled");
   expect(html).toContain("二进制的位运算"); // 列表可看
+  expect(html).toContain('href="/check/11"'); // 跳转链保留（检验页自身消费 offline）
   sessionSpy.offline = false;
-});
-
-it("kept 横幅：「记忆保持」+ 下一档时间 + 重新学 CTA（AC-014-2）", async () => {
-  boardSpy.state.items = [];
-  boardSpy.state.done = {
-    review_task_id: 1,
-    result: "kept",
-    mastery: 0.8,
-    lp_status: "已掌握",
-    next: { review_task_id: 2, due_at: "2026-10-27T09:00:00Z" },
-    title: "二进制的位运算",
-    lp_id: 11,
-  };
-  const html = await renderPage();
-  expect(html).toContain("记忆保持");
-  expect(html).toContain("下一档复习");
-  expect(html).toContain('href="/learn/11"');
-});
-
-it("decayed 横幅：「需要加密复习」+ 提前时间（AC-014-2）", async () => {
-  boardSpy.state.done = {
-    review_task_id: 1,
-    result: "decayed",
-    mastery: 0.35,
-    lp_status: "需复习",
-    next: { review_task_id: 2, due_at: "2026-10-21T09:00:00Z" },
-    title: "二进制的位运算",
-    lp_id: 11,
-  };
-  const html = await renderPage();
-  expect(html).toContain("需要加密复习");
-  expect(html).toContain("已提前");
 });
 
 it("红线：页面无排名/超越/第一类 PvP 文案（文本扫描）", async () => {

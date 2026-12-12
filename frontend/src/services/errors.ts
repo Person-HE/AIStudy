@@ -59,6 +59,7 @@ export const ERROR_CODES: Record<string, string> = {
   QA_CONCURRENT: "该小点答疑进行中，请等待或刷新",
   CHECK_TURN_BUSY: "上一回合还没完成，请先作答",
   CHECK_NOT_RUNNING: "本次检验已结束，请重新开始",
+  DOC_CONTENT_CONFLICT: "文档已在别处被修改，请刷新后重试",
 };
 
 export class ApiError extends Error {

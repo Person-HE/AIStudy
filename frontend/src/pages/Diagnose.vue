@@ -53,25 +53,32 @@ onBeforeUnmount(() => flow.close());
 </script>
 
 <template>
+  <!-- 定 · 工坊：非对称 1fr/320px（诊断书主块 + 执事侧台），≤900 单列重排 -->
   <div class="diagnose-page">
-    <section class="chat-col k-card">
-      <!-- 左：对话流 -->
+    <!-- 左：问诊对话流（诊断书羊皮纸面） -->
+    <section class="chat-col panel" aria-label="问诊对话">
+      <header class="col-head">
+        <h2 class="chat-title">诊断书 · 问诊录</h2>
+        <p class="col-mark label">执事对谈 · 逐字记录</p>
+      </header>
+
       <template v-if="state.stage === 'idle'">
         <EmptyState title="说说你想学什么，AI 会先聊聊你的基础" />
       </template>
 
       <template v-else-if="state.stage === 'done' && state.result">
-        <!-- 规则 3：结果页（等级评估大字+分数+建议+CTA） -->
+        <!-- 规则 3：结果页（执事判定：等级评估大字+分数+建议+CTA） -->
         <div class="result-panel">
+          <p class="result-kicker label">执事判定</p>
           <p class="assess">{{ state.result.level_assess }}</p>
-          <p class="score">评估分 {{ state.result.score }}</p>
+          <p class="score num">评估分 {{ state.result.score }}</p>
           <p class="advice">{{ state.result.advice }}</p>
-          <button class="cta" @click="goPlan">生成我的计划</button>
+          <button class="btn btn-primary go-plan" @click="goPlan">生成我的计划</button>
         </div>
       </template>
 
       <template v-else-if="state.stage === 'test'">
-        <p class="col-title">完成下面的小题（≤10 题）</p>
+        <p class="sub-title">完成下面的小题（≤10 题）</p>
         <QuestionCard
           v-for="item in state.test"
           :key="item.qid"
@@ -79,14 +86,18 @@ onBeforeUnmount(() => flow.close());
           :answer="state.answers[item.qid]"
           @select="flow.setAnswer"
         />
-        <button class="cta submit-test" :disabled="!flow.allAnswered()" @click="onSubmitTest">
+        <button
+          class="btn btn-primary submit-test"
+          :disabled="!flow.allAnswered()"
+          @click="onSubmitTest"
+        >
           提交答案
         </button>
       </template>
 
       <template v-else>
-        <!-- chatting：气泡流 + SSE error 空态+重试（规则 4，沿用同一 session_id） -->
-        <div class="chat-flow">
+        <!-- chatting：执事对话流 + SSE error 空态+重试（规则 4，沿用同一 session_id） -->
+        <div class="chat-flow" aria-live="polite">
           <ChatBubble v-for="(m, i) in state.messages" :key="i" :role="m.role" :text="m.text" />
           <ChatBubble
             v-if="state.busy && state.streaming"
@@ -95,18 +106,23 @@ onBeforeUnmount(() => flow.close());
             streaming
           />
           <EmptyState v-if="state.sseError" title="AI 回复中断，可重试">
-            <button class="cta" @click="flow.retryTurn">重试</button>
+            <button class="btn btn-ghost retry-btn" @click="flow.retryTurn">重试</button>
           </EmptyState>
         </div>
         <div class="turn-input">
           <textarea
             v-model="turnText"
+            class="input"
             rows="2"
             placeholder="说说你的情况"
             :disabled="state.busy"
             @keydown.enter.exact.prevent="onSendTurn"
           ></textarea>
-          <button class="cta" :disabled="state.busy || !turnText.trim()" @click="onSendTurn">
+          <button
+            class="btn send-btn"
+            :disabled="state.busy || !turnText.trim()"
+            @click="onSendTurn"
+          >
             发送
           </button>
         </div>
@@ -114,30 +130,32 @@ onBeforeUnmount(() => flow.close());
     </section>
 
     <aside class="side-col">
-      <!-- 右：目标输入卡 + 进度 -->
-      <div class="goal-card k-card">
-        <p class="col-title">学习目标</p>
+      <!-- 右：目标输入卡（委托申请）+ 进度（回合计） -->
+      <div class="goal-card panel">
+        <p class="col-title label">学习目标</p>
         <textarea
           v-model="goalText"
+          class="input"
           rows="3"
           placeholder="用大白话说说你想学什么"
           :disabled="session.offline || state.stage !== 'idle'"
           maxlength="1000"
         ></textarea>
         <p v-if="state.formError" class="form-error">{{ state.formError }}</p>
-        <button class="cta start-btn" :disabled="session.offline" @click="onStart">
+        <button class="btn btn-primary start-btn" :disabled="session.offline" @click="onStart">
           开始诊断
         </button>
       </div>
-      <div class="progress-card k-card">
-        <p class="col-title">进度</p>
+      <div class="progress-card panel">
+        <p class="col-title label">进度</p>
         <ol class="steps">
           <li
             v-for="(s, i) in STEPS"
             :key="s.key"
             :class="{ active: i === stepIndex, past: i < stepIndex }"
           >
-            {{ s.label }}
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-label">{{ s.label }}</span>
           </li>
         </ol>
       </div>
@@ -146,111 +164,164 @@ onBeforeUnmount(() => flow.close());
 </template>
 
 <style scoped>
+/* ---------- 布局：非对称 1fr/320px ---------- */
 .diagnose-page {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--s5);
+  align-items: start;
 }
+
+/* ---------- 左：诊断书主块（.panel 羊皮纸三层阴影） ---------- */
 .chat-col {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
   min-height: 360px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
 }
-.side-col {
-  width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+
+.col-head {
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: var(--s2);
+  display: grid;
+  gap: 2px;
 }
-.goal-card,
-.progress-card {
-  padding: var(--space-4) var(--space-6);
+
+.chat-title {
+  font: 700 var(--fs-body) / 1.4 var(--display);
 }
-.col-title {
-  font-weight: 600;
-  margin: 0 0 var(--space-2);
+
+/* ---------- 结果：执事判定（verdict 刻线） ---------- */
+.result-panel {
+  display: grid;
+  gap: var(--s2);
+  border-top: 2px solid var(--ink);
+  padding-top: var(--s3);
 }
+
+.assess {
+  font: 900 clamp(24px, 2.6vw, 34px) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--guild);
+}
+
+.score {
+  font-size: var(--fs-small);
+  color: var(--accent-deep);
+}
+
+.advice {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  max-width: 60ch;
+}
+
+.go-plan {
+  justify-self: start;
+  margin-top: var(--s2);
+}
+
+/* ---------- 测试题阶段 ---------- */
+.sub-title {
+  font: 700 var(--fs-body) / 1.4 var(--display);
+}
+
+.submit-test {
+  align-self: flex-end;
+}
+
+/* ---------- 对话流 + 回合输入 ---------- */
 .chat-flow {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s3);
   flex: 1;
 }
+
 .turn-input {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--s2);
   align-items: flex-end;
 }
-.turn-input textarea,
-.goal-card textarea {
+
+.turn-input textarea {
   flex: 1;
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-plate);
-  background: var(--c-surface);
-  color: var(--c-ink);
-  padding: var(--space-2);
-  font: inherit;
   resize: vertical;
 }
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  background: var(--c-primary);
-  color: var(--c-surface);
-  border: 1px solid var(--c-primary);
-  border-radius: var(--radius-plate);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-  cursor: pointer;
+
+/* ---------- 右：侧台 ---------- */
+.side-col {
+  display: grid;
+  gap: var(--s4);
 }
-.cta:hover:not([disabled]) {
-  background: var(--c-brass-deep);
-  border-color: var(--c-brass-deep);
-}
-.cta:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.form-error {
-  color: var(--c-danger);
-  font-size: var(--text-xs);
-  margin: var(--space-2) 0 0;
-}
-.result-panel {
-  text-align: center;
-  padding: var(--space-8) 0;
+
+.goal-card,
+.progress-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  align-items: center;
+  gap: var(--s2);
 }
-.assess {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--c-primary);
-  margin: 0;
+
+.goal-card textarea {
+  resize: vertical;
 }
+
+.start-btn {
+  justify-content: center;
+  margin-top: var(--s1);
+}
+
+/* 进度：回合刻（图例点 + mono 回合名） */
 .steps {
   margin: 0;
-  padding-left: var(--space-4);
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  gap: var(--s2);
+  font: 500 var(--fs-small) / 1.4 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--hairline);
+  flex: 0 0 auto;
+}
+
 .steps .active {
-  color: var(--c-primary);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
 }
+
+.steps .active .step-dot {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+}
+
 .steps .past {
-  color: var(--c-ok);
+  color: var(--ok);
 }
-.submit-test {
-  align-self: flex-end;
+
+.steps .past .step-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+/* ---------- ≤900 单列重排 ---------- */
+@media (max-width: 900px) {
+  .diagnose-page {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
 }
 </style>

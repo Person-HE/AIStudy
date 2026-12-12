@@ -171,27 +171,45 @@ defineExpose({ btn });
 .crown-wrap {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--s3);
 }
 
-/* ---------- COMP-03 表冠钮（基线 app.css §441-528 走时台化） ---------- */
+/* ---------- 落锤主钮（COMP-03 公会化）：墨底主行动钮 + 金弧蓄力环 + 蜡封锤头 ---------- */
 .comp-03 {
   position: relative;
   width: 92px;
   height: 92px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--c-hairline);
-  background: var(--c-surface);
-  color: var(--c-ink);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
   cursor: pointer;
   padding: 0;
   display: grid;
   place-items: center;
   line-height: 1.3;
-  box-shadow: var(--shadow-plate);
-  transition: box-shadow var(--dur-2) var(--ease-soft), background-color var(--dur-1) var(--ease-soft);
+  box-shadow: var(--bevel-dark), 0 3px 0 rgba(34, 26, 14, 0.35);
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
   touch-action: none;
   user-select: none;
+}
+
+/* hover：金环微亮（非唯一反馈——底色/墨色不变） */
+.comp-03:hover:not([disabled]):not(.is-disabled) {
+  box-shadow: var(--bevel-dark), 0 3px 0 rgba(34, 26, 14, 0.35),
+    0 0 0 2px rgba(192, 143, 46, 0.5);
+}
+
+/* 按压：下压 2px + 内阴影（与全局 .btn:active 同款） */
+.comp-03:active:not([disabled]):not(.is-disabled),
+.comp-03.is-charging {
+  transform: translateY(2px);
+  box-shadow: var(--bevel-dark), inset 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.comp-03:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
 }
 
 .crown-dial {
@@ -205,66 +223,47 @@ defineExpose({ btn });
 
 .crown-track {
   fill: none;
-  stroke: var(--c-plate);
+  stroke: var(--line);
   stroke-width: 4;
 }
 
 .crown-charge {
   fill: none;
-  stroke: var(--c-primary);
+  stroke: var(--accent);
   stroke-width: 4;
   transition: stroke-dashoffset 0ms; /* 蓄力由事件驱动（BAN 动画驱动） */
   stroke-linecap: butt;
 }
 
+/* 落锤锤头：蜡封小章（斜置；提交后翻转定格） */
 .crown-knap {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 1px solid var(--c-hairline);
-  background-image: repeating-conic-gradient(var(--c-primary) 0deg 9deg, var(--c-brass-deep) 9deg 18deg);
-  box-shadow: inset 0 0 0 2px rgba(38, 33, 26, 0.08);
-  transition: transform var(--dur-2) var(--ease-press);
-}
-
-.comp-03:hover {
-  background: #FBF6E8;
-  box-shadow: var(--shadow-capsule);
-}
-
-.comp-03:hover .crown-knap {
-  transform: rotate(9deg); /* hover 蓄势预旋 */
-}
-
-.comp-03:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-primary), var(--shadow-capsule);
-}
-
-.comp-03.is-charging {
-  box-shadow: 0 3px 0 0 var(--c-brass-deep), var(--shadow-capsule);
+  background: var(--seal);
+  box-shadow: 0 1px 0 rgba(34, 26, 14, 0.4);
+  transform: rotate(-8deg);
+  transition: transform var(--t-ui) var(--ease-out);
 }
 
 .comp-03.is-charging::after {
   content: "";
   position: absolute;
-  inset: var(--space-1);
+  inset: var(--s1);
   border-radius: inherit;
-  background: var(--c-glass); /* 钢化蓝玻璃罩面：仅蓄力瞬间在位 */
+  background: rgba(243, 236, 217, 0.12); /* 纸色罩面：仅蓄力瞬间在位 */
   pointer-events: none;
 }
 
 .comp-03.is-committed .crown-knap {
-  transform: rotate(90deg); /* 落锤旋紧定格 */
-  transition-timing-function: var(--ease-snap);
+  transform: rotate(172deg); /* 落锤旋紧定格（章面翻转） */
 }
 
-.comp-03.is-committed {
-  transition-duration: var(--dur-4);
-}
-
+/* error 态：蜡封红提示面（描边样式，保留重试语义） */
 .comp-03.is-disabled {
-  border-color: rgba(162, 38, 31, 0.55);
-  color: var(--c-danger);
+  background: var(--surface);
+  color: var(--danger);
+  border: 1px dashed rgba(162, 38, 31, 0.55);
 }
 
 .comp-03[disabled],
@@ -276,22 +275,24 @@ defineExpose({ btn });
 
 .strike-label {
   position: relative;
-  font-size: var(--text-sm);
+  font: 700 var(--fs-small) / 1.3 var(--display);
+  letter-spacing: 0.02em;
   text-align: center;
   max-width: 64px;
 }
 
 .crown-live {
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  font-size: var(--fs-label);
+  color: var(--muted);
   max-width: 12em;
 }
 
 .crown-hint {
   display: block;
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-label);
+  color: var(--muted);
 }
 </style>

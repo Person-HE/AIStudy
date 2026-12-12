@@ -87,22 +87,24 @@ function submit() {
 </script>
 
 <template>
-  <div class="upload-zone k-card" v-bind="{ 'aria-disabled': !online }">
+  <!-- 三源入库 = 虚线抽屉（drawer-empty 语言：＋ 起点 + 拖入提示），空库即起点；
+       PDF 拖拽/笔记/链接走 tabs 三签，本地预检与离线禁用语义不变。 -->
+  <div class="upload-zone panel" v-bind="{ 'aria-disabled': !online }">
     <div class="tabs" role="tablist">
       <button type="button" :class="{ active: tab === 'pdf' }" @click="tab = 'pdf'">上传 PDF</button>
       <button type="button" :class="{ active: tab === 'note' }" @click="tab = 'note'">粘贴笔记</button>
       <button type="button" :class="{ active: tab === 'link' }" @click="tab = 'link'">贴链接</button>
     </div>
 
-    <div v-if="tab === 'pdf'">
+    <div v-if="tab === 'pdf'" class="uz-body">
       <label
-        class="dropzone"
+        class="dropzone drawer-empty"
         :class="{ dragover, disabled: !canSubmit }"
         @drop="onDrop"
         @dragover.prevent="onDropover"
         @dragleave="onDropleave"
       >
-        <span class="dz-mark" aria-hidden="true">▭</span>
+        <span class="dz-mark" aria-hidden="true">＋</span>
         <span class="dz-text">拖拽 PDF 到这里，或点击选择文件</span>
         <input
           type="file"
@@ -115,7 +117,7 @@ function submit() {
       </label>
       <p class="muted">仅 PDF，≤20MB</p>
     </div>
-    <div v-else-if="tab === 'note'">
+    <div v-else-if="tab === 'note'" class="uz-body">
       <textarea
         v-model="noteText"
         class="input note-input"
@@ -124,7 +126,7 @@ function submit() {
         :disabled="!canSubmit"
       ></textarea>
     </div>
-    <div v-else>
+    <div v-else class="uz-body">
       <input
         v-model="linkUrl"
         class="input link-input"
@@ -136,8 +138,8 @@ function submit() {
       />
     </div>
 
-    <p v-if="localError" class="upload-error" role="alert">{{ localError }}</p>
-    <button v-if="tab !== 'pdf'" type="button" class="btn btn-primary k-btn primary" :disabled="!canSubmit" @click="submit">
+    <p v-if="localError" class="upload-error form-error" role="alert">{{ localError }}</p>
+    <button v-if="tab !== 'pdf'" type="button" class="btn btn-primary" :disabled="!canSubmit" @click="submit">
       {{ uploading ? "上传中…" : "上传" }}
     </button>
   </div>
@@ -147,54 +149,48 @@ function submit() {
 .upload-zone {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  position: relative;
+  gap: var(--s3);
 }
 
-.tabs {
-  margin-bottom: var(--space-1);
-}
-
-.dropzone {
-  /* 放置场：hairline 虚线刻缘 + 拖入黄铜描边（拖放可供性；hover 非唯一反馈） */
+.uz-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-3);
-  border: 1px dashed var(--c-hairline);
-  border-radius: var(--radius-plate);
-  background: var(--c-surface);
-  cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  gap: var(--s2);
 }
 
-.dropzone:hover,
+/* 抽屉：全局 drawer-empty 虚线缘；拖入/悬停染色金褐，disabled 降为纸面次色 */
+.dropzone {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
+}
+
+.dropzone:not(.disabled):hover,
 .dropzone.dragover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-plate);
+  border-color: var(--accent-deep);
+}
+
+.dropzone.dragover {
+  background: rgba(192, 143, 46, 0.06);
 }
 
 .dropzone.disabled {
-  border-color: var(--c-hairline);
-  background: var(--c-plate);
+  background: var(--surface-2);
+  border-color: var(--line);
   cursor: not-allowed;
 }
 
 .dz-mark {
-  font-size: var(--text-lg);
-  color: var(--c-primary);
-  line-height: 1;
+  font: 900 var(--fs-h2) / 1 var(--display);
+  color: var(--accent-deep);
 }
 
 .dz-text {
-  font-size: var(--text-sm);
-  color: var(--c-ink-2);
+  font-size: var(--fs-small);
 }
 
 .dz-input {
-  /* file input 藏进放置场（label 承担点击目标），保留键盘可达 */
+  /* file input 藏进抽屉（label 承担点击目标），保留键盘可达 */
   position: absolute;
   width: 1px;
   height: 1px;
@@ -205,11 +201,5 @@ function submit() {
 .note-input,
 .link-input {
   resize: vertical;
-}
-
-.upload-error {
-  color: var(--c-danger);
-  font-size: var(--text-xs);
-  margin: 0;
 }
 </style>

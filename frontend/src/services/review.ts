@@ -1,13 +1,12 @@
-// 复习页状态机（T-075；frontend-design §3.8、interaction-spec §8）。
+// 复习页状态机（T-075 v2 · 检验式复习 2026-12-04；frontend-design §3.8、interaction-spec §8）。
 // 顶部：今日待复习大计数 + UpcomingBar 迷你 7 天条（GET /reviews/upcoming.items）；
 // 列表（due 语义 tab 今日/逾期/全部，默认 today）→ ReviewCard（title+due chip 逾期红标）；
-// 提交面：SelfReport（≤500）→ POST /reviews/{id}/complete：
-// kept→「记忆保持」+ next.due_at；decayed→「需要加密复习」+ 新 due_at（AC-014-2）；
-// CTA 重新学跳 /learn/{lpId}。离线：列表可看（state 保留上次成功数据=零假数据不
-// 清列），提交禁用（session.offline，页面消费）。
+// 复习完成面（v2）：无提交端点——「去检验」跳 /check/{lpId}，检验判定经后端钩子自动
+// 结转本任务；回访台 onActivated 重载即见任务移出列表（结转反馈在检完成页与台账）。
+// 离线：列表可看（state 保留上次成功数据=零假数据不清列），页面消费 session.offline。
 // 反焦虑红线：不得出现排名/超越类 PvP 文案；逾期仅「待复习」色标无落后词。
 import { reactive } from "vue";
-import { apiGet, apiPost } from "./api";
+import { apiGet } from "./api";
 
 export type DueFilter = "today" | "overdue" | "all";
 
@@ -23,14 +22,6 @@ export interface UpcomingItem {
   lp_id: number;
   title: string;
   due_at: string;
-}
-
-export interface CompleteBody {
-  review_task_id: number;
-  result: "kept" | "decayed";
-  mastery: number;
-  lp_status: string;
-  next: { review_task_id: number; due_at: string };
 }
 
 export const DUE_TABS: { key: DueFilter; label: string }[] = [
@@ -52,12 +43,10 @@ export function isOverdue(iso: string, at: Date = new Date()): boolean {
 
 export interface ReviewDeps {
   get: (path: string, params?: Record<string, string | number>) => Promise<unknown>;
-  post: (path: string, body?: unknown) => Promise<unknown>;
 }
 
 const defaultDeps: ReviewDeps = {
   get: (path, params) => apiGet(path, params),
-  post: (path, body) => apiPost(path, body),
 };
 
 export interface ReviewState {
@@ -67,8 +56,6 @@ export interface ReviewState {
   errorCode: string;
   upcoming: UpcomingItem[];
   todayCount: number; // 今日待复习大计数（页头复用）
-  submittingId: number | null;
-  done: (CompleteBody & { title: string; lp_id: number }) | null; // 最近一次 kept/decayed 反馈（页级横幅逐一）
 }
 
 export function createReviewBoard(inject: ReviewDeps = defaultDeps): {
@@ -76,7 +63,6 @@ export function createReviewBoard(inject: ReviewDeps = defaultDeps): {
   load: (due?: DueFilter) => Promise<void>;
   loadUpcoming: () => Promise<void>;
   loadTodayCount: () => Promise<void>;
-  complete: (item: ReviewItem, selfReport: string) => Promise<void>;
 } {
   const deps = inject;
   const state = reactive<ReviewState>({
@@ -86,8 +72,6 @@ export function createReviewBoard(inject: ReviewDeps = defaultDeps): {
     errorCode: "",
     upcoming: [],
     todayCount: 0,
-    submittingId: null,
-    done: null,
   });
 
   async function load(due: DueFilter = "today"): Promise<void> {
@@ -123,28 +107,5 @@ export function createReviewBoard(inject: ReviewDeps = defaultDeps): {
     }
   }
 
-  async function complete(item: ReviewItem, selfReport: string): Promise<void> {
-    state.submittingId = item.review_task_id;
-    try {
-      const body = (await deps.post(`/api/v1/reviews/${item.review_task_id}/complete`, {
-        self_report: selfReport,
-      })) as CompleteBody;
-      state.done = {
-        review_task_id: body.review_task_id,
-        result: body.result,
-        mastery: body.mastery,
-        lp_status: body.lp_status,
-        next: body.next,
-        title: item.lp.title,
-        lp_id: item.lp.lp_id,
-      };
-      state.items = state.items.filter((it) => it.review_task_id !== item.review_task_id);
-      state.todayCount = Math.max(0, state.todayCount - 1);
-    } finally {
-      state.submittingId = null;
-    }
-    await Promise.all([load(state.due), loadTodayCount()]);
-  }
-
-  return { state, load, loadUpcoming, loadTodayCount, complete };
+  return { state, load, loadUpcoming, loadTodayCount };
 }

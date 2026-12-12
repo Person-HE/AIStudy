@@ -126,7 +126,7 @@ function onRecheck(): void {
 
     <AsyncPlaceholder v-else-if="state.phase === 'loading'" variant="text" status="running" />
 
-    <div v-else-if="state.phase === 'error'" class="err" role="alert">
+    <div v-else-if="state.phase === 'error'" class="err banner is-error" role="alert">
       {{ state.error }}
       <button class="k-btn secondary" :disabled="offline" @click="flow.enter(state.lpId)">重试</button>
     </div>
@@ -142,89 +142,102 @@ function onRecheck(): void {
     </div>
 
     <template v-else-if="state.phase === 'session' && state.session">
-      <header class="head">
-        <h2 class="title">检验进行中</h2>
-      </header>
-      <ModeShell
-        :mode="state.session.mode"
-        :mode-source="state.session.mode_source"
-        :busy="state.busy"
-        :completing="state.completing"
-        :offline="offline"
-        @mode-change="onModeChange"
-        @abort-request="onAbort"
-        @end-request="onEnd"
-      />
+      <!-- 检 · 试炼场：非对称试炼台（主块 1fr + 檐板栏 320px；≤900 单列重排：题头→檐板→主块） -->
+      <div class="trial">
+        <header class="trial-head">
+          <p class="trial-kicker label">检 · 试炼场</p>
+          <h2 class="title">检验进行中</h2>
+        </header>
 
-      <p v-if="offline" class="off" role="alert">离线中：检验不可用，本地已学内容仍可查看</p>
-      <p v-if="state.resumeInfo" class="resume-hint k-card">
-        已回到进行中的检验（#{{ state.session?.check_id }}）。对话检可继续作答；客观题题面不在续入面里，可在上方切换模式重出题面，或直接结束检验出结果。
-      </p>
+        <div class="trial-main">
+          <p v-if="offline" class="off" role="alert">离线中：检验不可用，本地已学内容仍可查看</p>
+          <p v-if="state.resumeInfo" class="resume-hint k-card">
+            已回到进行中的检验（#{{ state.session?.check_id }}）。对话检可继续作答；客观题题面不在续入面里，可在上方切换模式重出题面，或直接结束检验出结果。
+          </p>
 
-      <!-- abort 确认（T-055；页面在确认后才调用 flow.abort） -->
-      <div v-if="state.abortConfirm" class="abort-confirm k-card" role="alertdialog" aria-label="中止确认">
-        <p>中止后本次检验作废，小点回到待检。</p>
-        <div class="rival-actions">
-          <button class="k-btn danger" data-confirm="true" :disabled="state.aborting" @click="onAbortConfirmed">确认中止</button>
-          <button class="k-btn secondary" type="button" @click="flow.requestAbortConfirm(false)">继续检验</button>
+          <!-- abort 确认（T-055；页面在确认后才调用 flow.abort） -->
+          <div v-if="state.abortConfirm" class="abort-confirm k-card" role="alertdialog" aria-label="中止确认">
+            <p>中止后本次检验作废，小点回到待检。</p>
+            <div class="rival-actions">
+              <button class="k-btn danger" data-confirm="true" :disabled="state.aborting" @click="onAbortConfirmed">确认中止</button>
+              <button class="k-btn secondary" type="button" @click="flow.requestAbortConfirm(false)">继续检验</button>
+            </div>
+          </div>
+
+          <!-- 四模式视图（mode 与 response 一致）——试炼台主块，就地展开 -->
+          <QuizMode
+            v-if="state.session.mode === 'quiz'"
+            :questions="state.session.content.questions ?? []"
+            :answers="state.answers"
+            :answering-qid="state.answeringQid"
+            :offline="offline"
+            @answer="onAnswer"
+          />
+          <SocraticMode
+            v-else-if="state.session.mode === 'socratic'"
+            :messages="state.msgs"
+            :streaming="state.streaming"
+            :busy="state.busy"
+            :error="state.chatError"
+            :disabled="offline"
+            :signals="state.lastSignals"
+            :on-send="(t: string) => flow.sendTurn(t)"
+            @retry="flow.retryTurn"
+          />
+          <FeynmanMode
+            v-else-if="state.session.mode === 'feynman'"
+            :messages="state.msgs"
+            :streaming="state.streaming"
+            :busy="state.busy"
+            :error="state.chatError"
+            :disabled="offline"
+            :signals="state.lastSignals"
+            :on-send="(t: string) => flow.sendTurn(t)"
+            @retry="flow.retryTurn"
+          />
+          <GameMode
+            v-else-if="state.session.mode === 'game'"
+            :game-type="state.session.content.game_type"
+            :questions="state.session.content.questions ?? []"
+            :answers="state.answers"
+            :offline="offline"
+            @answer="onAnswer"
+          />
+
+          <!-- 对话检终局：输入框外的显式收口（complete 可带 final_answer）——锤击确认件 -->
+          <div
+            v-if="state.session.mode === 'socratic' || state.session.mode === 'feynman'"
+            class="end-wrap"
+          >
+            <StrikeButton
+              label="到这里，出结果"
+              hint="按住蓄力到环满后松手出结果；键盘按住空格 ≥300ms 松手等效"
+              :disabled="state.busy || state.completing || offline"
+              @strike="onEnd"
+            />
+          </div>
+          <p
+            v-if="state.chatError && (state.session.mode === 'quiz' || state.session.mode === 'game')"
+            class="err banner is-error line"
+            role="alert"
+          >
+            {{ state.chatError.message }}
+          </p>
         </div>
-      </div>
 
-      <!-- 四模式视图（mode 与 response 一致） -->
-      <QuizMode
-        v-if="state.session.mode === 'quiz'"
-        :questions="state.session.content.questions ?? []"
-        :answers="state.answers"
-        :answering-qid="state.answeringQid"
-        :offline="offline"
-        @answer="onAnswer"
-      />
-      <SocraticMode
-        v-else-if="state.session.mode === 'socratic'"
-        :messages="state.msgs"
-        :streaming="state.streaming"
-        :busy="state.busy"
-        :error="state.chatError"
-        :disabled="offline"
-        :signals="state.lastSignals"
-        :on-send="(t: string) => flow.sendTurn(t)"
-        @retry="flow.retryTurn"
-      />
-      <FeynmanMode
-        v-else-if="state.session.mode === 'feynman'"
-        :messages="state.msgs"
-        :streaming="state.streaming"
-        :busy="state.busy"
-        :error="state.chatError"
-        :disabled="offline"
-        :signals="state.lastSignals"
-        :on-send="(t: string) => flow.sendTurn(t)"
-        @retry="flow.retryTurn"
-      />
-      <GameMode
-        v-else-if="state.session.mode === 'game'"
-        :game-type="state.session.content.game_type"
-        :questions="state.session.content.questions ?? []"
-        :answers="state.answers"
-        :offline="offline"
-        @answer="onAnswer"
-      />
-
-      <!-- 对话检终局：输入框外的显式收口（complete 可带 final_answer）——锤击确认件 -->
-      <div
-        v-if="state.session.mode === 'socratic' || state.session.mode === 'feynman'"
-        class="end-wrap"
-      >
-        <StrikeButton
-          label="到这里，出结果"
-          hint="按住蓄力到环满后松手出结果；键盘按住空格 ≥300ms 松手等效"
-          :disabled="state.busy || state.completing || offline"
-          @strike="onEnd"
+        <!-- 检台檐板：模式门票（COMP-05）+ 收口/中止动作位（呢绒侧栏） -->
+        <ModeShell
+          class="trial-side"
+          :mode="state.session.mode"
+          :mode-source="state.session.mode_source"
+          :busy="state.busy"
+          :completing="state.completing"
+          :offline="offline"
+          @mode-change="onModeChange"
+          @abort-request="onAbort"
+          @end-request="onEnd"
         />
       </div>
-      <p v-if="state.chatError && state.session.mode === 'quiz' || state.session.mode === 'game'" class="err line" role="alert">
-        {{ state.chatError.message }}
-      </p>
     </template>
 
     <div v-else-if="state.phase === 'aborted'" class="rival k-card">
@@ -244,65 +257,144 @@ function onRecheck(): void {
 </template>
 
 <style scoped>
+/* 布局骨架（材质走全局共享类：panel/k-card/velvet/chip/btn/label） */
 .check-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--s4);
 }
-.head .title {
+
+/* 试炼场：非对称 1fr/320px 主块+檐板栏（禁止对分）；≤900 单列重排（非缩放） */
+.trial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: var(--s5);
+  align-items: start;
+}
+
+.trial-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--s1);
+}
+
+.trial-kicker {
   margin: 0;
-  font-size: var(--text-md);
+  color: var(--accent-deep);
 }
-.err {
-  padding: var(--space-3);
-  background: rgba(162, 38, 31, 0.07);
-  border: 1px solid rgba(162, 38, 31, 0.45);
-  color: var(--c-danger);
-  border-radius: var(--radius-plate);
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
+
+.trial-head .title {
+  margin: 0;
+  font: 900 var(--fs-h2) / 1.25 var(--display);
+  letter-spacing: -0.01em;
 }
-.rival,
-.abort-confirm {
-  padding: var(--space-4);
+
+.trial-main {
+  grid-column: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s4);
+  min-width: 0;
 }
-.rival-head {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: 600;
+
+.trial-side {
+  grid-column: 2;
 }
-.rival-sub {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--c-ink-2);
-}
-.rival-actions {
-  display: flex;
-  gap: var(--space-2);
-}
+
+/* 离线横幅：呢绒纸签 */
 .off {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--c-plate);
-  border: 1px solid var(--c-hairline);
-  color: var(--c-ink-2);
-  border-radius: var(--radius-plate);
-  font-size: var(--text-xs);
+  padding: var(--s2) var(--s3);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  font: 500 var(--fs-label) / 1.6 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
+
+/* 续入提示：金缘纸条（is-loud 语言） */
+.resume-hint {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-left: 3px solid var(--accent);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* 中止确认：蜡封左缘的纸面确认单 */
+.abort-confirm {
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  border-left: 3px solid var(--seal);
+}
+
+.rival {
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.rival-head {
+  margin: 0;
+  font: 800 var(--fs-h2) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.rival-sub {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.rival-actions {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+/* 错误横幅：语义材质来自全局 banner.is-error，这里只排布 */
+.err {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
 .end-wrap {
   display: flex;
   justify-content: flex-start;
 }
+
 /* 空态双 CTA（检下一块/回清单、去诊断/回清单）行距 */
 .check-page :deep(.cta) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--s2);
+}
+
+@media (max-width: 900px) {
+  .trial {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+
+  .trial-head {
+    order: -2;
+  }
+
+  .trial-side {
+    order: -1;
+    grid-column: 1;
+  }
+
+  .trial-main {
+    order: 0;
+    grid-column: 1;
+  }
 }
 </style>

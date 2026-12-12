@@ -84,10 +84,20 @@ async def schedule_first_review(payload: dict[str, Any]) -> None:
 async def on_review_complete(
     lp: dict[str, Any], result: str, ai_adjust: float
 ) -> dict[str, Any]:
-    """复习完成 → 下一档任务（kept 后移/decayed 回退）+ kept 边迁移；返回新任务行。"""
+    """复习完成 → 下一档任务（kept 后移/decayed 回退）+ kept 边迁移；返回新任务行。
+
+    kept 边迁移幂等守卫（检验式复习 · 2026-12-04）：lp 已「已掌握」（复检通过）
+    → 跳过迁移（不重复走需复习→已掌握边，规避 #29）但继续建下档任务。
+    """
     lp_id = int(lp["lp_id"])
     if result == "kept":
-        await update_lp_status(lp_id, "已掌握")  # flows §2 kept 边，同事务
+        cur_status = await db.q_one(
+            "SELECT status FROM learning_point WHERE id = :lp AND user_id = :user_id "
+            "AND deleted_at IS NULL",
+            {"lp": lp_id},
+        )
+        if cur_status is not None and cur_status["status"] != "已掌握":
+            await update_lp_status(lp_id, "已掌握")  # flows §2 kept 边，同事务
     iv = next_interval(str(lp["baseline_interval"]), kept=(result == "kept"))
     row = await db.q_one(
         _INSERT,

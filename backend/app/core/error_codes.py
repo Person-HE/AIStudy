@@ -66,6 +66,7 @@ class ErrorCode(Enum):
     QA_CONCURRENT = (48, 409, "该小点答疑进行中，请等待或刷新")
     CHECK_TURN_BUSY = (49, 409, "上一回合还没完成，请先作答")
     CHECK_NOT_RUNNING = (50, 409, "本次检验已结束，请重新开始")
+    DOC_CONTENT_CONFLICT = (51, 409, "文档已在别处被修改，请刷新后重试")
 
     @property
     def seq(self) -> int:
@@ -94,10 +95,14 @@ ALL_CODES: tuple[ErrorCode, ...] = tuple(sorted(ErrorCode, key=lambda c: c.seq))
 
 
 def check_registry_continuous() -> None:
-    """L1 连续性校验：1~50 无缺号、无重号。启动与单测各跑一次。"""
+    """L1 连续性校验：1~51 无缺号、无重号。启动与单测各跑一次。
+
+    #51 DOC_CONTENT_CONFLICT（2026-12-04 需求② · 文档编辑乐观锁）为第 51 号
+    登记码（场景语义 + coverage 表已登记）；上限随登记推进。
+    """
     seqs = [c.seq for c in ALL_CODES]
-    if seqs != list(range(1, 51)):
-        raise RuntimeError(f"错误码注册表与 §2 总表 1~50 不对应: {seqs}")
+    if seqs != list(range(1, 52)):
+        raise RuntimeError(f"错误码注册表与 §2 总表 1~51 不对应: {seqs}")
 
 
 check_registry_continuous()

@@ -101,54 +101,51 @@ onBeforeUnmount(() => {
   position: relative;
 }
 
-/* 铃签圆钮：小尺寸 pill 钮；hover 描边黄铜化（另有底色/墨色联动，非唯一反馈） */
+/* 罗盘右侧铃铛位：纸 chip 钮（min-height 44px 触控目标；hover 染色非唯一反馈） */
 .notice-bell {
-  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  background: var(--c-surface);
-  color: var(--c-ink-2);
-  border: 1px solid var(--c-hairline);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s3);
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  font: 600 var(--fs-label) / 1 var(--mono);
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease-soft), background-color var(--dur-1) var(--ease-soft),
-    color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  transition: background-color var(--t-fast) var(--ease-soft);
 }
 
 .notice-bell:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  background: var(--c-plate);
-  color: var(--c-ink);
-  box-shadow: var(--shadow-plate);
+  background: var(--line);
 }
 
-/* 未读数徽点：黄铜实底 pill（badge-dot 风格，5px 素字间距走 mono） */
+/* 未读数：蜡封朱红小圆签（形状+数字双编码） */
 .badge {
   min-width: 20px;
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--c-primary);
-  color: var(--c-surface);
-  font-family: var(--font-num);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--seal);
+  color: var(--surface);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  font-size: var(--fs-label);
+  line-height: 1.4;
   text-align: center;
 }
 
-/* 下拉薄牌：悬于铃签上方，凸出院内（rail-foot 拉手） */
+/* 下拉薄牌：纸面 .k-card 材质，凸出罗盘（rail-foot 拉手） */
 .panel {
   position: absolute;
-  bottom: calc(100% + var(--space-2));
+  bottom: calc(100% + var(--s2));
   left: 0;
   width: 320px;
   max-height: 60vh;
   overflow: auto;
-  padding: var(--space-3);
+  padding: var(--s3);
   z-index: 30;
 }
 
@@ -164,24 +161,24 @@ onBeforeUnmount(() => {
 .push-row {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding-top: var(--space-2);
-  margin-top: var(--space-2);
-  border-top: 1px solid var(--c-hairline);
+  gap: var(--s1);
+  padding-top: var(--s2);
+  margin-top: var(--s2);
+  border-top: 1px solid var(--hairline);
 }
 
 .push-toggle {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--c-ink);
+  gap: var(--s2);
+  font: 500 var(--fs-small) / 1.5 var(--display);
+  color: var(--ink);
   cursor: pointer;
 }
 
 .push-hint {
   margin: 0;
-  color: var(--c-ink-2);
-  font-size: var(--text-xs);
+  color: var(--muted);
+  font-size: var(--fs-label);
 }
 </style>

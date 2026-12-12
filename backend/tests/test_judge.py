@@ -1,4 +1,4 @@
-"""T-058 judge 判定聚合（R2 + B12 judge_signals 字段级 + schema 闸 + 覆写口径）。
+﻿"""T-058 judge 判定聚合（R2 + B12 judge_signals 字段级 + schema 闸 + 覆写口径）。
 
 映射表（规则→测试落点）：
 - rule 5（B12）：judge_signals 落库**恰含四字段**（consistency/recall_completeness/
@@ -37,7 +37,7 @@ class JudgeTransport:
         self.n = 0
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         idx = min(self.n, len(self._payloads) - 1)
         self.n += 1
@@ -56,7 +56,7 @@ class PlanTransport:
         self._payload = payload
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False, max_tokens: int | None = None
     ) -> TransportResult:
         return TransportResult(
             text=json.dumps(self._payload, ensure_ascii=False), tokens_in=1, tokens_out=1

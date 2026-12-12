@@ -38,6 +38,7 @@ EXPECTED_NAMES: dict[int, str] = {
     42: "JOB_NOT_FOUND", 43: "BACKUP_FAILED", 44: "TEXT_GENERATION_FAILED",
     45: "GOAL_LIMIT", 46: "KB_LIMIT", 47: "EXPAND_IN_PROGRESS", 48: "QA_CONCURRENT",
     49: "CHECK_TURN_BUSY", 50: "CHECK_NOT_RUNNING",
+    51: "DOC_CONTENT_CONFLICT",  # 2026-12-04 需求②：文档编辑乐观锁（设计表已登记）
 }
 
 APP = ROOT / "backend" / "app"
@@ -76,11 +77,11 @@ def main() -> int:
 
     # a)
     seqs = [c.seq for c in ALL_CODES]
-    if seqs != list(range(1, 51)):
+    if seqs != list(range(1, 52)):
         ok = False
         report.append(f"[a] FAIL 序列={seqs}")
     else:
-        report.append("[a] OK 枚举 1~50 连续无缺号无重号")
+        report.append("[a] OK 枚举 1~51 连续无缺号无重号")
 
     # b)
     bad_names = [(c.seq, c.name) for c in ALL_CODES if EXPECTED_NAMES.get(c.seq) != c.name]
@@ -88,7 +89,7 @@ def main() -> int:
         ok = False
         report.append(f"[b] FAIL 名称漂移: {bad_names}")
     else:
-        report.append("[b] OK 50 码名称与 §2 签字版一致")
+        report.append("[b] OK 51 码名称与 §2 签字版一致")
 
     # c)
     dead: list[str] = []
@@ -104,7 +105,7 @@ def main() -> int:
         ok = False
         report.append(f"[c] FAIL 死码 {len(dead)}: {dead}")
     else:
-        report.append("[c] OK 50/50 码均有抛出点（0 死码）")
+        report.append("[c] OK 51/51 码均有抛出点（0 死码）")
 
     # d)
     literal: list[str] = []

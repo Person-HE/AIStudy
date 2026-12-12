@@ -92,59 +92,61 @@ const sweepStyle = computed(() => ({ "--sweep-x": String(sx.value) }));
 </template>
 
 <style scoped>
+/* 通用卡壳：轻纸签材质——地图节点/委托单钉链两处均以 :deep 剥壳，此处不加厚边框，
+   材质落在字体/签条/光程上（根类名 forged-card/comp-02/card-title/estado-chip 契约保留） */
 .forged-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  color: var(--c-ink);
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  color: var(--ink);
   text-decoration: none;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation; /* 触屏滚动不被卡片吞掉 */
-  transition: box-shadow var(--dur-1) var(--ease-soft), border-color var(--dur-1) var(--ease-soft),
-    transform var(--dur-2) var(--ease-settle);
 }
 
 .card-title {
-  font-size: var(--text-md);
-  line-height: 1.45;
+  font: 700 var(--fs-body) / 1.45 var(--display);
+  letter-spacing: -0.01em;
 }
 
 .plate-meta {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--s2);
   align-items: baseline;
 }
 
-/* 状态签条（沿用字面量 chip 系统；测试契约保持 estado-chip 钩子） */
+/* 状态签条：对齐全局 .chip 材质（测试契约保持 estado-chip 钩子） */
 .estado-chip {
-  font-family: var(--font-num);
-  font-size: var(--text-xs);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--c-hairline);
-  color: var(--c-ink-2);
+  display: inline-block;
+  font: 500 var(--fs-label) / 1.8 var(--mono);
+  padding: 0 var(--s2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-chip);
+  color: var(--muted);
+  background: var(--surface-2);
+  white-space: nowrap;
 }
 
 .estado-chip.is-ok {
-  color: var(--c-ok);
-  border-color: rgba(47, 109, 85, 0.4);
+  color: var(--ok);
+  border-color: rgba(61, 107, 79, 0.45);
 }
 
 .estado-chip.is-await {
-  color: var(--c-primary);
-  border-color: rgba(149, 112, 31, 0.4);
+  color: var(--accent-deep);
+  border-color: rgba(154, 111, 29, 0.45);
 }
 
-/* 擒纵光程：宽度只读 --sweep-x（data-progress 起步，hover 预显 +0.35） */
+/* 掌握度光程：纸纤维轨 + 金染（data-progress 起步，hover 预显 +0.35，不触真值） */
 .sweep-rail {
   position: relative;
   height: 3px;
-  background: var(--c-plate);
-  border-radius: var(--radius-pill);
+  background: var(--line);
+  border-radius: var(--r-slip);
   overflow: hidden;
-  margin-top: var(--space-1);
+  margin-top: var(--s1);
   display: block;
 }
 
@@ -152,38 +154,35 @@ const sweepStyle = computed(() => ({ "--sweep-x": String(sx.value) }));
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--sweep-x) * 100%);
-  background: var(--c-primary);
-  transition: width var(--dur-3) var(--ease-settle);
+  background: var(--accent);
+  transition: width var(--t-view) var(--ease-out);
   display: block;
 }
 
+/* hover：标题染金（不上浮、不投影——无 hover 三件套） */
+.forged-card:hover .card-title {
+  color: var(--accent-deep);
+}
+
 .forged-card:hover {
-  border-color: rgba(149, 112, 31, 0.55);
-  box-shadow: var(--shadow-capsule);
-  transform: translateY(-1px);
   text-decoration: none;
 }
 
-.forged-card:focus-visible,
-.forged-card.comp-02 a:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-primary);
-}
-
 .compact {
-  padding: var(--space-1) var(--space-2);
-  gap: var(--space-1);
+  padding: var(--s1) var(--s2);
+  gap: var(--s1);
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
 }
 
 .compact .card-title {
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
   line-height: 1.5;
 }
 
 .compact .plate-meta {
-  gap: var(--space-1);
+  gap: var(--s1);
   flex: none;
 }
 
@@ -194,6 +193,6 @@ const sweepStyle = computed(() => ({ "--sweep-x": String(sx.value) }));
 }
 
 .compact .estado-chip {
-  padding: 0 var(--space-1);
+  padding: 0 var(--s1);
 }
 </style>

@@ -4,7 +4,8 @@
 // - streak：GET /records?period=day&value={today}（上海本地日历日值——records service
 //   periodValue 同义复刻入用）——今日分钟/已学态。
 // - achieve：GET /achievement（养成条 level/exp/progress 源，复用 records service 体结构）。
-// - review：GET /reviews?due=today → items.length 计数（页头红点，点击跳 /review）。
+// - review：GET /reviews?due=today 与 due=overdue 两项 items.length 合计（页头旗标计数，
+//   点击跳 /review；含逾期——只算 today 会让逾期积压不可见，误报"无复习任务"）。
 // 30s 批次轮询（frontend §3.1「批次刷新」）：startPolling/stopPolling 幂等不叠计时器。
 // BellButton=壳层挂载（App.vue header，T-095 复用组件；首页不重复挂——B22 消息为壳内入口）。
 // 焦虑红线：看板不产出排名/落后/催促类文案。
@@ -114,9 +115,16 @@ export function createHomeBoard(inject: Partial<HomeDeps> = {}, base: Date = new
   }
 
   async function loadReview(): Promise<void> {
+    // 待办可见性口径：到期=今日到期+已逾期未完成（B17 三档中 today/overdue 并集；
+    // 只算 today 会让逾期积压在页头与侧栏"消失"，误导为无复习任务）。失败任一 → 计数缺省 0+err。
     try {
-      const out = (await deps.get("/api/v1/reviews", { due: "today" })) as { items?: ReviewListItem[] };
-      state.reviewCount = Array.isArray(out.items) ? out.items.length : 0;
+      const [today, overdue] = await Promise.all([
+        deps.get("/api/v1/reviews", { due: "today" }) as Promise<{ items?: ReviewListItem[] }>,
+        deps.get("/api/v1/reviews", { due: "overdue" }) as Promise<{ items?: ReviewListItem[] }>,
+      ]);
+      const t = Array.isArray(today.items) ? today.items.length : 0;
+      const o = Array.isArray(overdue.items) ? overdue.items.length : 0;
+      state.reviewCount = t + o;
       state.reviewErr = "";
     } catch (e) {
       const err = e as { code?: string };

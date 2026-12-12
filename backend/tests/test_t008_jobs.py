@@ -121,6 +121,7 @@ def test_jobtype_enum_complete():
         "parse_doc", "expand_doc", "gen_video", "gen_animation", "gen_text",
         "decompose", "review_dispatch", "notice_dispatch", "backup",
         "purge_soft_deleted", "health_print", "export",  # health_print=T-106 自续摘要
+        "agent_cycle",  # S2 智能体影子循环（只记提案不执行）
     }
 
 

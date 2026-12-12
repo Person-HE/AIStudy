@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import tempfile
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, AsyncIterator, Protocol, Type, runtime_checkable
 
 import httpx
@@ -37,6 +39,12 @@ from app.core.errors import AppError
 
 # 超时矩阵（error §4）
 NONSTREAM_TIMEOUT = 30.0
+# lesson 产出类型化原文/视觉语义分镜（大结构化 JSON）：真实运行测得单轮 >30s，
+# purpose 级放宽到 120s（其余用途维持 30s 全局口径不变）。
+PURPOSE_NONSTREAM_TIMEOUT: dict[str, float] = {"lesson": 120.0}
+# 推理模型会把输出预算耗在思考上：长结构化输出必须显式给足 max_tokens，
+# 否则响应在 JSON 中途被截断（真实故障：分镜写到场景 3 半截断流）。
+PURPOSE_MAX_TOKENS: dict[str, int] = {"lesson": 8192}
 FIRST_BYTE_TIMEOUT = 5.0
 RETRY_BACKOFF = 1.0
 CIRCUIT_OPEN_SECONDS = 60.0
@@ -60,7 +68,8 @@ class LLMTransport(Protocol):
     """
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False,
+        max_tokens: int | None = None,
     ) -> TransportResult: ...
 
     def stream(
@@ -82,7 +91,8 @@ class HttpTransport:
         return {"Authorization": f"Bearer {self._key}"}
 
     async def complete(
-        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False
+        self, messages: list[dict[str, str]], *, timeout: float, json_mode: bool = False,
+        max_tokens: int | None = None,
     ) -> TransportResult:
         body: dict[str, Any] = {
             "model": self._model,
@@ -91,6 +101,8 @@ class HttpTransport:
         }
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        if max_tokens is not None:
+            body["max_tokens"] = max_tokens
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
                 resp = await client.post(self._url, headers=self._headers(), json=body)
@@ -242,12 +254,15 @@ async def _log(
 # 传输层重试（超时 +1 退避 1s；不可用重试 1 次）→ 耗尽分流错误码
 # --------------------------------------------------------------------------- #
 async def _attempt_loop(
-    transport: LLMTransport, full: list[dict[str, str]], *, json_mode: bool
+    transport: LLMTransport, full: list[dict[str, str]], *, json_mode: bool,
+    timeout: float = NONSTREAM_TIMEOUT, max_tokens: int | None = None,
 ) -> TransportResult:
     last: Exception | None = None
     for attempt in range(_MAX_ATTEMPTS):
         try:
-            return await transport.complete(full, timeout=NONSTREAM_TIMEOUT, json_mode=json_mode)
+            return await transport.complete(
+                full, timeout=timeout, json_mode=json_mode, max_tokens=max_tokens
+            )
         except LLMTimeout as exc:
             last = exc
             if attempt < _MAX_ATTEMPTS - 1:
@@ -312,16 +327,34 @@ async def _complete_run(
     full = _build_messages(purpose, messages)
     transport = _get_transport()
     start = time.perf_counter()
+    timeout = PURPOSE_NONSTREAM_TIMEOUT.get(purpose.value, NONSTREAM_TIMEOUT)
     try:
-        res = await _attempt_loop(transport, full, json_mode=(schema is not None))
+        max_tokens = PURPOSE_MAX_TOKENS.get(purpose.value)
+        res = await _attempt_loop(
+            transport, full, json_mode=(schema is not None), timeout=timeout, max_tokens=max_tokens
+        )
         parsed: BaseModel | None = None
         if schema is not None:
             try:
                 parsed = schema.model_validate(extract_json(res.text))
             except (ValueError, json.JSONDecodeError, ValidationError):
                 # 结构化失败：重试 1 次（重新取文本）后再解析
-                res = await _attempt_loop(transport, full, json_mode=True)
-                parsed = schema.model_validate(extract_json(res.text))
+                res = await _attempt_loop(
+                    transport, full, json_mode=True, timeout=timeout, max_tokens=max_tokens
+                )
+                try:
+                    parsed = schema.model_validate(extract_json(res.text))
+                except (ValueError, json.JSONDecodeError, ValidationError) as exc:
+                    # 诊断留痕：原始响应落盘 + 摘要进错误详情（定位 schema 违规字段用）
+                    dbg = Path(tempfile.gettempdir()) / "aistudy_mode_invalid.json"
+                    try:
+                        dbg.write_text(res.text, encoding="utf-8")
+                    except OSError:
+                        pass
+                    raise AppError(
+                        ErrorCode.AI_OUTPUT_INVALID,
+                        details={"preview": res.text[-1200:], "reason": str(exc)[:400]},
+                    ) from exc
         _close_circuit()
         await _log(
             purpose,
@@ -339,7 +372,10 @@ async def _complete_run(
             latency_ms=int((time.perf_counter() - start) * 1000),
             error_code=exc.code.name,
         )
-        _open_circuit()
+        if exc.code != ErrorCode.AI_OUTPUT_INVALID:
+            # 熔断仅针对 #21/#22 不可达/超时（error-handling.md）；#23 输出不合契约
+            # 只落诊断、不开熔断 → session 保持 running 可重 complete
+            _open_circuit()
         raise
     except (ValueError, json.JSONDecodeError, ValidationError) as exc:
         # 解析重试后仍失败 → AI_OUTPUT_INVALID，不落业务数据（caller 不继续写库）

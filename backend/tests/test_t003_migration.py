@@ -32,8 +32,9 @@ NOW = "2026-10-18T00:00:00Z"
 @pytest.fixture()
 def db(tmp_path: Path) -> sqlite3.Connection:
     db_path = tmp_path / "aistudy.db"
+    # S1 起迁移清单=0001（23 表）+ 0002（适配域 5 表，S0 修订 1 rule 7 v2 授权面）
     applied = run_migrations(db_path)
-    assert applied == ["0001_init.sql"]
+    assert applied == ["0001_init.sql", "0002_agent_domain.sql", "0003_kb_doc_edit.sql"]
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys=ON;")
     conn.execute("INSERT INTO user (id, nickname, level, device_fp, created_at) VALUES (1,'学习者',1,'fp',?)", (NOW,))
@@ -56,7 +57,11 @@ def test_first_run_creates_all_design_tables(db: sqlite3.Connection) -> None:
 
 def test_second_run_is_idempotent(tmp_path: Path) -> None:
     db_path = tmp_path / "aistudy.db"
-    assert run_migrations(db_path) == ["0001_init.sql"]
+    assert run_migrations(db_path) == [
+        "0001_init.sql",
+        "0002_agent_domain.sql",
+        "0003_kb_doc_edit.sql",
+    ]
     assert run_migrations(db_path) == []
     conn = sqlite3.connect(db_path)
     n1 = len(_tables(conn))

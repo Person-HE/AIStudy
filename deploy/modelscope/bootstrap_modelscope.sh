@@ -80,7 +80,22 @@ PORT=$PORT
 EOF
 fi
 
-# ---------- 7. 启动后端（回环绑定，红线不破） ----------
+# ---------- 7. 前端构建（后端自动托管 frontend/dist，单端口 SPA 同源） ----------
+if [ ! -f "$REPO_DIR/frontend/dist/index.html" ] || [ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null | head -1)" ]; then
+  if ! command -v npm >/dev/null 2>&1; then
+    log "安装 Node.js（前端构建需要）"
+    (apt-get update -qq && apt-get install -y -qq nodejs npm) || log "WARN: node 安装失败，无法在实例上构建前端"
+  fi
+  if command -v npm >/dev/null 2>&1; then
+    log "构建前端（首次约 2-4 分钟）"
+    cd "$REPO_DIR/frontend"
+    npm ci --no-audit --no-fund 2>/tmp/npm-install.log || npm install --no-audit --no-fund 2>>/tmp/npm-install.log
+    npm run build 2>/tmp/npm-build.log || log "WARN: 前端构建失败，详见 /tmp/npm-build.log"
+    cd /
+  fi
+fi
+
+# ---------- 8. 启动后端（回环绑定，红线不破） ----------
 pkill -f "uvicorn app.main:app" 2>/dev/null || true
 sleep 1
 log "启动后端 127.0.0.1:$PORT（日志: /tmp/aistudy-server.log）"
@@ -89,12 +104,25 @@ nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT" \
   > /tmp/aistudy-server.log 2>&1 &
 cd /
 
-# ---------- 8. 保活循环（每 120s 自 ping，降低空闲关机概率） ----------
+# ---------- 9. nginx 公网闸（0.0.0.0:8899 -> 127.0.0.1:8787，admin 403） ----------
+if [ ! -f /tmp/aistudy_nginx.pid ] || ! pgrep -f "nginx.*aistudy" >/dev/null 2>&1; then
+  if ! command -v nginx >/dev/null 2>&1; then
+    (apt-get update -qq && apt-get install -y -qq nginx-core) || log "WARN: nginx 安装失败"
+  fi
+  if command -v nginx >/dev/null 2>&1; then
+    nginx -c "$REPO_DIR/deploy/modelscope/nginx.conf"
+    log "公网闸 nginx 已启动: 0.0.0.0:8899 -> 127.0.0.1:$PORT（/api/v1/admin/* 一律 403）"
+  else
+    log "WARN: nginx 不可用，管理接口将随端口映射暴露——请勿映射端口或改用其他方案"
+  fi
+fi
+
+# ---------- 10. 保活循环（每 120s 自 ping，降低空闲关机概率） ----------
 pkill -f "aistudy_keepalive" 2>/dev/null || true
-nohup bash -c 'while true; do curl -s -o /dev/null http://127.0.0.1:8787/ || true; echo keepalive $(date +%s); sleep 120; done' \
+nohup bash -c 'while true; do curl -s -o /dev/null http://127.0.0.1:8899/ || true; echo keepalive $(date +%s); sleep 120; done' \
   >/tmp/aistudy_keepalive.log 2>&1 &
 
-# ---------- 9. 健康检查 ----------
+# ---------- 11. 健康检查 ----------
 log "等待后端就绪..."
 for i in $(seq 1 30); do
   if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/"; then break; fi
@@ -106,4 +134,9 @@ else
   log "FAIL ✘ 后端未就绪，查看日志: tail -50 /tmp/aistudy-server.log"
   exit 1
 fi
-log "下一步：在 Notebook 右上角「端口映射」开启 $PORT，把映射公网地址填给 Cloudflare Worker 的 UPSTREAM 变量"
+if curl -fsS -o /dev/null "http://127.0.0.1:8899/"; then
+  log "READY ✔ 公网闸已就绪 0.0.0.0:8899"
+else
+  log "WARN ✘ 公网闸未就绪（nginx 未生效）"
+fi
+log "下一步：在 Notebook 右上角「端口映射」开启 8899 端口，把映射公网地址（http://IP:PORT）作为体验地址，并同步更新 Cloudflare Worker 的 UPSTREAM 变量"

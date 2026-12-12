@@ -80,19 +80,11 @@ PORT=$PORT
 EOF
 fi
 
-# ---------- 7. 前端构建（后端自动托管 frontend/dist，单端口 SPA 同源） ----------
-if [ ! -f "$REPO_DIR/frontend/dist/index.html" ] || [ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null | head -1)" ]; then
-  if ! command -v npm >/dev/null 2>&1; then
-    log "安装 Node.js（前端构建需要）"
-    (apt-get update -qq && apt-get install -y -qq nodejs npm) || log "WARN: node 安装失败，无法在实例上构建前端"
-  fi
-  if command -v npm >/dev/null 2>&1; then
-    log "构建前端（首次约 2-4 分钟）"
-    cd "$REPO_DIR/frontend"
-    npm ci --no-audit --no-fund 2>/tmp/npm-install.log || npm install --no-audit --no-fund 2>>/tmp/npm-install.log
-    npm run build 2>/tmp/npm-build.log || log "WARN: 前端构建失败，详见 /tmp/npm-build.log"
-    cd /
-  fi
+# ---------- 7. 前端解压（本地预构建的 dist，后端自动托管，单端口 SPA 同源） ----------
+if [ ! -f "$REPO_DIR/frontend/dist/index.html" ]; then
+  log "解压预构建前端 dist.tar.gz"
+  tar -xzf "$REPO_DIR/deploy/modelscope/dist.tar.gz" -C "$REPO_DIR/frontend/" \
+    || log "WARN: 前端解压失败，界面将由 Cloudflare Worker 提供（若已配置）"
 fi
 
 # ---------- 8. 启动后端（回环绑定，红线不破） ----------

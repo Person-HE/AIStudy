@@ -19,6 +19,8 @@ if [ -d "$REPO_DIR/.git" ]; then
   log "更新代码 $REPO_DIR"
   git -C "$REPO_DIR" fetch --depth 1 origin main || true
   git -C "$REPO_DIR" reset --hard origin/main || true
+elif [ -f "$REPO_DIR/deploy/modelscope/bootstrap_modelscope.sh" ]; then
+  log "检测到已上传的源码包（/mnt/workspace/AIStudy），跳过 git 拉取"
 else
   log "克隆代码 $REPO_URL -> $REPO_DIR"
   rm -rf "$REPO_DIR"
